@@ -45,8 +45,8 @@ export default function LoginPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 text-white text-2xl font-bold mb-2">
-            <span className="text-2xl">📦</span>
-            SnapSuite
+            <span className="text-2xl">⚡</span>
+            SnapKit
           </div>
           <p className="text-gray-500 text-sm">Private video downloader</p>
         </div>

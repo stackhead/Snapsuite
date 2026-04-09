@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import { Upload, Download, Loader2, Wand2 } from 'lucide-react';
+import { Download, Loader2, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export function ImageBgRemove() {
@@ -10,6 +10,8 @@ export function ImageBgRemove() {
   const [fileName, setFileName] = useState('image');
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState('');
+  const [mode, setMode] = useState<'ai' | 'white'>('ai');
+  const [threshold, setThreshold] = useState(240);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<File | null>(null);
 
@@ -20,22 +22,52 @@ export function ImageBgRemove() {
     fileRef.current = file;
   }, []);
 
+  const removeWhiteBackground = (file: File, thresh: number): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imageData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (r >= thresh && g >= thresh && b >= thresh) d[i + 3] = 0;
+        }
+        ctx.putImageData(imageData, 0, 0);
+        canvas.toBlob(blob => blob ? resolve(URL.createObjectURL(blob)) : reject(), 'image/png');
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+
   const handleRemove = async () => {
     if (!fileRef.current) return;
     setIsProcessing(true);
-    setProgress('Loading model…');
     try {
-      const { removeBackground } = await import('@imgly/background-removal');
-      setProgress('Removing background…');
-      const blob = await removeBackground(fileRef.current, {
-        debug: false,
-        progress: (key: string, current: number, total: number) => {
-          if (key.includes('fetch')) setProgress(`Downloading model… ${Math.round(current/total*100)}%`);
-        },
-      });
-      setResultUrl(URL.createObjectURL(blob));
-      setProgress('');
-      toast.success('Background removed!');
+      if (mode === 'white') {
+        setProgress('Removing white background…');
+        const url = await removeWhiteBackground(fileRef.current, threshold);
+        setResultUrl(url);
+        setProgress('');
+        toast.success('Background removed!');
+      } else {
+        setProgress('Loading model…');
+        const { removeBackground } = await import('@imgly/background-removal');
+        setProgress('Removing background…');
+        const blob = await removeBackground(fileRef.current, {
+          debug: false,
+          progress: (key: string, current: number, total: number) => {
+            if (key.includes('fetch')) setProgress(`Downloading model… ${Math.round(current / total * 100)}%`);
+          },
+        });
+        setResultUrl(URL.createObjectURL(blob));
+        setProgress('');
+        toast.success('Background removed!');
+      }
     } catch (e) {
       toast.error('Failed to remove background');
       console.error(e);
@@ -51,6 +83,42 @@ export function ImageBgRemove() {
         <h2 className="text-white font-semibold text-lg">Background Remove</h2>
         <p className="text-gray-400 text-sm mt-0.5">AI-powered background removal — runs in your browser</p>
       </div>
+
+      {/* Mode toggle */}
+      <div className="flex gap-2">
+        {(['ai', 'white'] as const).map(m => (
+          <button
+            key={m}
+            onClick={() => { setMode(m); setResultUrl(''); }}
+            className="flex-1 py-2 rounded-lg text-sm font-medium transition-colors border"
+            style={{
+              backgroundColor: mode === m ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.04)',
+              borderColor: mode === m ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.1)',
+              color: mode === m ? 'rgb(52,211,153)' : '#9ca3af',
+            }}
+          >
+            {m === 'ai' ? '✦ AI Remove (photos)' : '◻ Remove White BG (graphics/QR)'}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'white' && (
+        <div className="space-y-1.5">
+          <div className="flex justify-between text-xs text-gray-500">
+            <span>Threshold (how white counts as background)</span>
+            <span>{threshold}</span>
+          </div>
+          <input
+            type="range" min={180} max={255} value={threshold}
+            onChange={e => { setThreshold(Number(e.target.value)); setResultUrl(''); }}
+            className="w-full accent-emerald-500"
+          />
+          <div className="flex justify-between text-xs text-gray-600">
+            <span>Strict (only pure white)</span>
+            <span>Loose (light grays too)</span>
+          </div>
+        </div>
+      )}
 
       <div
         className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-colors"

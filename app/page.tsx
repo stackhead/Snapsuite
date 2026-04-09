@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Platform, Tab, FetchResponse, HistoryItem, VerifyResponse } from '@/lib/types';
 import { TabHeader } from '@/components/tab-header';
 import { UrlInputCard } from '@/components/url-input-card';
@@ -20,6 +20,28 @@ import { UnitConverter } from '@/components/unit-converter';
 import { SleepCalc } from '@/components/sleep-calc';
 import { BmiCalc } from '@/components/bmi-calc';
 import { DecisionSpinner } from '@/components/decision-spinner';
+import { PomodoroTimer } from '@/components/pomodoro-timer';
+import { Notepad } from '@/components/notepad';
+import { ReadingTime } from '@/components/reading-time';
+import { HabitTracker } from '@/components/habit-tracker';
+import { TipCalculator } from '@/components/tip-calculator';
+import { LoanCalc } from '@/components/loan-calc';
+import { SavingsGoal } from '@/components/savings-goal';
+import { WaterTracker } from '@/components/water-tracker';
+import { CalorieEst } from '@/components/calorie-est';
+import { AgeCalc } from '@/components/age-calc';
+import { WorldClock } from '@/components/world-clock';
+import { Countdown } from '@/components/countdown';
+import { NamePicker } from '@/components/name-picker';
+import { QrGenerator } from '@/components/qr-generator';
+import { ColorPicker } from '@/components/color-picker';
+import { WordCounter } from '@/components/word-counter';
+import { JsonFormatter } from '@/components/json-formatter';
+import { Base64Tool } from '@/components/base64-tool';
+import { RegexTester } from '@/components/regex-tester';
+import { CoinDice } from '@/components/coin-dice';
+import { NumberGuess } from '@/components/number-guess';
+import { ZodiacFinder } from '@/components/zodiac';
 import { toast } from 'sonner';
 
 const HISTORY_KEY = 'snapsuite_history';
@@ -49,10 +71,9 @@ function LoadingSkeleton() {
 }
 
 export default function Home() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('yt');
-  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin'];
+  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin', 'pomo', 'notes', 'read', 'habit', 'tip', 'emi', 'save', 'age', 'water', 'cal', 'wclock', 'cdown', 'namepick', 'qr', 'color', 'wc', 'json', 'b64', 'regex', 'coindice', 'numguess', 'zodiac'];
   const [isLoading, setIsLoading] = useState(false);
   const [validationStatus, setValidationStatus] = useState<VerifyResponse | null>(null);
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
@@ -77,7 +98,7 @@ export default function Home() {
 
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
-    router.push(`?tab=${tab}`);
+    window.history.pushState(null, '', `?tab=${tab}`);
     setValidationStatus(null);
     setVideoData(null);
   };
@@ -154,7 +175,7 @@ export default function Home() {
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
+    window.location.href = '/login';
   };
 
   const isVideoTab = VIDEO_TABS.includes(activeTab);
@@ -211,6 +232,50 @@ export default function Home() {
               <BmiCalc />
             ) : activeTab === 'spin' ? (
               <DecisionSpinner />
+            ) : activeTab === 'pomo' ? (
+              <PomodoroTimer />
+            ) : activeTab === 'notes' ? (
+              <Notepad />
+            ) : activeTab === 'read' ? (
+              <ReadingTime />
+            ) : activeTab === 'habit' ? (
+              <HabitTracker />
+            ) : activeTab === 'tip' ? (
+              <TipCalculator />
+            ) : activeTab === 'emi' ? (
+              <LoanCalc />
+            ) : activeTab === 'save' ? (
+              <SavingsGoal />
+            ) : activeTab === 'water' ? (
+              <WaterTracker />
+            ) : activeTab === 'cal' ? (
+              <CalorieEst />
+            ) : activeTab === 'age' ? (
+              <AgeCalc />
+            ) : activeTab === 'wclock' ? (
+              <WorldClock />
+            ) : activeTab === 'cdown' ? (
+              <Countdown />
+            ) : activeTab === 'namepick' ? (
+              <NamePicker />
+            ) : activeTab === 'qr' ? (
+              <QrGenerator />
+            ) : activeTab === 'color' ? (
+              <ColorPicker />
+            ) : activeTab === 'wc' ? (
+              <WordCounter />
+            ) : activeTab === 'json' ? (
+              <JsonFormatter />
+            ) : activeTab === 'b64' ? (
+              <Base64Tool />
+            ) : activeTab === 'regex' ? (
+              <RegexTester />
+            ) : activeTab === 'coindice' ? (
+              <CoinDice />
+            ) : activeTab === 'numguess' ? (
+              <NumberGuess />
+            ) : activeTab === 'zodiac' ? (
+              <ZodiacFinder />
             ) : (
               <ImageUpscaler />
             )}

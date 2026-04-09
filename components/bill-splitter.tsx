@@ -80,7 +80,7 @@ export function BillSplitter() {
   };
 
   const removePerson = (name: string) => {
-    if (people.length <= 2) return;
+    if (people.length <= 1) return;
     setPeople(prev => prev.filter(p => p !== name));
     setExpenses(prev => prev.filter(e => e.paidBy !== name));
     if (newPaidBy === name) setNewPaidBy(people.find(p => p !== name) || '');
@@ -120,7 +120,7 @@ export function BillSplitter() {
               style={{ backgroundColor: `${accent}18`, borderColor: `${accent}40`, color: accent }}
             >
               {p}
-              {people.length > 2 && (
+              {people.length > 1 && (
                 <button onClick={() => removePerson(p)} className="text-current opacity-60 hover:opacity-100 transition-opacity">
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -167,6 +167,7 @@ export function BillSplitter() {
           />
           <select
             className={`${inputCls} bg-[#111827]`}
+            style={{ colorScheme: 'dark' }}
             value={newPaidBy}
             onChange={e => setNewPaidBy(e.target.value)}
           >

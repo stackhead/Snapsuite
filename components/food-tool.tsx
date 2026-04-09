@@ -26,7 +26,7 @@ function matchRecipes(input: string): ScoredRecipe[] {
     const score = matched.length / recipeIngreds.length;
     return { ...recipe, matched, score };
   })
-    .filter(r => r.score >= 0.25)
+    .filter(r => r.matched.length >= 1)
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
 }

@@ -6,7 +6,7 @@ import { Toaster } from 'sonner';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'SnapSuite - Video Downloader',
+  title: 'SnapKit - Video Downloader',
   description: 'Private video downloader for YouTube, TikTok, and Instagram',
 };
 

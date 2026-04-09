@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 
-type Category = 'Length' | 'Weight' | 'Temperature' | 'Speed' | 'Area';
+type Category = 'Length' | 'Weight' | 'Temperature' | 'Speed' | 'Area' | 'Currency';
 
 interface UnitDef {
   label: string;
@@ -50,9 +50,19 @@ const UNITS: Record<Category, Record<string, UnitDef>> = {
     acre: { label: 'Acres',      toBase: v => v * 4046.86,    fromBase: v => v / 4046.86 },
     ha:   { label: 'Hectares',   toBase: v => v * 10000,      fromBase: v => v / 10000 },
   },
+  Currency: {
+    USD: { label: 'US Dollar ($)',          toBase: v => v,          fromBase: v => v },
+    PKR: { label: 'Pakistani Rupee (₨)',    toBase: v => v / 278,    fromBase: v => v * 278 },
+    INR: { label: 'Indian Rupee (₹)',       toBase: v => v / 83.5,   fromBase: v => v * 83.5 },
+    EUR: { label: 'Euro (€)',               toBase: v => v / 0.92,   fromBase: v => v * 0.92 },
+    GBP: { label: 'British Pound (£)',      toBase: v => v / 0.79,   fromBase: v => v * 0.79 },
+    AED: { label: 'UAE Dirham (د.إ)',       toBase: v => v / 3.67,   fromBase: v => v * 3.67 },
+    SAR: { label: 'Saudi Riyal (﷼)',        toBase: v => v / 3.75,   fromBase: v => v * 3.75 },
+    CAD: { label: 'Canadian Dollar (CA$)',  toBase: v => v / 1.36,   fromBase: v => v * 1.36 },
+  },
 };
 
-const CATEGORIES: Category[] = ['Length', 'Weight', 'Temperature', 'Speed', 'Area'];
+const CATEGORIES: Category[] = ['Length', 'Weight', 'Temperature', 'Speed', 'Area', 'Currency'];
 const accent = 'rgb(20,184,166)';
 
 function fmt(n: number): string {
@@ -125,7 +135,7 @@ export function UnitConverter() {
       <div className="flex items-end gap-2">
         <div className="flex-1 space-y-1.5">
           <label className="text-xs text-gray-500">From</label>
-          <select className={selectCls} value={fromUnit} onChange={e => setFromUnit(e.target.value)}>
+          <select className={selectCls} style={{ colorScheme: 'dark' }} value={fromUnit} onChange={e => setFromUnit(e.target.value)}>
             {unitKeys.map(k => <option key={k} value={k}>{units[k].label}</option>)}
           </select>
         </div>
@@ -138,7 +148,7 @@ export function UnitConverter() {
         </button>
         <div className="flex-1 space-y-1.5">
           <label className="text-xs text-gray-500">To</label>
-          <select className={selectCls} value={toUnit} onChange={e => setToUnit(e.target.value)}>
+          <select className={selectCls} style={{ colorScheme: 'dark' }} value={toUnit} onChange={e => setToUnit(e.target.value)}>
             {unitKeys.map(k => <option key={k} value={k}>{units[k].label}</option>)}
           </select>
         </div>
@@ -170,6 +180,9 @@ export function UnitConverter() {
         <p className="text-center text-sm text-gray-500">
           {inputValue} {fromLabel} = {fmt(result)} {toLabel}
         </p>
+      )}
+      {category === 'Currency' && (
+        <p className="text-center text-xs text-gray-600">Rates are approximate — for reference only</p>
       )}
     </div>
   );

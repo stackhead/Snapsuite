@@ -1,8 +1,12 @@
 export type Platform = 'yt' | 'tt' | 'ig';
 export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq';
 export type AiTool = 'food' | 'pers';
-export type UtilTool = 'pass' | 'bill' | 'conv' | 'sleep' | 'bmi' | 'spin';
-export type Tab = Platform | ImageTool | AiTool | UtilTool;
+export type UtilTool = 'pass' | 'bill' | 'conv' | 'sleep' | 'bmi' | 'spin' | 'pomo' | 'notes' | 'read' | 'habit' | 'tip' | 'emi' | 'save' | 'age';
+export type HealthTool = 'water' | 'cal';
+export type DailyLifeTool = 'wclock' | 'cdown' | 'namepick' | 'qr' | 'color';
+export type TextDevTool = 'wc' | 'json' | 'b64' | 'regex';
+export type FunTool = 'coindice' | 'numguess' | 'zodiac';
+export type Tab = Platform | ImageTool | AiTool | UtilTool | HealthTool | DailyLifeTool | TextDevTool | FunTool;
 
 export interface VerifyRequest {
   platform: Platform;
