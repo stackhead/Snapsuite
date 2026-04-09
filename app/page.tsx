@@ -14,6 +14,12 @@ import { ImageBgRemove } from '@/components/image-bg-remove';
 import { ImageUpscaler } from '@/components/image-upscaler';
 import { FoodTool } from '@/components/food-tool';
 import { PersonalityTool } from '@/components/personality-tool';
+import { PasswordGen } from '@/components/password-gen';
+import { BillSplitter } from '@/components/bill-splitter';
+import { UnitConverter } from '@/components/unit-converter';
+import { SleepCalc } from '@/components/sleep-calc';
+import { BmiCalc } from '@/components/bmi-calc';
+import { DecisionSpinner } from '@/components/decision-spinner';
 import { toast } from 'sonner';
 
 const HISTORY_KEY = 'snapsuite_history';
@@ -46,7 +52,7 @@ export default function Home() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('yt');
-  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers'];
+  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin'];
   const [isLoading, setIsLoading] = useState(false);
   const [validationStatus, setValidationStatus] = useState<VerifyResponse | null>(null);
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
@@ -57,7 +63,7 @@ export default function Home() {
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab && ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers'].includes(tab)) {
+    if (tab && ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin'].includes(tab)) {
       setActiveTab(tab as Tab);
     }
   }, [searchParams]);
@@ -193,6 +199,18 @@ export default function Home() {
               <FoodTool />
             ) : activeTab === 'pers' ? (
               <PersonalityTool />
+            ) : activeTab === 'pass' ? (
+              <PasswordGen />
+            ) : activeTab === 'bill' ? (
+              <BillSplitter />
+            ) : activeTab === 'conv' ? (
+              <UnitConverter />
+            ) : activeTab === 'sleep' ? (
+              <SleepCalc />
+            ) : activeTab === 'bmi' ? (
+              <BmiCalc />
+            ) : activeTab === 'spin' ? (
+              <DecisionSpinner />
             ) : (
               <ImageUpscaler />
             )}

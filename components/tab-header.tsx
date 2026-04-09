@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Tab } from '@/lib/types';
-import { Video, History, Menu, Play, Music2, Camera, Maximize2, FileText, Wand2, Sparkles, ChefHat, Brain } from 'lucide-react';
+import { Video, History, Menu, Play, Music2, Camera, Maximize2, FileText, Wand2, Sparkles, ChefHat, Brain, KeyRound, Users, ArrowLeftRight, Moon, Activity, Shuffle } from 'lucide-react';
 import { Sheet, SheetContent } from './ui/sheet';
 
 interface TabHeaderProps {
@@ -19,8 +19,14 @@ const allTabs = [
   { id: 'ip' as Tab, label: 'To PDF',    Icon: FileText,  color: 'rgb(234,179,8)',     group: 'Image' },
   { id: 'ibg' as Tab,label: 'BG Remove', Icon: Wand2,     color: 'rgb(16,185,129)',   group: 'Image' },
   { id: 'iq' as Tab,   label: 'Upscale',     Icon: Sparkles,  color: 'rgb(249,115,22)',   group: 'Image' },
-  { id: 'food' as Tab, label: 'What to Eat', Icon: ChefHat,   color: 'rgb(234,88,12)',    group: 'AI' },
-  { id: 'pers' as Tab, label: 'Personality', Icon: Brain,     color: 'rgb(139,92,246)',   group: 'AI' },
+  { id: 'food' as Tab, label: 'What to Eat', Icon: ChefHat,        color: 'rgb(234,88,12)',    group: 'AI' },
+  { id: 'pers' as Tab, label: 'Personality', Icon: Brain,          color: 'rgb(139,92,246)',   group: 'AI' },
+  { id: 'pass' as Tab,  label: 'Password',   Icon: KeyRound,       color: 'rgb(59,130,246)',   group: 'Utils' },
+  { id: 'bill' as Tab,  label: 'Bill Split', Icon: Users,          color: 'rgb(16,185,129)',   group: 'Utils' },
+  { id: 'conv' as Tab,  label: 'Converter',  Icon: ArrowLeftRight, color: 'rgb(20,184,166)',   group: 'Utils' },
+  { id: 'sleep' as Tab, label: 'Sleep',      Icon: Moon,           color: 'rgb(99,102,241)',   group: 'Utils' },
+  { id: 'bmi' as Tab,   label: 'BMI',        Icon: Activity,       color: 'rgb(236,72,153)',   group: 'Utils' },
+  { id: 'spin' as Tab,  label: 'Decisions',  Icon: Shuffle,        color: 'rgb(239,68,68)',    group: 'Utils' },
 ];
 
 const VIDEO_TAB_IDS = ['yt', 'tt', 'ig'];
@@ -89,7 +95,11 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
                 <DesktopTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => onTabChange(tab.id)} />
               ))}
               <div className="w-px h-5 bg-white/15 mx-1" />
-              {allTabs.slice(7).map(tab => (
+              {allTabs.slice(7, 9).map(tab => (
+                <DesktopTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => onTabChange(tab.id)} />
+              ))}
+              <div className="w-px h-5 bg-white/15 mx-1" />
+              {allTabs.slice(9).map(tab => (
                 <DesktopTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => onTabChange(tab.id)} />
               ))}
             </div>
@@ -124,7 +134,12 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
             ))}
             <div className="my-2 border-t border-white/10" />
             <p className="text-xs text-gray-500 uppercase tracking-wider px-3 py-2">AI Tools</p>
-            {allTabs.slice(7).map(tab => (
+            {allTabs.slice(7, 9).map(tab => (
+              <SidebarTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => handleTabClick(tab.id)} />
+            ))}
+            <div className="my-2 border-t border-white/10" />
+            <p className="text-xs text-gray-500 uppercase tracking-wider px-3 py-2">Utilities</p>
+            {allTabs.slice(9).map(tab => (
               <SidebarTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => handleTabClick(tab.id)} />
             ))}
             <div className="my-2 border-t border-white/10" />

@@ -1,7 +1,8 @@
 export type Platform = 'yt' | 'tt' | 'ig';
 export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq';
 export type AiTool = 'food' | 'pers';
-export type Tab = Platform | ImageTool | AiTool;
+export type UtilTool = 'pass' | 'bill' | 'conv' | 'sleep' | 'bmi' | 'spin';
+export type Tab = Platform | ImageTool | AiTool | UtilTool;
 
 export interface VerifyRequest {
   platform: Platform;
