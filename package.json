@@ -16,6 +16,7 @@
   "dependencies": {
     "@distube/ytdl-core": "^4.16.12",
     "@hookform/resolvers": "^3.9.0",
+    "@imgly/background-removal": "^1.7.0",
     "@netlify/plugin-nextjs": "^5.15.1",
     "@next/swc-wasm-nodejs": "13.5.1",
     "@radix-ui/react-accordion": "^1.2.0",
@@ -59,6 +60,7 @@
     "eslint-config-next": "13.5.1",
     "input-otp": "^1.2.4",
     "instagram-url-direct": "^2.0.7",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.446.0",
     "next": "13.5.1",
     "next-themes": "^0.3.0",

@@ -2,21 +2,25 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Platform, FetchResponse, HistoryItem, VerifyResponse } from '@/lib/types';
+import { Platform, Tab, FetchResponse, HistoryItem, VerifyResponse } from '@/lib/types';
 import { TabHeader } from '@/components/tab-header';
 import { UrlInputCard } from '@/components/url-input-card';
 import { VideoMeta } from '@/components/video-meta';
 import { FormatsList } from '@/components/formats-list';
 import { HistoryDrawer } from '@/components/history-drawer';
+import { ImageResizer } from '@/components/image-resizer';
+import { ImageToPdf } from '@/components/image-to-pdf';
+import { ImageBgRemove } from '@/components/image-bg-remove';
+import { ImageEnhancer } from '@/components/image-enhancer';
 import { toast } from 'sonner';
 
 const HISTORY_KEY = 'snapsuite_history';
 const MAX_HISTORY = 20;
+const VIDEO_TABS: Tab[] = ['yt', 'tt', 'ig'];
 
 function LoadingSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
-      {/* Meta skeleton */}
       <div className="flex gap-3 items-start">
         <div className="w-[132px] h-[132px] rounded-lg bg-white/10 shrink-0" />
         <div className="flex-1 space-y-2 pt-1">
@@ -25,9 +29,7 @@ function LoadingSkeleton() {
           <div className="h-3 bg-white/10 rounded w-1/3 mt-2" />
         </div>
       </div>
-      {/* Preview skeleton */}
       <div className="rounded-lg bg-white/10 aspect-video w-full" />
-      {/* Format rows skeleton */}
       <div className="space-y-2">
         <div className="h-3 bg-white/10 rounded w-24" />
         {[1, 2, 3].map(i => (
@@ -41,7 +43,7 @@ function LoadingSkeleton() {
 export default function Home() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<Platform>('yt');
+  const [activeTab, setActiveTab] = useState<Tab>('yt');
   const [isLoading, setIsLoading] = useState(false);
   const [validationStatus, setValidationStatus] = useState<VerifyResponse | null>(null);
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
@@ -51,23 +53,19 @@ export default function Home() {
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab && ['yt', 'tt', 'ig'].includes(tab)) {
-      setActiveTab(tab as Platform);
+    if (tab && ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq'].includes(tab)) {
+      setActiveTab(tab as Tab);
     }
   }, [searchParams]);
 
   useEffect(() => {
     const stored = localStorage.getItem(HISTORY_KEY);
     if (stored) {
-      try {
-        setHistory(JSON.parse(stored));
-      } catch (e) {
-        console.error('Failed to parse history:', e);
-      }
+      try { setHistory(JSON.parse(stored)); } catch {}
     }
   }, []);
 
-  const handleTabChange = (tab: Platform) => {
+  const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
     router.push(`?tab=${tab}`);
     setValidationStatus(null);
@@ -91,7 +89,7 @@ export default function Home() {
       const verifyRes = await fetch('/api/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ platform: activeTab, url }),
+        body: JSON.stringify({ platform: activeTab as Platform, url }),
       });
 
       if (!verifyRes.ok) throw new Error('Verification service unavailable');
@@ -107,7 +105,7 @@ export default function Home() {
       const fetchRes = await fetch('/api/fetch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ platform: activeTab, url }),
+        body: JSON.stringify({ platform: activeTab as Platform, url }),
       });
 
       if (!fetchRes.ok) {
@@ -116,17 +114,15 @@ export default function Home() {
       }
 
       const fetchData: FetchResponse = await fetchRes.json();
-
       if (!fetchData.formats || fetchData.formats.length === 0) {
         throw new Error('No downloadable formats found for this video.');
       }
 
       setVideoData(fetchData);
-      addToHistory({ platform: activeTab, url, title: fetchData.title });
+      addToHistory({ platform: activeTab as Platform, url, title: fetchData.title });
       toast.success(`${fetchData.formats.length} format${fetchData.formats.length > 1 ? 's' : ''} found`);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to fetch video';
-      console.error('Error:', error);
       toast.error(message);
       setValidationStatus({ valid: false, reason: message });
     } finally {
@@ -150,58 +146,53 @@ export default function Home() {
     router.push('/login');
   };
 
+  const isVideoTab = VIDEO_TABS.includes(activeTab);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0B0F19] via-[#0F1419] to-[#0B0F19]">
-      <TabHeader
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        onHistoryClick={() => setHistoryOpen(true)}
-      />
+      <TabHeader activeTab={activeTab} onTabChange={handleTabChange} onHistoryClick={() => setHistoryOpen(true)} />
 
-      <main className="container mx-auto px-4 py-12">
+      <main className="container mx-auto px-4 py-8">
         <div className="max-w-3xl mx-auto">
           <div className="bg-[#111827] rounded-xl border border-white/10 shadow-2xl p-6 space-y-6">
-            <UrlInputCard
-              platform={activeTab}
-              onVerify={handleVerify}
-              isLoading={isLoading}
-              validationStatus={validationStatus}
-              onRetry={lastUrl ? () => handleVerify(lastUrl) : undefined}
-            />
-
-            {isLoading && <LoadingSkeleton />}
-
-            {!isLoading && videoData && (
+            {isVideoTab ? (
               <>
-                <VideoMeta data={videoData} />
-                <FormatsList
-                  formats={videoData.formats}
-                  platform={videoData.platform}
-                  previewUrl={videoData.previewUrl}
+                <UrlInputCard
+                  platform={activeTab as Platform}
+                  onVerify={handleVerify}
+                  isLoading={isLoading}
+                  validationStatus={validationStatus}
+                  onRetry={lastUrl ? () => handleVerify(lastUrl) : undefined}
                 />
+                {isLoading && <LoadingSkeleton />}
+                {!isLoading && videoData && (
+                  <>
+                    <VideoMeta data={videoData} />
+                    <FormatsList formats={videoData.formats} platform={videoData.platform} previewUrl={videoData.previewUrl} />
+                  </>
+                )}
               </>
+            ) : activeTab === 'ir' ? (
+              <ImageResizer />
+            ) : activeTab === 'ip' ? (
+              <ImageToPdf />
+            ) : activeTab === 'ibg' ? (
+              <ImageBgRemove />
+            ) : (
+              <ImageEnhancer />
             )}
           </div>
 
           <footer className="mt-8 flex items-center justify-center gap-4 text-sm text-gray-500">
             <span>Private tool • For personal use only</span>
-            <button
-              onClick={handleLogout}
-              className="text-gray-600 hover:text-gray-400 transition-colors underline underline-offset-2"
-            >
+            <button onClick={handleLogout} className="text-gray-600 hover:text-gray-400 transition-colors underline underline-offset-2">
               Logout
             </button>
           </footer>
         </div>
       </main>
 
-      <HistoryDrawer
-        open={historyOpen}
-        onOpenChange={setHistoryOpen}
-        history={history}
-        onSelectItem={handleHistorySelect}
-        onClearHistory={handleClearHistory}
-      />
+      <HistoryDrawer open={historyOpen} onOpenChange={setHistoryOpen} history={history} onSelectItem={handleHistorySelect} onClearHistory={handleClearHistory} />
     </div>
   );
 }

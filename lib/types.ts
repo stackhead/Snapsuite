@@ -1,4 +1,6 @@
 export type Platform = 'yt' | 'tt' | 'ig';
+export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq';
+export type Tab = Platform | ImageTool;
 
 export interface VerifyRequest {
   platform: Platform;
