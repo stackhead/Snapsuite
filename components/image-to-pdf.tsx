@@ -120,7 +120,7 @@ export function ImageToPdf() {
           <div>
             <label className="text-xs text-gray-400 mb-1 block">Page size</label>
             <select value={pageSize} onChange={e => setPageSize(e.target.value as typeof pageSize)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25">
+              className="w-full bg-[#111827] border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25">
               <option value="a4">A4 (210 × 297 mm)</option>
               <option value="letter">Letter (215.9 × 279.4 mm)</option>
               <option value="fit">Fit to image size</option>

@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import { Upload, Download, Lock, Unlock, ImageIcon } from 'lucide-react';
+import { Upload, Download, Lock, Unlock } from 'lucide-react';
 
 export function ImageResizer() {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [previewUrl, setPreviewUrl] = useState('');
   const [fileName, setFileName] = useState('');
   const [origW, setOrigW] = useState(0);
   const [origH, setOrigH] = useState(0);
@@ -25,7 +26,7 @@ export function ImageResizer() {
       setWidth(image.naturalWidth);
       setHeight(image.naturalHeight);
       setFileName(file.name.replace(/\.[^.]+$/, ''));
-      URL.revokeObjectURL(url);
+      setPreviewUrl(url); // keep alive for preview
     };
     image.src = url;
   }, []);
@@ -78,10 +79,10 @@ export function ImageResizer() {
         onDragOver={e => e.preventDefault()}
         onClick={() => inputRef.current?.click()}
       >
-        {img ? (
+        {previewUrl ? (
           <div className="flex flex-col items-center gap-2">
-            <ImageIcon className="h-8 w-8 text-blue-400" />
-            <p className="text-white text-sm font-medium">{fileName}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={previewUrl} alt="Preview" className="max-h-36 max-w-full object-contain rounded" />
             <p className="text-gray-500 text-xs">{origW} × {origH}px — click to change</p>
           </div>
         ) : (
@@ -118,7 +119,7 @@ export function ImageResizer() {
             <div className="flex-1">
               <label className="text-xs text-gray-400 mb-1 block">Format</label>
               <select value={format} onChange={e => setFormat(e.target.value as typeof format)}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25">
+                className="w-full bg-[#111827] border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25">
                 <option value="image/jpeg">JPEG</option>
                 <option value="image/png">PNG</option>
                 <option value="image/webp">WebP</option>

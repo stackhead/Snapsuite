@@ -11,7 +11,7 @@ import { HistoryDrawer } from '@/components/history-drawer';
 import { ImageResizer } from '@/components/image-resizer';
 import { ImageToPdf } from '@/components/image-to-pdf';
 import { ImageBgRemove } from '@/components/image-bg-remove';
-import { ImageEnhancer } from '@/components/image-enhancer';
+import { ImageUpscaler } from '@/components/image-upscaler';
 import { toast } from 'sonner';
 
 const HISTORY_KEY = 'snapsuite_history';
@@ -179,7 +179,7 @@ export default function Home() {
             ) : activeTab === 'ibg' ? (
               <ImageBgRemove />
             ) : (
-              <ImageEnhancer />
+              <ImageUpscaler />
             )}
           </div>
 
