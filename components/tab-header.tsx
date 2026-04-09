@@ -63,9 +63,10 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
             {isVideoTab && (
               <button
                 onClick={onHistoryClick}
-                className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-300 border border-white/20 hover:text-white hover:border-white/40 hover:bg-white/10 transition-colors shrink-0"
               >
-                <History className="h-4 w-4" />
+                <History className="h-3.5 w-3.5" />
+                History
               </button>
             )}
           </div>
