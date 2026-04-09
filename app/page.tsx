@@ -12,6 +12,8 @@ import { ImageResizer } from '@/components/image-resizer';
 import { ImageToPdf } from '@/components/image-to-pdf';
 import { ImageBgRemove } from '@/components/image-bg-remove';
 import { ImageUpscaler } from '@/components/image-upscaler';
+import { FoodTool } from '@/components/food-tool';
+import { PersonalityTool } from '@/components/personality-tool';
 import { toast } from 'sonner';
 
 const HISTORY_KEY = 'snapsuite_history';
@@ -44,6 +46,7 @@ export default function Home() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('yt');
+  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers'];
   const [isLoading, setIsLoading] = useState(false);
   const [validationStatus, setValidationStatus] = useState<VerifyResponse | null>(null);
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
@@ -54,7 +57,7 @@ export default function Home() {
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab && ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq'].includes(tab)) {
+    if (tab && ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers'].includes(tab)) {
       setActiveTab(tab as Tab);
     }
   }, [searchParams]);
@@ -186,6 +189,10 @@ export default function Home() {
               <ImageToPdf />
             ) : activeTab === 'ibg' ? (
               <ImageBgRemove />
+            ) : activeTab === 'food' ? (
+              <FoodTool />
+            ) : activeTab === 'pers' ? (
+              <PersonalityTool />
             ) : (
               <ImageUpscaler />
             )}

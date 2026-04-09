@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Tab } from '@/lib/types';
-import { Video, History, Menu, Play, Music2, Camera, Maximize2, FileText, Wand2, Sparkles } from 'lucide-react';
+import { Video, History, Menu, Play, Music2, Camera, Maximize2, FileText, Wand2, Sparkles, ChefHat, Brain } from 'lucide-react';
 import { Sheet, SheetContent } from './ui/sheet';
 
 interface TabHeaderProps {
@@ -18,7 +18,9 @@ const allTabs = [
   { id: 'ir' as Tab, label: 'Resize',    Icon: Maximize2, color: 'rgb(59,130,246)',    group: 'Image' },
   { id: 'ip' as Tab, label: 'To PDF',    Icon: FileText,  color: 'rgb(234,179,8)',     group: 'Image' },
   { id: 'ibg' as Tab,label: 'BG Remove', Icon: Wand2,     color: 'rgb(16,185,129)',   group: 'Image' },
-  { id: 'iq' as Tab, label: 'Upscale',   Icon: Sparkles,  color: 'rgb(249,115,22)',   group: 'Image' },
+  { id: 'iq' as Tab,   label: 'Upscale',     Icon: Sparkles,  color: 'rgb(249,115,22)',   group: 'Image' },
+  { id: 'food' as Tab, label: 'What to Eat', Icon: ChefHat,   color: 'rgb(234,88,12)',    group: 'AI' },
+  { id: 'pers' as Tab, label: 'Personality', Icon: Brain,     color: 'rgb(139,92,246)',   group: 'AI' },
 ];
 
 const VIDEO_TAB_IDS = ['yt', 'tt', 'ig'];
@@ -83,7 +85,11 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
                 <DesktopTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => onTabChange(tab.id)} />
               ))}
               <div className="w-px h-5 bg-white/15 mx-1" />
-              {allTabs.slice(3).map(tab => (
+              {allTabs.slice(3, 7).map(tab => (
+                <DesktopTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => onTabChange(tab.id)} />
+              ))}
+              <div className="w-px h-5 bg-white/15 mx-1" />
+              {allTabs.slice(7).map(tab => (
                 <DesktopTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => onTabChange(tab.id)} />
               ))}
             </div>
@@ -113,7 +119,12 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
             ))}
             <div className="my-2 border-t border-white/10" />
             <p className="text-xs text-gray-500 uppercase tracking-wider px-3 py-2">Image Tools</p>
-            {allTabs.slice(3).map(tab => (
+            {allTabs.slice(3, 7).map(tab => (
+              <SidebarTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => handleTabClick(tab.id)} />
+            ))}
+            <div className="my-2 border-t border-white/10" />
+            <p className="text-xs text-gray-500 uppercase tracking-wider px-3 py-2">AI Tools</p>
+            {allTabs.slice(7).map(tab => (
               <SidebarTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => handleTabClick(tab.id)} />
             ))}
             <div className="my-2 border-t border-white/10" />
