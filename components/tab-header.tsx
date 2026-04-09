@@ -60,15 +60,13 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
                 <span style={{ color: activeInfo.color }}>{activeInfo.label}</span>
               </div>
             )}
-            {isVideoTab && (
-              <button
-                onClick={onHistoryClick}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-300 border border-white/20 hover:text-white hover:border-white/40 hover:bg-white/10 transition-colors shrink-0"
-              >
-                <History className="h-3.5 w-3.5" />
-                History
-              </button>
-            )}
+            <button
+              onClick={onHistoryClick}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-300 border border-white/20 hover:text-white hover:border-white/40 hover:bg-white/10 transition-colors shrink-0"
+            >
+              <History className="h-3.5 w-3.5" />
+              History
+            </button>
           </div>
         </div>
 
@@ -91,26 +89,24 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
             </div>
           </div>
 
-          {isVideoTab && (
-            <button
-              onClick={onHistoryClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
-            >
-              <History className="h-4 w-4" />
-              History
-            </button>
-          )}
+          <button
+            onClick={onHistoryClick}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm text-gray-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+          >
+            <History className="h-4 w-4" />
+            History
+          </button>
         </div>
       </div>
 
       {/* ── Mobile sidebar ── */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetContent side="left" className="w-64 bg-[#0B0F19] border-white/10 p-0">
+        <SheetContent side="left" className="w-64 bg-[#0B0F19] border-white/10 p-0 flex flex-col">
           <div className="flex items-center gap-2 px-4 py-4 border-b border-white/10">
             <Video className="h-5 w-5 text-white" />
             <h1 className="text-lg font-bold text-white">SnapSuite</h1>
           </div>
-          <nav className="p-3">
+          <nav className="p-3 overflow-y-auto flex-1">
             <p className="text-xs text-gray-500 uppercase tracking-wider px-3 py-2">Video</p>
             {allTabs.slice(0, 3).map(tab => (
               <SidebarTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => handleTabClick(tab.id)} />
@@ -120,18 +116,14 @@ export function TabHeader({ activeTab, onTabChange, onHistoryClick }: TabHeaderP
             {allTabs.slice(3).map(tab => (
               <SidebarTab key={tab.id} tab={tab} active={activeTab === tab.id} onClick={() => handleTabClick(tab.id)} />
             ))}
-            {isVideoTab && (
-              <>
-                <div className="my-2 border-t border-white/10" />
-                <button
-                  onClick={() => { onHistoryClick(); setSidebarOpen(false); }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
-                >
-                  <History className="h-4 w-4 shrink-0" />
-                  History
-                </button>
-              </>
-            )}
+            <div className="my-2 border-t border-white/10" />
+            <button
+              onClick={() => { onHistoryClick(); setSidebarOpen(false); }}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+            >
+              <History className="h-4 w-4 shrink-0" />
+              History
+            </button>
           </nav>
         </SheetContent>
       </Sheet>
