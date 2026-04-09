@@ -13,6 +13,31 @@ import { toast } from 'sonner';
 const HISTORY_KEY = 'snapsuite_history';
 const MAX_HISTORY = 20;
 
+function LoadingSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      {/* Meta skeleton */}
+      <div className="flex gap-3 items-start">
+        <div className="w-[132px] h-[132px] rounded-lg bg-white/10 shrink-0" />
+        <div className="flex-1 space-y-2 pt-1">
+          <div className="h-4 bg-white/10 rounded w-3/4" />
+          <div className="h-4 bg-white/10 rounded w-1/2" />
+          <div className="h-3 bg-white/10 rounded w-1/3 mt-2" />
+        </div>
+      </div>
+      {/* Preview skeleton */}
+      <div className="rounded-lg bg-white/10 aspect-video w-full" />
+      {/* Format rows skeleton */}
+      <div className="space-y-2">
+        <div className="h-3 bg-white/10 rounded w-24" />
+        {[1, 2, 3].map(i => (
+          <div key={i} className="h-12 bg-white/10 rounded-lg" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -22,6 +47,7 @@ export default function Home() {
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [lastUrl, setLastUrl] = useState('');
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -49,11 +75,7 @@ export default function Home() {
   };
 
   const addToHistory = (item: Omit<HistoryItem, 'timestamp'>) => {
-    const newItem: HistoryItem = {
-      ...item,
-      timestamp: Date.now()
-    };
-
+    const newItem: HistoryItem = { ...item, timestamp: Date.now() };
     const updatedHistory = [newItem, ...history.filter(h => h.url !== item.url)].slice(0, MAX_HISTORY);
     setHistory(updatedHistory);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory));
@@ -63,13 +85,16 @@ export default function Home() {
     setIsLoading(true);
     setValidationStatus(null);
     setVideoData(null);
+    setLastUrl(url);
 
     try {
       const verifyRes = await fetch('/api/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ platform: activeTab, url })
+        body: JSON.stringify({ platform: activeTab, url }),
       });
+
+      if (!verifyRes.ok) throw new Error('Verification service unavailable');
 
       const verifyData: VerifyResponse = await verifyRes.json();
       setValidationStatus(verifyData);
@@ -82,36 +107,35 @@ export default function Home() {
       const fetchRes = await fetch('/api/fetch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ platform: activeTab, url })
+        body: JSON.stringify({ platform: activeTab, url }),
       });
 
       if (!fetchRes.ok) {
-        throw new Error('Failed to fetch video data');
+        const errData = await fetchRes.json().catch(() => ({}));
+        throw new Error(errData.error || `Server error (${fetchRes.status})`);
       }
 
       const fetchData: FetchResponse = await fetchRes.json();
+
+      if (!fetchData.formats || fetchData.formats.length === 0) {
+        throw new Error('No downloadable formats found for this video.');
+      }
+
       setVideoData(fetchData);
-
-      addToHistory({
-        platform: activeTab,
-        url,
-        title: fetchData.title
-      });
-
-      toast.success('Video loaded successfully!');
+      addToHistory({ platform: activeTab, url, title: fetchData.title });
+      toast.success(`${fetchData.formats.length} format${fetchData.formats.length > 1 ? 's' : ''} found`);
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to fetch video';
       console.error('Error:', error);
-      toast.error('Failed to fetch video information');
-      setValidationStatus({ valid: false, reason: 'Failed to fetch video information' });
+      toast.error(message);
+      setValidationStatus({ valid: false, reason: message });
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleHistorySelect = (item: HistoryItem) => {
-    if (item.platform !== activeTab) {
-      handleTabChange(item.platform);
-    }
+    if (item.platform !== activeTab) handleTabChange(item.platform);
     handleVerify(item.url);
   };
 
@@ -119,6 +143,11 @@ export default function Home() {
     setHistory([]);
     localStorage.removeItem(HISTORY_KEY);
     toast.success('History cleared');
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/login');
   };
 
   return (
@@ -137,9 +166,12 @@ export default function Home() {
               onVerify={handleVerify}
               isLoading={isLoading}
               validationStatus={validationStatus}
+              onRetry={lastUrl ? () => handleVerify(lastUrl) : undefined}
             />
 
-            {videoData && (
+            {isLoading && <LoadingSkeleton />}
+
+            {!isLoading && videoData && (
               <>
                 <VideoMeta data={videoData} />
                 <FormatsList
@@ -151,8 +183,14 @@ export default function Home() {
             )}
           </div>
 
-          <footer className="mt-8 text-center text-sm text-gray-500">
-            Private tool • For personal use only
+          <footer className="mt-8 flex items-center justify-center gap-4 text-sm text-gray-500">
+            <span>Private tool • For personal use only</span>
+            <button
+              onClick={handleLogout}
+              className="text-gray-600 hover:text-gray-400 transition-colors underline underline-offset-2"
+            >
+              Logout
+            </button>
           </footer>
         </div>
       </main>

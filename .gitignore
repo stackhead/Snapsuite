@@ -34,3 +34,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# youtubei.js cached player scripts
+*-player-script.js
+*-base.js
+
+# claude code
+.claude/

@@ -1,4 +1,21 @@
-import { Extractor, VerifyResponse, ExtractorResult } from '../types';
+import { Extractor, ExtractorResult, VerifyResponse, VideoFormat } from '../types';
+
+interface TikwmData {
+  title: string;
+  cover: string;
+  play: string;
+  wmplay: string;
+  music: string;
+  size: number;
+  wm_size: number;
+  music_info: { title: string };
+}
+
+interface TikwmResponse {
+  code: number;
+  msg: string;
+  data: TikwmData;
+}
 
 export const tiktokExtractor: Extractor = {
   verifyUrl: (url: string): VerifyResponse => {
@@ -11,7 +28,7 @@ export const tiktokExtractor: Extractor = {
       }
 
       if (!urlObj.pathname.includes('/video/') && !urlObj.pathname.includes('/@')) {
-        return { valid: false, reason: 'URL must contain a video link' };
+        return { valid: false, reason: 'URL must be a TikTok video link' };
       }
 
       return { valid: true };
@@ -21,46 +38,52 @@ export const tiktokExtractor: Extractor = {
   },
 
   fetchInfo: async (url: string): Promise<ExtractorResult> => {
-    await new Promise(resolve => setTimeout(resolve, 700));
+    const res = await fetch('https://www.tikwm.com/api/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ url, hd: '1' }),
+    });
+
+    if (!res.ok) throw new Error('tikwm API request failed');
+
+    const json: TikwmResponse = await res.json();
+    if (json.code !== 0 || !json.data) {
+      throw new Error(json.msg || 'Failed to fetch TikTok video');
+    }
+
+    const { title, cover, play, wmplay, music, size, wm_size } = json.data;
+
+    const formats: VideoFormat[] = [
+      {
+        id: 'tt_nowm',
+        quality: 'HD — No Watermark',
+        ext: 'mp4',
+        mime: 'video/mp4',
+        sizeLabel: size ? `~${Math.round(size / 1024 / 1024)} MB` : undefined,
+        downloadPath: `/api/download?platform=tt&videoUrl=${encodeURIComponent(play)}&title=${encodeURIComponent(title)}&ext=mp4`,
+      },
+      {
+        id: 'tt_wm',
+        quality: 'With Watermark',
+        ext: 'mp4',
+        mime: 'video/mp4',
+        sizeLabel: wm_size ? `~${Math.round(wm_size / 1024 / 1024)} MB` : undefined,
+        downloadPath: `/api/download?platform=tt&videoUrl=${encodeURIComponent(wmplay)}&title=${encodeURIComponent(title)}&ext=mp4`,
+      },
+      {
+        id: 'tt_audio',
+        quality: 'Audio Only',
+        ext: 'mp3',
+        mime: 'audio/mpeg',
+        downloadPath: `/api/download?platform=tt&videoUrl=${encodeURIComponent(music)}&title=${encodeURIComponent(title)}&ext=mp3`,
+      },
+    ];
 
     return {
-      title: 'Epic Dance Move Tutorial - Sample TikTok',
-      thumbnail: 'https://images.pexels.com/photos/3585088/pexels-photo-3585088.jpeg?auto=compress&cs=tinysrgb&w=600',
-      previewUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-      formats: [
-        {
-          id: 'tt_hd_mp4',
-          quality: 'HD',
-          ext: 'mp4',
-          mime: 'video/mp4',
-          sizeLabel: '~12 MB',
-          downloadPath: '/api/download?id=tt_hd_mp4&url=' + encodeURIComponent(url)
-        },
-        {
-          id: 'tt_sd_mp4',
-          quality: 'SD',
-          ext: 'mp4',
-          mime: 'video/mp4',
-          sizeLabel: '~6 MB',
-          downloadPath: '/api/download?id=tt_sd_mp4&url=' + encodeURIComponent(url)
-        },
-        {
-          id: 'tt_watermark_mp4',
-          quality: 'With Watermark',
-          ext: 'mp4',
-          mime: 'video/mp4',
-          sizeLabel: '~8 MB',
-          downloadPath: '/api/download?id=tt_watermark_mp4&url=' + encodeURIComponent(url)
-        },
-        {
-          id: 'tt_audio_mp3',
-          quality: 'Audio Only',
-          ext: 'mp3',
-          mime: 'audio/mpeg',
-          sizeLabel: '~2 MB',
-          downloadPath: '/api/download?id=tt_audio_mp3&url=' + encodeURIComponent(url)
-        }
-      ]
+      title,
+      thumbnail: cover,
+      previewUrl: play,
+      formats,
     };
-  }
+  },
 };

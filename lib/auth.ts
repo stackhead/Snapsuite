@@ -1,31 +1,18 @@
-export function checkBasicAuth(authHeader: string | null): boolean {
-  const appPassword = process.env.APP_PASSWORD;
+const COOKIE_NAME = 'ss_auth';
+const SALT = 'snapsuite_v1';
 
-  if (!appPassword) {
-    console.warn('⚠️  APP_PASSWORD not set - allowing access for development');
-    return true;
-  }
-
-  if (!authHeader || !authHeader.startsWith('Basic ')) {
-    return false;
-  }
-
-  try {
-    const base64Credentials = authHeader.split(' ')[1];
-    const credentials = Buffer.from(base64Credentials, 'base64').toString('utf-8');
-    const [username, password] = credentials.split(':');
-
-    return username === 'admin' && password === appPassword;
-  } catch {
-    return false;
-  }
+export async function hashPassword(password: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(`${SALT}:${password}`);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function createAuthChallenge(): Response {
-  return new Response('Authentication required', {
-    status: 401,
-    headers: {
-      'WWW-Authenticate': 'Basic realm="SnapSuite", charset="UTF-8"'
-    }
-  });
+export async function getExpectedToken(): Promise<string | null> {
+  const password = process.env.APP_PASSWORD;
+  if (!password) return null;
+  return hashPassword(password);
 }
+
+export { COOKIE_NAME };
