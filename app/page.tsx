@@ -50,6 +50,7 @@ export default function Home() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [lastUrl, setLastUrl] = useState('');
+  const [pendingUrl, setPendingUrl] = useState('');
 
   useEffect(() => {
     const tab = searchParams.get('tab');
@@ -132,6 +133,7 @@ export default function Home() {
 
   const handleHistorySelect = (item: HistoryItem) => {
     if (item.platform !== activeTab) handleTabChange(item.platform);
+    setPendingUrl(item.url);
     handleVerify(item.url);
   };
 
@@ -163,6 +165,7 @@ export default function Home() {
                   isLoading={isLoading}
                   validationStatus={validationStatus}
                   onRetry={lastUrl ? () => handleVerify(lastUrl) : undefined}
+                  externalUrl={pendingUrl}
                 />
                 {isLoading && <LoadingSkeleton />}
                 {!isLoading && videoData && (

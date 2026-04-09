@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Platform } from '@/lib/types';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -12,6 +12,7 @@ interface UrlInputCardProps {
   isLoading: boolean;
   validationStatus: { valid: boolean; reason?: string } | null;
   onRetry?: () => void;
+  externalUrl?: string;
 }
 
 const placeholders: Record<Platform, string> = {
@@ -26,8 +27,12 @@ const colors: Record<Platform, string> = {
   ig: 'rgb(131, 58, 180)',
 };
 
-export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, onRetry }: UrlInputCardProps) {
+export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, onRetry, externalUrl }: UrlInputCardProps) {
   const [url, setUrl] = useState('');
+
+  useEffect(() => {
+    if (externalUrl) setUrl(externalUrl);
+  }, [externalUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,45 +57,30 @@ export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, 
           style={{ backgroundColor: colors[platform], color: 'white' }}
         >
           {isLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Fetching…
-            </>
+            <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Fetching…</>
           ) : (
-            <>
-              <Search className="mr-2 h-4 w-4" />
-              Fetch
-            </>
+            <><Search className="mr-2 h-4 w-4" />Fetch</>
           )}
         </Button>
       </form>
 
       {validationStatus && !isLoading && (
-        <div
-          className={`flex items-start gap-2 p-3 rounded-lg border text-sm ${
-            validationStatus.valid
-              ? 'bg-green-500/10 border-green-500/20 text-green-400'
-              : 'bg-red-500/10 border-red-500/20 text-red-400'
-          }`}
-        >
-          {validationStatus.valid ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-          ) : (
-            <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          )}
+        <div className={`flex items-start gap-2 p-3 rounded-lg border text-sm ${
+          validationStatus.valid
+            ? 'bg-green-500/10 border-green-500/20 text-green-400'
+            : 'bg-red-500/10 border-red-500/20 text-red-400'
+        }`}>
+          {validationStatus.valid
+            ? <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+            : <XCircle className="h-4 w-4 shrink-0 mt-0.5" />}
           <div className="flex-1">
-            <p className="font-medium">
-              {validationStatus.valid ? 'URL valid' : 'Error'}
-            </p>
+            <p className="font-medium">{validationStatus.valid ? 'URL valid' : 'Error'}</p>
             {validationStatus.reason && (
               <p className="text-xs opacity-80 mt-0.5">{validationStatus.reason}</p>
             )}
           </div>
           {!validationStatus.valid && onRetry && (
-            <button
-              onClick={onRetry}
-              className="shrink-0 flex items-center gap-1 text-xs opacity-70 hover:opacity-100 transition-opacity mt-0.5"
-            >
+            <button onClick={onRetry} className="shrink-0 flex items-center gap-1 text-xs opacity-70 hover:opacity-100 transition-opacity mt-0.5">
               <RotateCcw className="h-3 w-3" />
               Retry
             </button>
