@@ -13,6 +13,14 @@ interface UrlInputCardProps {
   validationStatus: { valid: boolean; reason?: string } | null;
   onRetry?: () => void;
   externalUrl?: string;
+  onPlatformDetect?: (platform: Platform, url: string) => void;
+}
+
+function detectPlatform(url: string): Platform | null {
+  if (/youtube\.com|youtu\.be/i.test(url)) return 'yt';
+  if (/tiktok\.com/i.test(url)) return 'tt';
+  if (/instagram\.com/i.test(url)) return 'ig';
+  return null;
 }
 
 const placeholders: Record<Platform, string> = {
@@ -27,7 +35,7 @@ const colors: Record<Platform, string> = {
   ig: 'rgb(131, 58, 180)',
 };
 
-export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, onRetry, externalUrl }: UrlInputCardProps) {
+export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, onRetry, externalUrl, onPlatformDetect }: UrlInputCardProps) {
   const [url, setUrl] = useState('');
 
   useEffect(() => {
@@ -45,7 +53,12 @@ export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, 
         <Input
           type="url"
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            setUrl(val);
+            const detected = detectPlatform(val);
+            if (detected && detected !== platform) onPlatformDetect?.(detected, val);
+          }}
           placeholder={placeholders[platform]}
           className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-white/20"
           disabled={isLoading}

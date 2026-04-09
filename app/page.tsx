@@ -166,6 +166,11 @@ export default function Home() {
                   validationStatus={validationStatus}
                   onRetry={lastUrl ? () => handleVerify(lastUrl) : undefined}
                   externalUrl={pendingUrl}
+                  onPlatformDetect={(detected, url) => {
+                    setPendingUrl(url);
+                    handleTabChange(detected);
+                    toast.info(`Switched to ${detected === 'yt' ? 'YouTube' : detected === 'tt' ? 'TikTok' : 'Instagram'}`);
+                  }}
                 />
                 {isLoading && <LoadingSkeleton />}
                 {!isLoading && videoData && (
