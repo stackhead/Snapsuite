@@ -1,10 +1,10 @@
 export type Platform = 'yt' | 'tt' | 'ig';
-export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq';
+export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq' | 'imgconv';
 export type AiTool = 'food' | 'pers';
-export type UtilTool = 'pass' | 'bill' | 'conv' | 'sleep' | 'bmi' | 'spin' | 'pomo' | 'notes' | 'read' | 'habit' | 'tip' | 'emi' | 'save' | 'age';
+export type UtilTool = 'pass' | 'bill' | 'conv' | 'sleep' | 'bmi' | 'spin' | 'pomo' | 'notes' | 'read' | 'habit' | 'tip' | 'emi' | 'save' | 'age' | 'vaudio';
 export type HealthTool = 'water' | 'cal';
 export type DailyLifeTool = 'wclock' | 'cdown' | 'namepick' | 'qr' | 'color';
-export type TextDevTool = 'wc' | 'json' | 'b64' | 'regex';
+export type TextDevTool = 'wc' | 'json' | 'b64' | 'regex' | 'html';
 export type FunTool = 'coindice' | 'numguess' | 'zodiac';
 export type Tab = Platform | ImageTool | AiTool | UtilTool | HealthTool | DailyLifeTool | TextDevTool | FunTool;
 

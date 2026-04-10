@@ -11,6 +11,9 @@ import { HistoryDrawer } from '@/components/history-drawer';
 import { ImageResizer } from '@/components/image-resizer';
 import { ImageToPdf } from '@/components/image-to-pdf';
 import { ImageBgRemove } from '@/components/image-bg-remove';
+import { FormatConverter } from '@/components/format-converter';
+import { VideoAudio } from '@/components/video-audio';
+import { HtmlPreview } from '@/components/html-preview';
 import { ImageUpscaler } from '@/components/image-upscaler';
 import { FoodTool } from '@/components/food-tool';
 import { PersonalityTool } from '@/components/personality-tool';
@@ -73,7 +76,7 @@ function LoadingSkeleton() {
 export default function Home() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('yt');
-  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin', 'pomo', 'notes', 'read', 'habit', 'tip', 'emi', 'save', 'age', 'water', 'cal', 'wclock', 'cdown', 'namepick', 'qr', 'color', 'wc', 'json', 'b64', 'regex', 'coindice', 'numguess', 'zodiac'];
+  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'imgconv', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin', 'pomo', 'notes', 'read', 'habit', 'tip', 'emi', 'save', 'age', 'vaudio', 'water', 'cal', 'wclock', 'cdown', 'namepick', 'qr', 'color', 'wc', 'json', 'b64', 'regex', 'html', 'coindice', 'numguess', 'zodiac'];
   const [isLoading, setIsLoading] = useState(false);
   const [validationStatus, setValidationStatus] = useState<VerifyResponse | null>(null);
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
@@ -276,6 +279,12 @@ export default function Home() {
               <NumberGuess />
             ) : activeTab === 'zodiac' ? (
               <ZodiacFinder />
+            ) : activeTab === 'imgconv' ? (
+              <FormatConverter />
+            ) : activeTab === 'vaudio' ? (
+              <VideoAudio />
+            ) : activeTab === 'html' ? (
+              <HtmlPreview />
             ) : (
               <ImageUpscaler />
             )}
