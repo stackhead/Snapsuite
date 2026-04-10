@@ -1,20 +1,31 @@
-import ytdl from '@distube/ytdl-core';
 import { Extractor, ExtractorResult, VerifyResponse, VideoFormat } from '../types';
+
+const COBALT = 'https://api.cobalt.tools';
+
+async function cobaltFetch(url: string, opts: Record<string, unknown> = {}) {
+  const res = await fetch(COBALT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ url, ...opts }),
+  });
+  const json = await res.json();
+  if (json.status === 'error') throw new Error(json.error?.code || 'cobalt error');
+  return json as { status: string; url?: string; filename?: string };
+}
 
 export const youtubeExtractor: Extractor = {
   verifyUrl: (url: string): VerifyResponse => {
     try {
-      const urlObj = new URL(url);
-      const hostname = urlObj.hostname.toLowerCase();
-      if (hostname.includes('youtube.com')) {
-        if (urlObj.pathname.includes('/shorts/')) return { valid: true };
-        const videoId = urlObj.searchParams.get('v');
-        if (!videoId) return { valid: false, reason: 'No video ID found in URL' };
+      const u = new URL(url);
+      const host = u.hostname.toLowerCase();
+      if (host.includes('youtube.com')) {
+        if (u.pathname.includes('/shorts/')) return { valid: true };
+        if (!u.searchParams.get('v')) return { valid: false, reason: 'No video ID found in URL' };
         return { valid: true };
       }
-      if (hostname.includes('youtu.be')) {
-        const pathParts = urlObj.pathname.split('/').filter(Boolean);
-        if (pathParts.length === 0) return { valid: false, reason: 'No video ID in shortened URL' };
+      if (host.includes('youtu.be')) {
+        if (!u.pathname.split('/').filter(Boolean).length)
+          return { valid: false, reason: 'No video ID in shortened URL' };
         return { valid: true };
       }
       return { valid: false, reason: 'Not a valid YouTube URL' };
@@ -24,44 +35,51 @@ export const youtubeExtractor: Extractor = {
   },
 
   fetchInfo: async (url: string): Promise<ExtractorResult> => {
-    const info = await ytdl.getInfo(url);
-    const title = info.videoDetails.title;
-    const thumbs = info.videoDetails.thumbnails;
-    const thumbnail = thumbs[thumbs.length - 1]?.url || '';
+    // Title + thumbnail via YouTube oEmbed (no auth needed)
+    const oembedRes = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`
+    );
+    const oembed = oembedRes.ok ? await oembedRes.json() : {};
+    const title: string = oembed.title || 'YouTube Video';
+    const thumbnail: string = oembed.thumbnail_url || '';
 
-    const combined = ytdl.filterFormats(info.formats, 'videoandaudio')
-      .sort((a, b) => {
-        const qa = parseInt(a.qualityLabel) || 0;
-        const qb = parseInt(b.qualityLabel) || 0;
-        return qb - qa;
-      });
+    // Request multiple qualities + audio in parallel from cobalt.tools
+    const [r1080, r720, r480, rAudio] = await Promise.allSettled([
+      cobaltFetch(url, { videoQuality: '1080' }),
+      cobaltFetch(url, { videoQuality: '720' }),
+      cobaltFetch(url, { videoQuality: '480' }),
+      cobaltFetch(url, { downloadMode: 'audio', audioFormat: 'mp3' }),
+    ]);
 
-    const formats: VideoFormat[] = combined.map(f => ({
-      id: `yt_${f.itag}`,
-      quality: f.qualityLabel || 'Standard',
-      ext: 'mp4',
-      mime: 'video/mp4',
-      sizeLabel: f.contentLength ? `~${Math.round(parseInt(f.contentLength) / 1024 / 1024)} MB` : undefined,
-      downloadPath: `/api/download?platform=yt&url=${encodeURIComponent(url)}&itag=${f.itag}&title=${encodeURIComponent(title)}&ext=mp4`,
-    }));
+    const formats: VideoFormat[] = [];
 
-    const audioFormat = ytdl.filterFormats(info.formats, 'audioonly')
-      .sort((a, b) => (b.audioBitrate || 0) - (a.audioBitrate || 0))[0];
+    const addFormat = (
+      result: PromiseSettledResult<{ status: string; url?: string }>,
+      id: string,
+      quality: string,
+      ext: string,
+      mime: string,
+    ) => {
+      if (result.status === 'fulfilled' && result.value.url) {
+        formats.push({ id, quality, ext, mime, downloadPath: result.value.url });
+      }
+    };
 
-    if (audioFormat) {
-      formats.push({
-        id: `yt_audio_${audioFormat.itag}`,
-        quality: 'Audio Only',
-        ext: 'mp3',
-        mime: 'audio/mpeg',
-        downloadPath: `/api/download?platform=yt&url=${encodeURIComponent(url)}&itag=${audioFormat.itag}&title=${encodeURIComponent(title)}&ext=mp3&audio=1`,
-      });
-    }
+    addFormat(r1080, 'yt_1080', '1080p',      'mp4', 'video/mp4');
+    addFormat(r720,  'yt_720',  '720p',       'mp4', 'video/mp4');
+    addFormat(r480,  'yt_480',  '480p',       'mp4', 'video/mp4');
+    addFormat(rAudio,'yt_mp3',  'Audio Only', 'mp3', 'audio/mpeg');
 
-    if (formats.length === 0) {
-      throw new Error('No downloadable formats found. Video may be age-restricted or unavailable.');
-    }
+    // Deduplicate — cobalt sometimes returns the same URL for different quality requests
+    const seen = new Set<string>();
+    const unique = formats.filter(f => {
+      if (seen.has(f.downloadPath)) return false;
+      seen.add(f.downloadPath);
+      return true;
+    });
 
-    return { title, thumbnail, previewUrl: '', formats };
+    if (unique.length === 0) throw new Error('No downloadable formats found for this video.');
+
+    return { title, thumbnail, previewUrl: '', formats: unique };
   },
 };
