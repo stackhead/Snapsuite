@@ -1,33 +1,29 @@
+import { Innertube, Platform } from 'youtubei.js';
 import { Extractor, ExtractorResult, VerifyResponse, VideoFormat } from '../types';
 
-const COBALT = 'https://api.cobalt.tools';
-
-async function cobaltFetch(url: string, opts: Record<string, unknown> = {}) {
-  const res = await fetch(COBALT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ url, ...opts }),
-  });
-  const json = await res.json();
-  if (json.status === 'error') throw new Error(json.error?.code || 'cobalt error');
-  return json as { status: string; url?: string; filename?: string };
-}
+// Patch Platform.shim.eval once at module load so decipher works in Node.js
+(Platform.shim as any).eval = (data: { output: string }) =>
+  new Function(data.output)();
 
 export const youtubeExtractor: Extractor = {
   verifyUrl: (url: string): VerifyResponse => {
     try {
-      const u = new URL(url);
-      const host = u.hostname.toLowerCase();
-      if (host.includes('youtube.com')) {
-        if (u.pathname.includes('/shorts/')) return { valid: true };
-        if (!u.searchParams.get('v')) return { valid: false, reason: 'No video ID found in URL' };
+      const urlObj = new URL(url);
+      const hostname = urlObj.hostname.toLowerCase();
+
+      if (hostname.includes('youtube.com')) {
+        if (urlObj.pathname.includes('/shorts/')) return { valid: true };
+        const videoId = urlObj.searchParams.get('v');
+        if (!videoId) return { valid: false, reason: 'No video ID found in URL' };
         return { valid: true };
       }
-      if (host.includes('youtu.be')) {
-        if (!u.pathname.split('/').filter(Boolean).length)
-          return { valid: false, reason: 'No video ID in shortened URL' };
+
+      if (hostname.includes('youtu.be')) {
+        const pathParts = urlObj.pathname.split('/').filter(Boolean);
+        if (pathParts.length === 0) return { valid: false, reason: 'No video ID in shortened URL' };
         return { valid: true };
       }
+
       return { valid: false, reason: 'Not a valid YouTube URL' };
     } catch {
       return { valid: false, reason: 'Invalid URL format' };
@@ -35,51 +31,91 @@ export const youtubeExtractor: Extractor = {
   },
 
   fetchInfo: async (url: string): Promise<ExtractorResult> => {
-    // Title + thumbnail via YouTube oEmbed (no auth needed)
-    const oembedRes = await fetch(
-      `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`
-    );
-    const oembed = oembedRes.ok ? await oembedRes.json() : {};
-    const title: string = oembed.title || 'YouTube Video';
-    const thumbnail: string = oembed.thumbnail_url || '';
+    const urlObj = new URL(url);
+    let videoId = urlObj.searchParams.get('v');
+    if (!videoId) {
+      const parts = urlObj.pathname.split('/').filter(Boolean);
+      if (urlObj.hostname.includes('youtu.be')) {
+        videoId = parts[0];
+      } else if (parts.includes('shorts')) {
+        videoId = parts[parts.indexOf('shorts') + 1];
+      }
+    }
+    if (!videoId) throw new Error('Could not extract video ID from URL');
 
-    // Request multiple qualities + audio in parallel from cobalt.tools
-    const [r1080, r720, r480, rAudio] = await Promise.allSettled([
-      cobaltFetch(url, { videoQuality: '1080' }),
-      cobaltFetch(url, { videoQuality: '720' }),
-      cobaltFetch(url, { videoQuality: '480' }),
-      cobaltFetch(url, { downloadMode: 'audio', audioFormat: 'mp3' }),
-    ]);
+    const yt = await Innertube.create({ retrieve_player: true, generate_session_locally: true });
+    const info = await yt.getBasicInfo(videoId);
+
+    const title = info.basic_info.title || 'YouTube Video';
+    const thumbs = info.basic_info.thumbnail;
+    const thumbnail = thumbs && thumbs.length > 0
+      ? thumbs[thumbs.length - 1].url
+      : '';
+
+    const sd = info.streaming_data;
+    if (!sd) throw new Error('No streaming data available for this video');
 
     const formats: VideoFormat[] = [];
 
-    const addFormat = (
-      result: PromiseSettledResult<{ status: string; url?: string }>,
-      id: string,
-      quality: string,
-      ext: string,
-      mime: string,
-    ) => {
-      if (result.status === 'fulfilled' && result.value.url) {
-        formats.push({ id, quality, ext, mime, downloadPath: result.value.url });
+    const combined = (sd.formats || []).sort(
+      (a, b) => (b.height || 0) - (a.height || 0)
+    );
+
+    for (const f of combined) {
+      try {
+        const cdnUrl = await f.decipher(yt.session.player);
+        if (!cdnUrl || typeof cdnUrl !== 'string') continue;
+
+        const height = f.height || 0;
+        const quality = f.quality_label || (height ? `${height}p` : 'Standard');
+        const sizeBytes = f.content_length ? Number(f.content_length) : 0;
+
+        formats.push({
+          id: `yt_${f.itag}`,
+          quality,
+          ext: 'mp4',
+          mime: 'video/mp4',
+          sizeLabel: sizeBytes > 0 ? `~${Math.round(sizeBytes / 1024 / 1024)} MB` : undefined,
+          downloadPath: `/api/download?platform=yt&videoUrl=${encodeURIComponent(cdnUrl)}&title=${encodeURIComponent(title)}&ext=mp4`,
+        });
+      } catch {
+        // skip formats that fail to decipher
       }
-    };
+    }
 
-    addFormat(r1080, 'yt_1080', '1080p',      'mp4', 'video/mp4');
-    addFormat(r720,  'yt_720',  '720p',       'mp4', 'video/mp4');
-    addFormat(r480,  'yt_480',  '480p',       'mp4', 'video/mp4');
-    addFormat(rAudio,'yt_mp3',  'Audio Only', 'mp3', 'audio/mpeg');
+    const audioFormats = (sd.adaptive_formats || [])
+      .filter(f => !f.has_video && f.has_audio)
+      .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
 
-    // Deduplicate — cobalt sometimes returns the same URL for different quality requests
-    const seen = new Set<string>();
-    const unique = formats.filter(f => {
-      if (seen.has(f.downloadPath)) return false;
-      seen.add(f.downloadPath);
-      return true;
-    });
+    for (const f of audioFormats.slice(0, 1)) {
+      try {
+        const cdnUrl = await f.decipher(yt.session.player);
+        if (!cdnUrl || typeof cdnUrl !== 'string') continue;
+        formats.push({
+          id: `yt_audio_${f.itag}`,
+          quality: 'Audio Only',
+          ext: 'mp3',
+          mime: 'audio/mpeg',
+          downloadPath: `/api/download?platform=yt&videoUrl=${encodeURIComponent(cdnUrl)}&title=${encodeURIComponent(title)}&ext=mp3`,
+        });
+      } catch {
+        // skip
+      }
+    }
 
-    if (unique.length === 0) throw new Error('No downloadable formats found for this video.');
+    if (formats.length === 0) {
+      throw new Error('No downloadable formats found. This video may be region-locked or age-restricted.');
+    }
 
-    return { title, thumbnail, previewUrl: '', formats: unique };
+    const previewFormat = combined[combined.length - 1];
+    let previewUrl = '';
+    try {
+      const raw = await previewFormat?.decipher(yt.session.player);
+      previewUrl = typeof raw === 'string' ? raw : '';
+    } catch {
+      previewUrl = '';
+    }
+
+    return { title, thumbnail, previewUrl, formats };
   },
 };
