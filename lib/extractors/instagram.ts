@@ -57,7 +57,7 @@ export const instagramExtractor: Extractor = {
       quality: videoUrls.length > 1 ? `Video ${i + 1}` : 'Best Quality',
       ext: 'mp4',
       mime: 'video/mp4',
-      downloadPath: `/api/download?platform=ig&videoUrl=${encodeURIComponent(videoUrl)}&title=${encodeURIComponent(title)}&ext=mp4`,
+      downloadPath: videoUrl,
     }));
 
     return {

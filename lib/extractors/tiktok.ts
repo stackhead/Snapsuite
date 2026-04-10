@@ -60,7 +60,7 @@ export const tiktokExtractor: Extractor = {
         ext: 'mp4',
         mime: 'video/mp4',
         sizeLabel: size ? `~${Math.round(size / 1024 / 1024)} MB` : undefined,
-        downloadPath: `/api/download?platform=tt&videoUrl=${encodeURIComponent(play)}&title=${encodeURIComponent(title)}&ext=mp4`,
+        downloadPath: play,
       },
       {
         id: 'tt_wm',
@@ -68,14 +68,14 @@ export const tiktokExtractor: Extractor = {
         ext: 'mp4',
         mime: 'video/mp4',
         sizeLabel: wm_size ? `~${Math.round(wm_size / 1024 / 1024)} MB` : undefined,
-        downloadPath: `/api/download?platform=tt&videoUrl=${encodeURIComponent(wmplay)}&title=${encodeURIComponent(title)}&ext=mp4`,
+        downloadPath: wmplay,
       },
       {
         id: 'tt_audio',
         quality: 'Audio Only',
         ext: 'mp3',
         mime: 'audio/mpeg',
-        downloadPath: `/api/download?platform=tt&videoUrl=${encodeURIComponent(music)}&title=${encodeURIComponent(title)}&ext=mp3`,
+        downloadPath: music,
       },
     ];
 
