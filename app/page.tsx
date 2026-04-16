@@ -45,6 +45,7 @@ import { RegexTester } from '@/components/regex-tester';
 import { CoinDice } from '@/components/coin-dice';
 import { NumberGuess } from '@/components/number-guess';
 import { ZodiacFinder } from '@/components/zodiac';
+import { PdfOrganizer } from '@/components/pdf-organizer';
 import { toast } from 'sonner';
 
 const HISTORY_KEY = 'snapsuite_history';
@@ -76,7 +77,7 @@ function LoadingSkeleton() {
 export default function Home() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>('yt');
-  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'imgconv', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin', 'pomo', 'notes', 'read', 'habit', 'tip', 'emi', 'save', 'age', 'vaudio', 'water', 'cal', 'wclock', 'cdown', 'namepick', 'qr', 'color', 'wc', 'json', 'b64', 'regex', 'html', 'coindice', 'numguess', 'zodiac'];
+  const ALL_TABS: Tab[] = ['yt', 'tt', 'ig', 'ir', 'ip', 'ibg', 'iq', 'imgconv', 'pdforg', 'food', 'pers', 'pass', 'bill', 'conv', 'sleep', 'bmi', 'spin', 'pomo', 'notes', 'read', 'habit', 'tip', 'emi', 'save', 'age', 'vaudio', 'water', 'cal', 'wclock', 'cdown', 'namepick', 'qr', 'color', 'wc', 'json', 'b64', 'regex', 'html', 'coindice', 'numguess', 'zodiac'];
   const [isLoading, setIsLoading] = useState(false);
   const [validationStatus, setValidationStatus] = useState<VerifyResponse | null>(null);
   const [videoData, setVideoData] = useState<FetchResponse | null>(null);
@@ -281,6 +282,8 @@ export default function Home() {
               <ZodiacFinder />
             ) : activeTab === 'imgconv' ? (
               <FormatConverter />
+            ) : activeTab === 'pdforg' ? (
+              <PdfOrganizer />
             ) : activeTab === 'vaudio' ? (
               <VideoAudio />
             ) : activeTab === 'html' ? (

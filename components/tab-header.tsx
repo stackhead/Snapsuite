@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { Tab } from '@/lib/types';
-import { Video, History, Menu, Play, Music2, Camera, Maximize2, FileText, Wand2, Sparkles, ChefHat, Brain, KeyRound, Users, ArrowLeftRight, Moon, Activity, Shuffle, ChevronLeft, ChevronRight, Timer, StickyNote, BookOpen, Target, Search, X, Receipt, Landmark, PiggyBank, Droplets, Flame, Cake, Globe2, CalendarClock, Users2, QrCode, Palette, Type, Braces, Binary, SearchCode, Dices, Hash, Star, ImageIcon, Music, Code2 } from 'lucide-react';
+import { Video, History, Menu, Play, Music2, Camera, Maximize2, FileText, Wand2, Sparkles, ChefHat, Brain, KeyRound, Users, ArrowLeftRight, Moon, Activity, Shuffle, ChevronLeft, ChevronRight, Timer, StickyNote, BookOpen, Target, Search, X, Receipt, Landmark, PiggyBank, Droplets, Flame, Cake, Globe2, CalendarClock, Users2, QrCode, Palette, Type, Braces, Binary, SearchCode, Dices, Hash, Star, ImageIcon, Music, Code2, FilePlus2 } from 'lucide-react';
 import { Sheet, SheetContent } from './ui/sheet';
 
 interface TabHeaderProps {
@@ -20,6 +20,7 @@ const allTabs = [
   { id: 'ibg' as Tab,label: 'BG Remove', Icon: Wand2,     color: 'rgb(16,185,129)',   group: 'Image' },
   { id: 'iq' as Tab,      label: 'Upscale',     Icon: Sparkles,  color: 'rgb(249,115,22)',   group: 'Image' },
   { id: 'imgconv' as Tab, label: 'Img Convert', Icon: ImageIcon, color: 'rgb(99,102,241)',   group: 'Image' },
+  { id: 'pdforg' as Tab, label: 'PDF Organizer', Icon: FilePlus2, color: 'rgb(239,68,68)',  group: 'Image' },
   { id: 'food' as Tab, label: 'What to Eat', Icon: ChefHat,        color: 'rgb(234,88,12)',    group: 'AI' },
   { id: 'pers' as Tab, label: 'Personality', Icon: Brain,          color: 'rgb(139,92,246)',   group: 'AI' },
   { id: 'pass' as Tab,  label: 'Password',   Icon: KeyRound,       color: 'rgb(59,130,246)',   group: 'Utils' },

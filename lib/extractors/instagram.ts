@@ -27,9 +27,16 @@ export const instagramExtractor: Extractor = {
   },
 
   fetchInfo: async (url: string): Promise<ExtractorResult> => {
-    const result = await instagramGetUrl(url);
+    let result;
+    try {
+      result = await instagramGetUrl(url);
+    } catch (err: any) {
+      console.error('instagram-url-direct error:', err);
+      throw new Error(`Instagram fetch failed: ${err?.message || 'Unknown error'}. The post may be private or the URL invalid.`);
+    }
 
-    if (!result.url_list || result.url_list.length === 0) {
+    if (!result || !result.url_list || result.url_list.length === 0) {
+      console.error('instagram-url-direct empty result:', JSON.stringify(result));
       throw new Error('No media found. Post may be private or unsupported.');
     }
 

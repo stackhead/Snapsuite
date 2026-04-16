@@ -1,5 +1,5 @@
 export type Platform = 'yt' | 'tt' | 'ig';
-export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq' | 'imgconv';
+export type ImageTool = 'ir' | 'ip' | 'ibg' | 'iq' | 'imgconv' | 'pdforg';
 export type AiTool = 'food' | 'pers';
 export type UtilTool = 'pass' | 'bill' | 'conv' | 'sleep' | 'bmi' | 'spin' | 'pomo' | 'notes' | 'read' | 'habit' | 'tip' | 'emi' | 'save' | 'age' | 'vaudio';
 export type HealthTool = 'water' | 'cal';
