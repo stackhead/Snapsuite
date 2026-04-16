@@ -132,14 +132,23 @@ async function fetchOembedFallback(url: string): Promise<ExtractorResult> {
   if (!res.ok) throw new Error(`YouTube rejected request (${res.status})`);
   const oembed = await res.json();
 
+  const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const ssUrl = `https://ssyoutube.com/watch?v=${videoId}`;
+
   return {
     title: oembed.title || 'YouTube Video',
     thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
     previewUrl: '',
-    formats: [{
-      id: 'yt_embed', quality: 'Watch on YouTube', ext: 'mp4', mime: 'video/mp4',
-      downloadPath: `https://www.youtube.com/watch?v=${videoId}`,
-    }],
+    formats: [
+      {
+        id: 'yt_ss_download', quality: 'Download via SSYouTube', ext: 'mp4', mime: 'video/mp4',
+        downloadPath: ssUrl,
+      },
+      {
+        id: 'yt_embed', quality: 'Watch on YouTube', ext: 'mp4', mime: 'video/mp4',
+        downloadPath: ytUrl,
+      },
+    ],
   };
 }
 
