@@ -63,27 +63,27 @@ function FormatPicker({
         role="dialog"
         aria-label={title}
         className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] rounded-t-2xl sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[440px] sm:rounded-xl
-          bg-[#0b1220] border border-white/10 shadow-2xl flex flex-col overflow-hidden"
+          bg-muted border border-border shadow-2xl flex flex-col overflow-hidden"
       >
-        <div className="flex items-center gap-2 p-3 border-b border-white/10">
+        <div className="flex items-center gap-2 p-3 border-b border-border">
           <div className="relative flex-1">
-            <Search className="h-4 w-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               ref={searchRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search formats…"
-              className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-white/30"
+              className="w-full bg-muted/50 border border-border rounded-lg pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
             />
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5" aria-label="Close">
+          <button onClick={onClose} className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex flex-col sm:flex-row min-h-0 flex-1">
           {!query && (
-            <div className="flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto sm:w-44 shrink-0 p-2 border-b sm:border-b-0 sm:border-r border-white/10">
+            <div className="flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto sm:w-44 shrink-0 p-2 border-b sm:border-b-0 sm:border-r border-border">
               {cats.map((c) => {
                 const Icon = CAT_ICON[c.id];
                 const active = c.id === cat;
@@ -92,7 +92,7 @@ function FormatPicker({
                     key={c.id}
                     onClick={() => setCat(c.id)}
                     className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors ${
-                      active ? 'bg-white/10 text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" style={active ? { color: COLOR } : undefined} />
@@ -104,7 +104,7 @@ function FormatPicker({
           )}
           <div className="flex-1 overflow-y-auto p-3">
             {shown.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-8">No matching formats</p>
+              <p className="text-sm text-muted-foreground text-center py-8">No matching formats</p>
             ) : (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {shown.map((f) => {
@@ -114,13 +114,13 @@ function FormatPicker({
                       key={f.ext}
                       onClick={() => onPick(f.ext)}
                       title={f.name}
-                      className="rounded-lg border px-2 py-2 text-left transition-colors hover:border-white/30"
+                      className="rounded-lg border px-2 py-2 text-left transition-colors hover:border-primary/40"
                       style={active
                         ? { backgroundColor: COLOR, borderColor: COLOR }
-                        : { backgroundColor: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.08)' }}
+                        : { backgroundColor: 'hsl(var(--muted) / 0.5)', borderColor: 'hsl(var(--muted) / 0.5)' }}
                     >
-                      <span className="block text-sm font-semibold text-white">{f.label}</span>
-                      <span className={`block text-[10px] leading-tight truncate ${active ? 'text-white/80' : 'text-gray-500'}`}>{f.name}</span>
+                      <span className="block text-sm font-semibold text-foreground">{f.label}</span>
+                      <span className={`block text-[10px] leading-tight truncate ${active ? 'text-white/80' : 'text-muted-foreground'}`}>{f.name}</span>
                     </button>
                   );
                 })}
@@ -140,14 +140,14 @@ function FormatButton({ caption, ext, onClick, disabled }: { caption: string; ex
     <button
       onClick={onClick}
       disabled={disabled}
-      className="w-full min-w-0 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] px-3 py-3 sm:px-4 text-left transition-colors disabled:opacity-50"
+      className="w-full min-w-0 flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 hover:bg-muted/50 px-3 py-3 sm:px-4 text-left transition-colors disabled:opacity-50"
     >
       <span className="min-w-0">
-        <span className="block text-[10px] uppercase tracking-wider text-gray-500">{caption}</span>
-        <span className="block text-lg sm:text-xl font-semibold text-white truncate">{f ? f.label : 'Choose…'}</span>
-        <span className="block text-[11px] text-gray-500 truncate">{f ? `${cat} · ${f.name}` : 'any format'}</span>
+        <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{caption}</span>
+        <span className="block text-lg sm:text-xl font-semibold text-foreground truncate">{f ? f.label : 'Choose…'}</span>
+        <span className="block text-[11px] text-muted-foreground truncate">{f ? `${cat} · ${f.name}` : 'any format'}</span>
       </span>
-      <ChevronDown className="h-4 w-4 text-gray-400 shrink-0" />
+      <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
     </button>
   );
 }
@@ -305,7 +305,7 @@ export function UniversalConverter() {
   const accept = from ? `.${from}` : sources.map((s) => '.' + s.ext).join(',');
 
   return (
-    <div className="bg-[#111827] border border-white/10 rounded-2xl p-4 sm:p-6 space-y-5">
+    <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 space-y-5">
       <ToolHeader
         icon={ArrowLeftRight}
         color={COLOR}
@@ -314,7 +314,7 @@ export function UniversalConverter() {
       />
 
       {capsError && (
-        <p className="text-sm text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">
+        <p className="text-sm text-amber-600 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">
           Couldn&apos;t reach the conversion server. Refresh to try again.
         </p>
       )}
@@ -327,14 +327,14 @@ export function UniversalConverter() {
             disabled={!canSwap}
             title={canSwap ? 'Swap formats' : undefined}
             aria-label="Swap formats"
-            className="h-10 w-10 rounded-full flex items-center justify-center border border-white/10 bg-white/[0.04] text-gray-300 enabled:hover:bg-white/10 disabled:cursor-default"
+            className="h-10 w-10 rounded-full flex items-center justify-center border border-border bg-muted/50 text-foreground/80 enabled:hover:bg-muted disabled:cursor-default"
           >
             {canSwap ? <ArrowLeftRight className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" style={{ color: COLOR }} />}
           </button>
           <FormatButton caption="To" ext={to} disabled={!caps || running} onClick={() => setPicker(picker === 'to' ? null : 'to')} />
         </div>
         {!caps && !capsError && (
-          <p className="text-xs text-gray-500 mt-2 flex items-center gap-1.5"><Loader2 className="h-3 w-3 animate-spin" /> Checking available converters…</p>
+          <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5"><Loader2 className="h-3 w-3 animate-spin" /> Checking available converters…</p>
         )}
         {picker === 'from' && (
           <FormatPicker title="Convert from" options={sources} value={from} onPick={pickFrom} onClose={() => setPicker(null)} />
@@ -354,26 +354,26 @@ export function UniversalConverter() {
 
       {items.length > 0 && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-gray-500">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{items.length} file{items.length > 1 ? 's' : ''}{done ? ` · ${done} converted` : ''}</span>
             <div className="flex gap-3">
-              {done > 1 && <button onClick={downloadAll} className="hover:text-white">Download all</button>}
-              {!running && <button onClick={clearAll} className="hover:text-white">Clear</button>}
+              {done > 1 && <button onClick={downloadAll} className="hover:text-foreground">Download all</button>}
+              {!running && <button onClick={clearAll} className="hover:text-foreground">Clear</button>}
             </div>
           </div>
           <ul className="space-y-2">
             {items.map((i) => (
-              <li key={i.id} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5">
+              <li key={i.id} className="rounded-lg border border-border bg-muted/50 px-3 py-2.5">
                 <div className="flex items-center gap-3">
                   <span className="shrink-0">
-                    {i.status === 'done' ? <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                      : i.status === 'error' ? <AlertCircle className="h-5 w-5 text-red-400" />
-                      : i.status === 'queued' ? <span className="block h-5 w-5 rounded-full border-2 border-white/15" />
+                    {i.status === 'done' ? <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                      : i.status === 'error' ? <AlertCircle className="h-5 w-5 text-red-600" />
+                      : i.status === 'queued' ? <span className="block h-5 w-5 rounded-full border-2 border-input" />
                       : <Loader2 className="h-5 w-5 animate-spin" style={{ color: COLOR }} />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-white truncate">{i.status === 'done' && i.outName ? i.outName : i.file.name}</p>
-                    <p className={`text-xs truncate ${i.status === 'error' ? 'text-red-400' : 'text-gray-500'}`}>
+                    <p className="text-sm text-foreground truncate">{i.status === 'done' && i.outName ? i.outName : i.file.name}</p>
+                    <p className={`text-xs truncate ${i.status === 'error' ? 'text-red-600' : 'text-muted-foreground'}`}>
                       {i.status === 'queued' && `${formatBytes(i.file.size)} · ready`}
                       {i.status === 'uploading' && `Uploading ${Math.round(i.progress * 100)}%`}
                       {i.status === 'converting' && 'Converting on server…'}
@@ -384,20 +384,20 @@ export function UniversalConverter() {
                   {i.status === 'done' && (
                     <button
                       onClick={() => download(i)}
-                      className="shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white"
+                      className="shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-foreground"
                       style={{ backgroundColor: COLOR }}
                     >
                       <Download className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Download</span>
                     </button>
                   )}
                   {!running && i.status !== 'uploading' && i.status !== 'converting' && (
-                    <button onClick={() => remove(i.id)} className="shrink-0 p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/5" aria-label="Remove">
+                    <button onClick={() => remove(i.id)} className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50" aria-label="Remove">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   )}
                 </div>
                 {(i.status === 'uploading' || i.status === 'converting') && (
-                  <div className="mt-2 h-1 rounded-full bg-white/10 overflow-hidden">
+                  <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${i.status === 'converting' ? 'animate-pulse' : ''}`}
                       style={{ width: `${Math.max(4, Math.round(i.progress * 100))}%`, backgroundColor: COLOR }}
@@ -414,7 +414,7 @@ export function UniversalConverter() {
         <ArrowLeftRight className="h-4 w-4" />
         {pending ? `Convert ${pending} file${pending > 1 ? 's' : ''}${to ? ` to ${getFormat(to)?.label}` : ''}` : items.length ? 'All files converted' : 'Add files to convert'}
       </ActionButton>
-      <p className="text-[11px] text-gray-600 text-center">Files are processed on the server, up to 500 MB each, and deleted right after conversion.</p>
+      <p className="text-[11px] text-muted-foreground/80 text-center">Files are processed on the server, up to 500 MB each, and deleted right after conversion.</p>
     </div>
   );
 }

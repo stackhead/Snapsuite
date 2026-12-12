@@ -56,7 +56,7 @@ export function PdfProtect() {
 
   const type = show ? 'text' : 'password';
   const check = (label: string, value: boolean, set: (v: boolean) => void) => (
-    <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+    <label className="flex items-center gap-2 text-sm text-foreground/80 cursor-pointer">
       <input type="checkbox" checked={value} onChange={(e) => set(e.target.checked)} className="h-4 w-4" style={{ accentColor: ACCENT }} />
       {label}
     </label>
@@ -67,28 +67,28 @@ export function PdfProtect() {
       <ToolHeader icon={Lock} color={ACCENT} title="Protect PDF" sub="Add a password with AES-256 encryption, and optionally block printing, copying or editing." />
 
       <DropZone accept="application/pdf,.pdf" label="Upload a PDF" color={ACCENT} onFiles={pick}>
-        {file ? <p className="text-sm text-gray-300 py-2 truncate">{file.name} · {formatBytes(file.size)} (click to change)</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80 py-2 truncate">{file.name} · {formatBytes(file.size)} (click to change)</p> : undefined}
       </DropZone>
 
       {file && (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs text-gray-400" htmlFor="pp-pw">Password to open the PDF</label>
+              <label className="text-xs text-muted-foreground" htmlFor="pp-pw">Password to open the PDF</label>
               <input id="pp-pw" type={type} autoComplete="new-password" className={inputCls} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-gray-400" htmlFor="pp-pw2">Confirm password</label>
+              <label className="text-xs text-muted-foreground" htmlFor="pp-pw2">Confirm password</label>
               <input id="pp-pw2" type={type} autoComplete="new-password" className={inputCls + (mismatch ? ' !border-red-500/60' : '')} value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Repeat password" />
             </div>
           </div>
-          <button onClick={() => setShow(!show)} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-200">
+          <button onClick={() => setShow(!show)} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground/80">
             {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}{show ? 'Hide passwords' : 'Show passwords'}
           </button>
-          {mismatch && <p className="text-xs text-red-400">Passwords do not match</p>}
+          {mismatch && <p className="text-xs text-red-600">Passwords do not match</p>}
 
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Permissions (people who open it with the password)</p>
+            <p className="text-xs text-muted-foreground">Permissions (people who open it with the password)</p>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-5">
               {check('Block printing', noPrint, setNoPrint)}
               {check('Block copying text', noCopy, setNoCopy)}
@@ -97,23 +97,23 @@ export function PdfProtect() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-gray-400" htmlFor="pp-owner">Owner password (optional)</label>
+            <label className="text-xs text-muted-foreground" htmlFor="pp-owner">Owner password (optional)</label>
             <input id="pp-owner" type={type} autoComplete="new-password" className={inputCls} value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Leave empty for a random one" />
-            <p className="text-xs text-gray-500">Lets you change the permissions later. If empty, a random one is used, so the restrictions can&apos;t be lifted.</p>
+            <p className="text-xs text-muted-foreground">Lets you change the permissions later. If empty, a random one is used, so the restrictions can&apos;t be lifted.</p>
           </div>
 
           <ActionButton onClick={run} busy={busy} busyText="Encrypting…" color={ACCENT} disabled={!pw || !pw2}>
             <Lock className="h-4 w-4" />Protect PDF
           </ActionButton>
-          <p className="text-xs text-gray-500">Remember the password. There is no way to recover it. Permission limits are honoured by most PDF readers, but some tools ignore them.</p>
+          <p className="text-xs text-muted-foreground">Remember the password. There is no way to recover it. Permission limits are honoured by most PDF readers, but some tools ignore them.</p>
         </div>
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm text-white truncate">{result.name}</p>
-            <p className="text-xs text-gray-400">{formatBytes(result.blob.size)} · AES-256</p>
+            <p className="text-sm text-foreground truncate">{result.name}</p>
+            <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)} · AES-256</p>
           </div>
           <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
             <Download className="h-4 w-4" />Download

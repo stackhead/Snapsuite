@@ -56,18 +56,18 @@ export function OfficeToPdf() {
       <ToolHeader icon={FileOutput} color={ACCENT} title="Office to PDF" sub="Turn Word, PowerPoint and Excel files into PDF. Converted on the server with LibreOffice." />
 
       <div className="space-y-2">
-        <label className="text-xs text-gray-400">Document type</label>
+        <label className="text-xs text-muted-foreground">Document type</label>
         <Chips value={kind} onChange={(v) => { setKind(v); if (file && kindOf(file.name) !== v) { setFile(null); setResult(null); } }} color={ACCENT}
           options={(Object.keys(KINDS) as Kind[]).map((k) => ({ v: k, label: KINDS[k].label }))} />
-        <p className="text-xs text-gray-500">{K.hint} ({K.exts.join(' ')}). You can also drop any of the other types.</p>
+        <p className="text-xs text-muted-foreground">{K.hint} ({K.exts.join(' ')}). You can also drop any of the other types.</p>
       </div>
 
       <DropZone accept={K.exts.join(',')} label={`Upload a ${K.label} file`} color={ACCENT} onFiles={pick}>
         {file ? (
-          <div className="flex items-center justify-center gap-2 text-sm text-gray-300 py-2">
+          <div className="flex items-center justify-center gap-2 text-sm text-foreground/80 py-2">
             <K.icon className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />
             <span className="truncate">{file.name}</span>
-            <span className="text-gray-500 shrink-0">· {formatBytes(file.size)}</span>
+            <span className="text-muted-foreground shrink-0">· {formatBytes(file.size)}</span>
           </div>
         ) : undefined}
       </DropZone>
@@ -79,10 +79,10 @@ export function OfficeToPdf() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm text-white truncate">{result.name}</p>
-            <p className="text-xs text-gray-400">{formatBytes(result.blob.size)}</p>
+            <p className="text-sm text-foreground truncate">{result.name}</p>
+            <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)}</p>
           </div>
           <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
             <Download className="h-4 w-4" />Download PDF
@@ -90,7 +90,7 @@ export function OfficeToPdf() {
         </div>
       )}
 
-      <p className="text-xs text-gray-500">Fonts missing on the server are replaced with similar ones, so spacing can differ slightly from Office.</p>
+      <p className="text-xs text-muted-foreground">Fonts missing on the server are replaced with similar ones, so spacing can differ slightly from Office.</p>
     </div>
   );
 }

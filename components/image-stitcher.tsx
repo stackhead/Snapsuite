@@ -151,25 +151,25 @@ export function ImageStitcher() {
         <div className="space-y-4">
           <ul className="space-y-1.5" aria-label="Image order">
             {items.map((it, k) => (
-              <li key={it.id} className="flex items-center gap-2 rounded-lg bg-white/5 border border-white/10 px-2 py-1.5 text-sm">
+              <li key={it.id} className="flex items-center gap-2 rounded-lg bg-muted/50 border border-border px-2 py-1.5 text-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={it.url} alt="" className="h-9 w-9 object-cover rounded" />
-                <span className="flex-1 truncate text-gray-300">{k + 1}. {it.name}</span>
-                <button onClick={() => move(k, -1)} disabled={k === 0} className="p-1 text-gray-400 hover:text-white disabled:opacity-30" aria-label={`Move ${it.name} up`}><ArrowUp className="h-4 w-4" /></button>
-                <button onClick={() => move(k, 1)} disabled={k === items.length - 1} className="p-1 text-gray-400 hover:text-white disabled:opacity-30" aria-label={`Move ${it.name} down`}><ArrowDown className="h-4 w-4" /></button>
-                <button onClick={() => remove(it.id)} className="p-1 text-gray-500 hover:text-white" aria-label={`Remove ${it.name}`}><X className="h-4 w-4" /></button>
+                <span className="flex-1 truncate text-foreground/80">{k + 1}. {it.name}</span>
+                <button onClick={() => move(k, -1)} disabled={k === 0} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label={`Move ${it.name} up`}><ArrowUp className="h-4 w-4" /></button>
+                <button onClick={() => move(k, 1)} disabled={k === items.length - 1} className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label={`Move ${it.name} down`}><ArrowDown className="h-4 w-4" /></button>
+                <button onClick={() => remove(it.id)} className="p-1 text-muted-foreground hover:text-foreground" aria-label={`Remove ${it.name}`}><X className="h-4 w-4" /></button>
               </li>
             ))}
           </ul>
 
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Layout</p>
+            <p className="text-xs text-muted-foreground">Layout</p>
             <Chips value={layout} onChange={setLayout} color={ACCENT} options={[{ v: 'h', label: 'Side by side' }, { v: 'v', label: 'Stacked' }, { v: 'grid', label: 'Grid' }]} />
           </div>
           {layout === 'grid' && (
             <div className="grid sm:grid-cols-2 gap-3 items-end">
               <div className="space-y-1">
-                <label htmlFor="st-cols" className="text-xs text-gray-400">Columns: {cols}</label>
+                <label htmlFor="st-cols" className="text-xs text-muted-foreground">Columns: {cols}</label>
                 <input id="st-cols" type="range" min={1} max={Math.max(2, Math.min(8, items.length))} value={cols} onChange={(e) => setCols(+e.target.value)} className="w-full" />
               </div>
               <Chips value={fit} onChange={setFit} color={ACCENT} options={[{ v: 'cover', label: 'Fill cells (crop)' }, { v: 'contain', label: 'Fit whole image' }]} />
@@ -177,25 +177,25 @@ export function ImageStitcher() {
           )}
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="st-gap" className="text-xs text-gray-400">Gap: {gap}px</label>
+              <label htmlFor="st-gap" className="text-xs text-muted-foreground">Gap: {gap}px</label>
               <input id="st-gap" type="range" min={0} max={120} step={2} value={gap} onChange={(e) => setGap(+e.target.value)} className="w-full" />
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
               <label className="flex items-center gap-2">
                 Background
-                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-white/10" disabled={transparent && fmt === 'png'} />
+                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-border" disabled={transparent && fmt === 'png'} />
               </label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={outer} onChange={(e) => setOuter(e.target.checked)} />Border around</label>
               {fmt === 'png' && <label className="flex items-center gap-2"><input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} />Transparent</label>}
             </div>
           </div>
 
-          <div className="flex justify-center rounded-lg bg-black/30 border border-white/10 p-2">
+          <div className="flex justify-center rounded-lg bg-muted border border-border p-2">
             <canvas ref={previewRef} className="max-w-full max-h-[420px] w-auto h-auto" aria-label="Stitched preview" />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Chips value={fmt} onChange={setFmt} color={ACCENT} options={[{ v: 'jpg', label: 'JPG' }, { v: 'png', label: 'PNG' }]} />
-            {p && <span className="text-xs text-gray-400">{Math.round(p.W * p.limit)}×{Math.round(p.H * p.limit)}px</span>}
+            {p && <span className="text-xs text-muted-foreground">{Math.round(p.W * p.limit)}×{Math.round(p.H * p.limit)}px</span>}
           </div>
           <ActionButton onClick={save} busy={busy} color={ACCENT}><Download className="h-4 w-4" />Download {fmt.toUpperCase()}</ActionButton>
         </div>

@@ -161,13 +161,13 @@ export function VoiceRecorder() {
 
       {supported && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
             <div className="flex items-center justify-center gap-2" aria-live="polite">
               <span className={`h-2.5 w-2.5 rounded-full ${state === 'recording' ? 'bg-red-500 animate-pulse' : 'bg-gray-600'}`} />
-              <span className="font-mono text-2xl text-white">{clock(elapsed)}</span>
-              {state !== 'idle' && <span className="text-xs text-gray-400">{state === 'paused' ? 'Paused' : 'Recording'}</span>}
+              <span className="font-mono text-2xl text-foreground">{clock(elapsed)}</span>
+              {state !== 'idle' && <span className="text-xs text-muted-foreground">{state === 'paused' ? 'Paused' : 'Recording'}</span>}
             </div>
-            <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
+            <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level * 100)}>
               <div className="h-full rounded-full transition-[width] duration-75" style={{ width: `${level * 100}%`, background: level > 0.92 ? '#ef4444' : `linear-gradient(90deg, ${ACCENT}, #22c55e)` }} />
             </div>
           </div>
@@ -176,7 +176,7 @@ export function VoiceRecorder() {
             <ActionButton onClick={start} color={ACCENT}><Mic className="h-4 w-4" />Record</ActionButton>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <button onClick={pause} className="flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium bg-white/10 text-white hover:bg-white/15">
+              <button onClick={pause} className="flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium bg-muted text-foreground hover:bg-muted">
                 {state === 'paused' ? <><Play className="h-4 w-4" />Resume</> : <><Pause className="h-4 w-4" />Pause</>}
               </button>
               <button onClick={stop} className="flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-500">
@@ -189,16 +189,16 @@ export function VoiceRecorder() {
 
       {takes.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs text-gray-400">Takes ({takes.length})</p>
+          <p className="text-xs text-muted-foreground">Takes ({takes.length})</p>
           {takes.map((t) => (
-            <div key={t.id} className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-2">
+            <div key={t.id} className="rounded-xl border border-border bg-muted/50 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm text-white">Take {t.id} <span className="text-xs text-gray-400">· {clock(t.ms)} · {formatBytes(t.blob.size)}</span></p>
+                <p className="text-sm text-foreground">Take {t.id} <span className="text-xs text-muted-foreground">· {clock(t.ms)} · {formatBytes(t.blob.size)}</span></p>
                 <div className="flex gap-1">
-                  <button onClick={() => downloadBlob(t.blob, t.name)} className="p-2 rounded-lg bg-white/10 text-gray-200 hover:bg-white/15" aria-label={`Download take ${t.id}`}>
+                  <button onClick={() => downloadBlob(t.blob, t.name)} className="p-2 rounded-lg bg-muted text-foreground/80 hover:bg-muted" aria-label={`Download take ${t.id}`}>
                     <Download className="h-4 w-4" />
                   </button>
-                  <button onClick={() => remove(t.id)} className="p-2 rounded-lg bg-white/10 text-gray-400 hover:bg-white/15" aria-label={`Delete take ${t.id}`}>
+                  <button onClick={() => remove(t.id)} className="p-2 rounded-lg bg-muted text-muted-foreground hover:bg-muted" aria-label={`Delete take ${t.id}`}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

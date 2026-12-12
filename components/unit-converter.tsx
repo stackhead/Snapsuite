@@ -105,14 +105,14 @@ export function UnitConverter() {
   const fromLabel = units[fromUnit]?.label.split(' ')[0] || fromUnit;
   const toLabel = units[toUnit]?.label.split(' ')[0] || toUnit;
 
-  const inputCls = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30 transition-colors';
-  const selectCls = `${inputCls} bg-[#111827] w-full`;
+  const inputCls = 'bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary transition-colors';
+  const selectCls = `${inputCls} bg-card w-full`;
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white">Unit Converter</h2>
-        <p className="text-sm text-gray-400 mt-1">Instant conversion across categories</p>
+        <h2 className="text-xl font-semibold text-foreground">Unit Converter</h2>
+        <p className="text-sm text-muted-foreground mt-1">Instant conversion across categories</p>
       </div>
 
       {/* Category tabs */}
@@ -122,7 +122,7 @@ export function UnitConverter() {
             key={cat}
             onClick={() => handleCategoryChange(cat)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all border ${
-              category === cat ? 'text-white' : 'text-gray-400 border-white/10 bg-white/5 hover:bg-white/10'
+              category === cat ? 'text-foreground' : 'text-muted-foreground border-border bg-muted/50 hover:bg-muted'
             }`}
             style={category === cat ? { backgroundColor: `${accent}25`, borderColor: `${accent}60`, color: accent } : {}}
           >
@@ -134,20 +134,20 @@ export function UnitConverter() {
       {/* From / Swap / To */}
       <div className="flex items-end gap-2">
         <div className="flex-1 space-y-1.5">
-          <label className="text-xs text-gray-500">From</label>
+          <label className="text-xs text-muted-foreground">From</label>
           <select className={selectCls} style={{ colorScheme: 'dark' }} value={fromUnit} onChange={e => setFromUnit(e.target.value)}>
             {unitKeys.map(k => <option key={k} value={k}>{units[k].label}</option>)}
           </select>
         </div>
         <button
           onClick={handleSwap}
-          className="p-2.5 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-colors mb-0.5 shrink-0"
+          className="p-2.5 rounded-lg bg-muted/50 border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors mb-0.5 shrink-0"
           title="Swap"
         >
           <ArrowLeftRight className="h-4 w-4" />
         </button>
         <div className="flex-1 space-y-1.5">
-          <label className="text-xs text-gray-500">To</label>
+          <label className="text-xs text-muted-foreground">To</label>
           <select className={selectCls} style={{ colorScheme: 'dark' }} value={toUnit} onChange={e => setToUnit(e.target.value)}>
             {unitKeys.map(k => <option key={k} value={k}>{units[k].label}</option>)}
           </select>
@@ -156,7 +156,7 @@ export function UnitConverter() {
 
       {/* Input */}
       <div className="space-y-1.5">
-        <label className="text-xs text-gray-500">Value</label>
+        <label className="text-xs text-muted-foreground">Value</label>
         <input
           type="number"
           className={`${inputCls} w-full text-lg`}
@@ -171,18 +171,18 @@ export function UnitConverter() {
         className="rounded-xl p-4 border text-center space-y-1"
         style={{ backgroundColor: `${accent}12`, borderColor: `${accent}30` }}
       >
-        <p className="text-3xl font-bold text-white">{fmt(result)}</p>
+        <p className="text-3xl font-bold text-foreground">{fmt(result)}</p>
         <p className="text-sm" style={{ color: accent }}>{toLabel}</p>
       </div>
 
       {/* Summary line */}
       {!isNaN(result) && (
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-muted-foreground">
           {inputValue} {fromLabel} = {fmt(result)} {toLabel}
         </p>
       )}
       {category === 'Currency' && (
-        <p className="text-center text-xs text-gray-600">Rates are approximate — for reference only</p>
+        <p className="text-center text-xs text-muted-foreground/80">Rates are approximate — for reference only</p>
       )}
     </div>
   );

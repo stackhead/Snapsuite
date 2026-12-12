@@ -342,11 +342,11 @@ export function ScientificCalculator() {
   };
 
   const keyCls = (k: Key) =>
-    k.kind === 'num' ? 'bg-white/10 hover:bg-white/15 text-white text-lg'
-    : k.kind === 'op' ? 'bg-white/5 hover:bg-white/10 text-blue-300 text-lg'
-    : k.kind === 'eq' ? 'text-white text-lg'
-    : k.kind === 'util' ? 'bg-white/5 hover:bg-white/10 text-amber-300'
-    : 'bg-white/[0.03] hover:bg-white/10 text-gray-300 text-sm';
+    k.kind === 'num' ? 'bg-muted hover:bg-muted text-foreground text-lg'
+    : k.kind === 'op' ? 'bg-muted/50 hover:bg-muted text-blue-700 text-lg'
+    : k.kind === 'eq' ? 'text-foreground text-lg'
+    : k.kind === 'util' ? 'bg-muted/50 hover:bg-muted text-amber-700'
+    : 'bg-muted/50 hover:bg-muted text-foreground/80 text-sm';
 
   return (
     <div className="space-y-5">
@@ -354,15 +354,15 @@ export function ScientificCalculator() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
         <div className="space-y-3">
-          <div className="rounded-xl border border-white/10 bg-black/30 p-3">
-            <div className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
+          <div className="rounded-xl border border-border bg-muted p-3">
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
               <span>{mode === 'deg' ? 'DEG' : 'RAD'}{inv ? ' · INV' : ''}</span>
               <span>{memory !== 0 ? `M = ${formatNum(memory)}` : ''}</span>
             </div>
             <input
               ref={inputRef}
               aria-label="Expression"
-              className="w-full bg-transparent text-right text-2xl sm:text-3xl font-mono text-white focus:outline-none placeholder-gray-600"
+              className="w-full bg-transparent text-right text-2xl sm:text-3xl font-mono text-foreground focus:outline-none placeholder:text-muted-foreground"
               value={expr}
               placeholder="0"
               inputMode="none"
@@ -378,21 +378,21 @@ export function ScientificCalculator() {
                 }
               }}
             />
-            <p className={`text-right text-sm h-5 font-mono ${error ? 'text-red-400' : 'text-gray-500'}`} aria-live="polite">
+            <p className={`text-right text-sm h-5 font-mono ${error ? 'text-red-600' : 'text-muted-foreground'}`} aria-live="polite">
               {error || (result === null && preview && preview !== expr.trim() ? `= ${preview}` : '')}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <div className="flex rounded-lg overflow-hidden border border-white/10" role="group" aria-label="Angle unit">
+            <div className="flex rounded-lg overflow-hidden border border-border" role="group" aria-label="Angle unit">
               {(['deg', 'rad'] as const).map((m) => (
-                <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`px-3 py-1.5 text-xs font-medium ${mode === m ? 'text-white' : 'text-gray-400 bg-white/5'}`} style={mode === m ? { backgroundColor: ACCENT } : undefined}>{m.toUpperCase()}</button>
+                <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`px-3 py-1.5 text-xs font-medium ${mode === m ? 'text-white' : 'text-muted-foreground bg-muted/50'}`} style={mode === m ? { backgroundColor: ACCENT } : undefined}>{m.toUpperCase()}</button>
               ))}
             </div>
-            <button onClick={() => setInv(!inv)} aria-pressed={inv} className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${inv ? 'text-white' : 'text-gray-400 bg-white/5 border-white/10'}`} style={inv ? { backgroundColor: ACCENT, borderColor: ACCENT } : undefined}>INV</button>
-            <div className="flex rounded-lg overflow-hidden border border-white/10 ml-auto" role="group" aria-label="Memory">
+            <button onClick={() => setInv(!inv)} aria-pressed={inv} className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${inv ? 'text-white' : 'text-muted-foreground bg-muted/50 border-border'}`} style={inv ? { backgroundColor: ACCENT, borderColor: ACCENT } : undefined}>INV</button>
+            <div className="flex rounded-lg overflow-hidden border border-border ml-auto" role="group" aria-label="Memory">
               {(['mc', 'mr', 'm+', 'm-', 'ms'] as const).map((m) => (
-                <button key={m} onClick={() => mem(m)} className="px-2.5 py-1.5 text-xs text-gray-300 bg-white/5 hover:bg-white/10 border-l border-white/10 first:border-l-0">{m.toUpperCase()}</button>
+                <button key={m} onClick={() => mem(m)} className="px-2.5 py-1.5 text-xs text-foreground/80 bg-muted/50 hover:bg-muted border-l border-border first:border-l-0">{m.toUpperCase()}</button>
               ))}
             </div>
           </div>
@@ -411,23 +411,23 @@ export function ScientificCalculator() {
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-gray-500">Keyboard: numbers, + − * / ^ ( ) ! %, Enter for =, Esc to clear. You can also type sin, cos, tan, asin, log, ln, sqrt, pi, Ans.</p>
+          <p className="text-[11px] text-muted-foreground">Keyboard: numbers, + − * / ^ ( ) ! %, Enter for =, Esc to clear. You can also type sin, cos, tan, asin, log, ln, sqrt, pi, Ans.</p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 h-fit">
+        <div className="rounded-xl border border-border bg-muted/50 p-3 h-fit">
           <div className="flex items-center justify-between mb-2">
-            <p className="flex items-center gap-1.5 text-xs text-gray-400"><History className="h-3.5 w-3.5" />History</p>
-            {history.length > 0 && <button onClick={() => setHistory([])} aria-label="Clear history" className="p-1 rounded text-gray-500 hover:text-white"><Trash2 className="h-3.5 w-3.5" /></button>}
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><History className="h-3.5 w-3.5" />History</p>
+            {history.length > 0 && <button onClick={() => setHistory([])} aria-label="Clear history" className="p-1 rounded text-muted-foreground hover:text-foreground"><Trash2 className="h-3.5 w-3.5" /></button>}
           </div>
           {history.length === 0 ? (
-            <p className="text-xs text-gray-600">Your calculations will show here.</p>
+            <p className="text-xs text-muted-foreground/80">Your calculations will show here.</p>
           ) : (
             <ul className="space-y-1 max-h-80 overflow-auto">
               {history.map((h, i) => (
                 <li key={i}>
-                  <button onClick={() => { setExpr(h.expr); setResult(null); setError(''); inputRef.current?.focus(); }} className="w-full text-right rounded-md px-2 py-1.5 hover:bg-white/5">
-                    <p className="text-xs text-gray-500 font-mono break-all">{h.expr}</p>
-                    <p className="text-sm text-white font-mono break-all">= {h.result}</p>
+                  <button onClick={() => { setExpr(h.expr); setResult(null); setError(''); inputRef.current?.focus(); }} className="w-full text-right rounded-md px-2 py-1.5 hover:bg-muted/50">
+                    <p className="text-xs text-muted-foreground font-mono break-all">{h.expr}</p>
+                    <p className="text-sm text-foreground font-mono break-all">= {h.result}</p>
                   </button>
                 </li>
               ))}

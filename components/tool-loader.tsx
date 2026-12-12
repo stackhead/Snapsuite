@@ -7,7 +7,7 @@ import { Loader2 } from 'lucide-react';
 
 function Loading() {
   return (
-    <div className="flex items-center justify-center py-16 text-gray-500">
+    <div className="flex items-center justify-center py-16 text-muted-foreground">
       <Loader2 className="h-5 w-5 animate-spin" />
     </div>
   );
@@ -16,9 +16,9 @@ function Loading() {
 
 export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'downloader': dynamic(() => import('@/components/video-downloader').then(m => m.VideoDownloader), { ssr: false, loading: Loading }),
-  'auto-captions': dynamic(() => import('@/components/auto-captions').then(m => m.AutoCaptions), { ssr: false, loading: Loading }),
-  'transcript': dynamic(() => import('@/components/transcript-tool').then(m => m.TranscriptTool), { ssr: false, loading: Loading }),
-  'video-tools': dynamic(() => import('@/components/video-tools').then(m => m.VideoTools), { ssr: false, loading: Loading }),
+  'auto-captions': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/auto-captions-web').then(m => m.AutoCaptionsWeb) : import('@/components/auto-captions').then(m => m.AutoCaptions), { ssr: false, loading: Loading }),
+  'transcript': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/transcript-tool-web').then(m => m.TranscriptToolWeb) : import('@/components/transcript-tool').then(m => m.TranscriptTool), { ssr: false, loading: Loading }),
+  'video-tools': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/video-tools-web').then(m => m.VideoToolsWeb) : import('@/components/video-tools').then(m => m.VideoTools), { ssr: false, loading: Loading }),
   'video-to-audio': dynamic(() => import('@/components/video-audio').then(m => m.VideoAudio), { ssr: false, loading: Loading }),
   'whatsapp-link': dynamic(() => import('@/components/whatsapp-link').then(m => m.WhatsappLink), { ssr: false, loading: Loading }),
   'image-resize': dynamic(() => import('@/components/image-resizer').then(m => m.ImageResizer), { ssr: false, loading: Loading }),
@@ -61,11 +61,11 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'coin-dice': dynamic(() => import('@/components/coin-dice').then(m => m.CoinDice), { ssr: false, loading: Loading }),
   'number-game': dynamic(() => import('@/components/number-guess').then(m => m.NumberGuess), { ssr: false, loading: Loading }),
   'zodiac': dynamic(() => import('@/components/zodiac').then(m => m.ZodiacFinder), { ssr: false, loading: Loading }),
-  'audio-trimmer': dynamic(() => import('@/components/audio-trimmer').then(m => m.AudioTrimmer), { ssr: false, loading: Loading }),
-  'audio-normalizer': dynamic(() => import('@/components/audio-normalizer').then(m => m.AudioNormalizer), { ssr: false, loading: Loading }),
-  'video-to-gif': dynamic(() => import('@/components/video-to-gif').then(m => m.VideoToGif), { ssr: false, loading: Loading }),
-  'frame-extractor': dynamic(() => import('@/components/frame-extractor').then(m => m.FrameExtractor), { ssr: false, loading: Loading }),
-  'waveform-image': dynamic(() => import('@/components/waveform-image').then(m => m.WaveformImage), { ssr: false, loading: Loading }),
+  'audio-trimmer': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/audio-trimmer-web').then(m => m.AudioTrimmerWeb) : import('@/components/audio-trimmer').then(m => m.AudioTrimmer), { ssr: false, loading: Loading }),
+  'audio-normalizer': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/audio-normalizer-web').then(m => m.AudioNormalizerWeb) : import('@/components/audio-normalizer').then(m => m.AudioNormalizer), { ssr: false, loading: Loading }),
+  'video-to-gif': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/video-to-gif-web').then(m => m.VideoToGifWeb) : import('@/components/video-to-gif').then(m => m.VideoToGif), { ssr: false, loading: Loading }),
+  'frame-extractor': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/frame-extractor-web').then(m => m.FrameExtractorWeb) : import('@/components/frame-extractor').then(m => m.FrameExtractor), { ssr: false, loading: Loading }),
+  'waveform-image': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/waveform-image-web').then(m => m.WaveformImageWeb) : import('@/components/waveform-image').then(m => m.WaveformImage), { ssr: false, loading: Loading }),
   'subtitle-converter': dynamic(() => import('@/components/subtitle-converter').then(m => m.SubtitleConverter), { ssr: false, loading: Loading }),
   'screen-recorder': dynamic(() => import('@/components/screen-recorder').then(m => m.ScreenRecorder), { ssr: false, loading: Loading }),
   'voice-recorder': dynamic(() => import('@/components/voice-recorder').then(m => m.VoiceRecorder), { ssr: false, loading: Loading }),
@@ -98,12 +98,12 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
   'time-tools': dynamic(() => import('@/components/time-tools').then(m => m.TimeTools), { ssr: false, loading: Loading }),
   'office-to-pdf': dynamic(() => import('@/components/office-to-pdf').then(m => m.OfficeToPdf), { ssr: false, loading: Loading }),
   'pdf-to-word': dynamic(() => import('@/components/pdf-to-word').then(m => m.PdfToWord), { ssr: false, loading: Loading }),
-  'pdf-protect': dynamic(() => import('@/components/pdf-protect').then(m => m.PdfProtect), { ssr: false, loading: Loading }),
-  'pdf-unlock': dynamic(() => import('@/components/pdf-unlock').then(m => m.PdfUnlock), { ssr: false, loading: Loading }),
-  'pdf-repair': dynamic(() => import('@/components/pdf-repair').then(m => m.PdfRepair), { ssr: false, loading: Loading }),
-  'pdf-to-pdfa': dynamic(() => import('@/components/pdf-to-pdfa').then(m => m.PdfToPdfa), { ssr: false, loading: Loading }),
-  'html-to-pdf': dynamic(() => import('@/components/html-to-pdf').then(m => m.HtmlToPdf), { ssr: false, loading: Loading }),
-  'pdf-compress-pro': dynamic(() => import('@/components/pdf-compress-pro').then(m => m.PdfCompressPro), { ssr: false, loading: Loading }),
+  'pdf-protect': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/pdf-protect-web').then(m => m.PdfProtectWeb) : import('@/components/pdf-protect').then(m => m.PdfProtect), { ssr: false, loading: Loading }),
+  'pdf-unlock': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/pdf-unlock-web').then(m => m.PdfUnlockWeb) : import('@/components/pdf-unlock').then(m => m.PdfUnlock), { ssr: false, loading: Loading }),
+  'pdf-repair': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/pdf-repair-web').then(m => m.PdfRepairWeb) : import('@/components/pdf-repair').then(m => m.PdfRepair), { ssr: false, loading: Loading }),
+  'pdf-to-pdfa': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/pdf-to-pdfa-web').then(m => m.PdfToPdfaWeb) : import('@/components/pdf-to-pdfa').then(m => m.PdfToPdfa), { ssr: false, loading: Loading }),
+  'html-to-pdf': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/html-to-pdf-web').then(m => m.HtmlToPdfWeb) : import('@/components/html-to-pdf').then(m => m.HtmlToPdf), { ssr: false, loading: Loading }),
+  'pdf-compress-pro': dynamic(() => process.env.NEXT_PUBLIC_LITE === '1' ? import('@/components/pdf-compress-pro-web').then(m => m.PdfCompressProWeb) : import('@/components/pdf-compress-pro').then(m => m.PdfCompressPro), { ssr: false, loading: Loading }),
   'pdf-edit': dynamic(() => import('@/components/pdf-edit').then(m => m.PdfEdit), { ssr: false, loading: Loading }),
   'pdf-sign': dynamic(() => import('@/components/pdf-sign').then(m => m.PdfSign), { ssr: false, loading: Loading }),
   'pdf-forms': dynamic(() => import('@/components/pdf-forms').then(m => m.PdfForms), { ssr: false, loading: Loading }),
@@ -120,5 +120,5 @@ export const TOOL_COMPONENTS: Record<string, ComponentType> = {
 
 export function ToolLoader({ slug }: { slug: string }) {
   const C = TOOL_COMPONENTS[slug];
-  return C ? <C /> : <p className="text-gray-400">This tool is not ready yet.</p>;
+  return C ? <C /> : <p className="text-muted-foreground">This tool is not ready yet.</p>;
 }

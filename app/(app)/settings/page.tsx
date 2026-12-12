@@ -8,15 +8,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const { setPassword } = await searchParams;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold text-white">Settings</h1>
-      <section className="rounded-xl border border-white/10 bg-[#111827] p-6 space-y-4">
+      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <section className="rounded-2xl border bg-card p-6 shadow-sm space-y-4">
         <div>
-          <h2 className="font-medium text-white">Account</h2>
-          <p className="text-sm text-gray-500">{user?.email ?? 'Local mode: no account.'}</p>
+          <h2 className="font-medium">Account</h2>
+          <p className="text-sm text-muted-foreground">{user?.email ?? 'Local mode: no account.'}</p>
         </div>
         {user && (
           <>
-            {setPassword && <p className="text-sm text-amber-300">Welcome! Set a password to finish your account.</p>}
+            {setPassword && <p className="text-sm rounded-lg bg-amber-50 px-3 py-2 text-amber-800">Welcome! Set a password to finish your account.</p>}
             <PasswordForm />
           </>
         )}

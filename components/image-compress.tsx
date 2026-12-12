@@ -55,7 +55,7 @@ export function ImageCompress() {
       {items.length > 0 && (
         <div className="space-y-4">
           <div className="space-y-1">
-            <p className="text-xs text-gray-400">Quality: {Math.round(quality * 100)}%</p>
+            <p className="text-xs text-muted-foreground">Quality: {Math.round(quality * 100)}%</p>
             <input type="range" min={0.3} max={0.95} step={0.05} value={quality} onChange={(e) => setQuality(+e.target.value)} className="w-full" />
           </div>
           <div className="flex flex-wrap gap-4">
@@ -66,18 +66,18 @@ export function ImageCompress() {
 
           <div className="space-y-2">
             {items.map((it, i) => (
-              <div key={i} className="flex items-center gap-3 rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm">
-                <span className="flex-1 truncate text-gray-300">{it.file.name}</span>
-                <span className="text-gray-500 text-xs">{formatBytes(it.file.size)}</span>
+              <div key={i} className="flex items-center gap-3 rounded-lg bg-muted/50 border border-border px-3 py-2 text-sm">
+                <span className="flex-1 truncate text-foreground/80">{it.file.name}</span>
+                <span className="text-muted-foreground text-xs">{formatBytes(it.file.size)}</span>
                 {it.out && <>
                   <span className="text-xs" style={{ color: ACCENT }}>→ {formatBytes(it.out.size)}</span>
-                  <button onClick={() => downloadBlob(it.out!, nameOf(it.file))} className="text-gray-300 hover:text-white"><Download className="h-4 w-4" /></button>
+                  <button onClick={() => downloadBlob(it.out!, nameOf(it.file))} className="text-foreground/80 hover:text-foreground"><Download className="h-4 w-4" /></button>
                 </>}
               </div>
             ))}
           </div>
           {items.some((i) => i.out) && items.length > 1 && (
-            <button onClick={() => items.forEach((it, i) => it.out && setTimeout(() => downloadBlob(it.out!, nameOf(it.file)), i * 300))} className="text-xs underline text-gray-400">Download all</button>
+            <button onClick={() => items.forEach((it, i) => it.out && setTimeout(() => downloadBlob(it.out!, nameOf(it.file)), i * 300))} className="text-xs underline text-muted-foreground">Download all</button>
           )}
         </div>
       )}

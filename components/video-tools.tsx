@@ -62,7 +62,7 @@ export function VideoTools() {
       <ToolHeader icon={Film} color={ACCENT} title="Video Tools" sub="Trim, compress, make 9:16 for reels, grab a thumbnail or remove audio. Runs on your own machine with ffmpeg." />
 
       <DropZone accept="video/*" label="Upload a video" color={ACCENT} onFiles={(f) => pick(f[0])}>
-        {file ? <p className="text-sm text-gray-300">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
       </DropZone>
 
       {src && <video ref={videoRef} src={src} controls className="w-full max-h-80 rounded-lg bg-black" />}
@@ -77,14 +77,14 @@ export function VideoTools() {
           {op === 'trim' && (
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs text-gray-400">Start</label>
+                <label className="text-xs text-muted-foreground">Start</label>
                 <div className="flex gap-2"><input className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} placeholder="0:05" />
-                  <button onClick={() => setFromPlayer(setStart)} className="px-2 text-xs rounded-lg bg-white/10 text-gray-300 whitespace-nowrap">Use now</button></div>
+                  <button onClick={() => setFromPlayer(setStart)} className="px-2 text-xs rounded-lg bg-muted text-foreground/80 whitespace-nowrap">Use now</button></div>
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-gray-400">End</label>
+                <label className="text-xs text-muted-foreground">End</label>
                 <div className="flex gap-2"><input className={inputCls} value={end} onChange={(e) => setEnd(e.target.value)} placeholder="0:30" />
-                  <button onClick={() => setFromPlayer(setEnd)} className="px-2 text-xs rounded-lg bg-white/10 text-gray-300 whitespace-nowrap">Use now</button></div>
+                  <button onClick={() => setFromPlayer(setEnd)} className="px-2 text-xs rounded-lg bg-muted text-foreground/80 whitespace-nowrap">Use now</button></div>
               </div>
             </div>
           )}
@@ -98,7 +98,7 @@ export function VideoTools() {
               { v: 'blur', label: 'Fit + blurred background' }, { v: 'crop', label: 'Crop to fill' },
             ]} />
           )}
-          {op === 'thumb' && <p className="text-xs text-gray-400">Pause the video on the frame you want, then press the button.</p>}
+          {op === 'thumb' && <p className="text-xs text-muted-foreground">Pause the video on the frame you want, then press the button.</p>}
 
           <ActionButton onClick={run} busy={busy} busyText="Processing… (big videos take a while)" color={ACCENT}>
             <Film className="h-4 w-4" />Run
@@ -107,13 +107,13 @@ export function VideoTools() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           {result.name.endsWith('.jpg')
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={result.url} alt="Thumbnail" className="max-h-72 mx-auto rounded" />
             : <video src={result.url} controls className="w-full max-h-80 rounded bg-black" />}
           <div className="flex items-center justify-between">
-            <p className="text-xs text-gray-400">{formatBytes(result.size)}{file && op === 'compress' ? ` (was ${formatBytes(file.size)})` : ''}</p>
+            <p className="text-xs text-muted-foreground">{formatBytes(result.size)}{file && op === 'compress' ? ` (was ${formatBytes(file.size)})` : ''}</p>
             <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
               <Download className="h-4 w-4" />Download
             </button>

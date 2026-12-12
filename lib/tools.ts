@@ -150,9 +150,7 @@ const ALL_TOOLS: ToolDef[] = [
 
 /** Tools that need ffmpeg, LibreOffice, yt-dlp, etc. on the server. Hidden when NEXT_PUBLIC_LITE=1 (e.g. Vercel). */
 const SERVER_ONLY = new Set([
-  'downloader', 'auto-captions', 'transcript', 'video-tools', 'audio-trimmer', 'audio-normalizer',
-  'video-to-gif', 'waveform-image', 'office-to-pdf', 'pdf-to-word', 'pdf-protect', 'pdf-unlock',
-  'pdf-repair', 'pdf-to-pdfa', 'html-to-pdf', 'pdf-compress-pro', 'universal-converter',
+  'downloader', 'office-to-pdf', 'pdf-to-word', 'universal-converter',
 ]);
 
 export const LITE = process.env.NEXT_PUBLIC_LITE === '1';

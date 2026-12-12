@@ -139,44 +139,44 @@ export function PdfRotateCrop() {
       {!file ? (
         <DropZone accept="application/pdf,.pdf" onFiles={load} label="Choose a PDF" color={ACCENT} />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <Crop className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />
-          <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {formatBytes(file.size)}{pages.length ? ` · ${pages.length} page${pages.length === 1 ? '' : 's'}` : ''}</span>
-          <button onClick={reset} aria-label="Remove PDF" className="text-gray-500 hover:text-red-400"><X className="h-4 w-4" /></button>
+          <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {formatBytes(file.size)}{pages.length ? ` · ${pages.length} page${pages.length === 1 ? '' : 's'}` : ''}</span>
+          <button onClick={reset} aria-label="Remove PDF" className="text-muted-foreground hover:text-red-600"><X className="h-4 w-4" /></button>
         </div>
       )}
 
-      {loading && <p className="text-sm text-gray-400">{loading}</p>}
+      {loading && <p className="text-sm text-muted-foreground">{loading}</p>}
 
       {pages.length > 0 && (
         <>
-          <div className="space-y-3 rounded-lg border border-white/10 p-3">
+          <div className="space-y-3 rounded-lg border border-border p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-gray-400" id="prc-scope">Apply to</span>
+              <span className="text-xs text-muted-foreground" id="prc-scope">Apply to</span>
               <div role="group" aria-labelledby="prc-scope">
                 <Chips value={scope} onChange={setScope} color={ACCENT} options={[{ v: 'all', label: 'All pages' }, { v: 'selected', label: `Selected (${selCount})` }]} />
               </div>
               {scope === 'selected' && (
                 <div className="flex gap-2 text-xs">
-                  <button onClick={() => setAllSel(true)} className="text-gray-400 underline hover:text-white">Select all</button>
-                  <button onClick={() => setAllSel(false)} className="text-gray-400 underline hover:text-white">None</button>
+                  <button onClick={() => setAllSel(true)} className="text-muted-foreground underline hover:text-foreground">Select all</button>
+                  <button onClick={() => setAllSel(false)} className="text-muted-foreground underline hover:text-foreground">None</button>
                 </div>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-gray-400 w-full sm:w-auto">Rotate clockwise</span>
+              <span className="text-xs text-muted-foreground w-full sm:w-auto">Rotate clockwise</span>
               {[90, 180, 270].map((d) => (
-                <button key={d} onClick={() => rotateScope(d)} className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-200 hover:bg-white/10">
+                <button key={d} onClick={() => rotateScope(d)} className="flex items-center gap-1 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted">
                   <RotateCw className="h-3.5 w-3.5" />{d}°
                 </button>
               ))}
-              <button onClick={() => setDelta((x) => x.map(() => 0))} className="ml-auto text-xs text-gray-400 underline hover:text-white">Reset rotation</button>
+              <button onClick={() => setDelta((x) => x.map(() => 0))} className="ml-auto text-xs text-muted-foreground underline hover:text-foreground">Reset rotation</button>
             </div>
 
             <fieldset className="space-y-1.5">
-              <legend className="text-xs text-gray-400">Crop margins (mm, as the page is shown)</legend>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-gray-400">
+              <legend className="text-xs text-muted-foreground">Crop margins (mm, as the page is shown)</legend>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
                 {([['t', 'Top'], ['r', 'Right'], ['b', 'Bottom'], ['l', 'Left']] as const).map(([k, label]) => (
                   <label key={k} className="space-y-1">
                     {label}
@@ -184,7 +184,7 @@ export function PdfRotateCrop() {
                   </label>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500">Cropping hides the margins (sets the page’s CropBox); the content outside is not deleted.</p>
+              <p className="text-[11px] text-muted-foreground">Cropping hides the margins (sets the page’s CropBox); the content outside is not deleted.</p>
             </fieldset>
           </div>
 
@@ -199,13 +199,13 @@ export function PdfRotateCrop() {
               const showCrop = hasCrop && inScope(i);
               const sel = selected[i];
               return (
-                <li key={i} className="flex flex-col overflow-hidden rounded-lg border bg-[#0B0F19]" style={{ borderColor: sel ? ACCENT : 'rgba(255,255,255,0.1)' }}>
+                <li key={i} className="flex flex-col overflow-hidden rounded-lg border bg-card" style={{ borderColor: sel ? ACCENT : 'hsl(var(--border))' }}>
                   <button
                     type="button"
                     onClick={() => toggle(i)}
                     aria-pressed={!!sel}
                     aria-label={`Page ${i + 1}${sel ? ', selected' : ''}. Tap to ${sel ? 'deselect' : 'select'}`}
-                    className="relative flex aspect-square items-center justify-center bg-white/[0.03] p-2"
+                    className="relative flex aspect-square items-center justify-center bg-muted/50 p-2"
                   >
                     <span className="relative block overflow-hidden bg-white shadow" style={{ aspectRatio: `${vw} / ${vh}`, width: vw >= vh ? '100%' : `${(vw / vh) * 100}%` }}>
                       <img
@@ -234,12 +234,12 @@ export function PdfRotateCrop() {
                       </span>
                     )}
                   </button>
-                  <div className="flex items-center gap-1 border-t border-white/10 px-2 py-1.5">
-                    <span className="flex-1 text-[11px] text-gray-400">
+                  <div className="flex items-center gap-1 border-t border-border px-2 py-1.5">
+                    <span className="flex-1 text-[11px] text-muted-foreground">
                       {i + 1}{d ? ` · ${d}°` : ''}{showCrop && tooSmall(i) ? ' · too small' : ''}
                     </span>
-                    <button onClick={() => rotate(i, -90)} aria-label={`Rotate page ${i + 1} left`} className="rounded p-1 text-gray-400 hover:bg-white/10 hover:text-white"><RotateCcw className="h-3.5 w-3.5" /></button>
-                    <button onClick={() => rotate(i, 90)} aria-label={`Rotate page ${i + 1} right`} className="rounded p-1 text-gray-400 hover:bg-white/10 hover:text-white"><RotateCw className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => rotate(i, -90)} aria-label={`Rotate page ${i + 1} left`} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><RotateCcw className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => rotate(i, 90)} aria-label={`Rotate page ${i + 1} right`} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><RotateCw className="h-3.5 w-3.5" /></button>
                   </div>
                 </li>
               );

@@ -184,9 +184,9 @@ export function PdfWatermark() {
       {!file ? (
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose a PDF" />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-          <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {file.count} pages</span>
-          <button onClick={() => { setFile(null); setPreview(''); }} className="text-gray-400 hover:text-white" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+          <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {file.count} pages</span>
+          <button onClick={() => { setFile(null); setPreview(''); }} className="text-muted-foreground hover:text-foreground" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -196,29 +196,29 @@ export function PdfWatermark() {
             <Chips value={o.mode} onChange={(v) => set('mode', v)} color={ACCENT} options={[{ v: 'text', label: 'Text' }, { v: 'image', label: 'Image / logo' }]} />
             {o.mode === 'text' ? (
               <div className="grid grid-cols-[1fr_auto] gap-3">
-                <label className="text-xs text-gray-400 space-y-1 block">
+                <label className="text-xs text-muted-foreground space-y-1 block">
                   <span>Watermark text</span>
                   <input className={inputCls} dir="auto" value={o.text} onChange={(e) => set('text', e.target.value)} />
                 </label>
-                <label className="text-xs text-gray-400 space-y-1 block">
+                <label className="text-xs text-muted-foreground space-y-1 block">
                   <span>Colour</span>
                   <input type="color" className="block w-12 h-[38px] rounded-lg bg-transparent" value={o.color} onChange={(e) => set('color', e.target.value)} />
                 </label>
-                <label className="text-xs text-gray-400 space-y-1 block col-span-2">
+                <label className="text-xs text-muted-foreground space-y-1 block col-span-2">
                   <span>Text size: {o.fontSize} pt</span>
                   <input type="range" min={10} max={160} value={o.fontSize} onChange={(e) => set('fontSize', +e.target.value)} className="w-full accent-sky-500" />
                 </label>
               </div>
             ) : (
               <div className="space-y-3">
-                <label className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 cursor-pointer focus-within:ring-2 focus-within:ring-white/30">
+                <label className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2 cursor-pointer focus-within:ring-2 focus-within:ring-primary/30">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {image ? <img src={image.url} alt="" className="h-10 w-10 object-contain bg-white/10 rounded" /> : null}
-                  <span className="text-sm text-gray-300 flex-1 truncate">{image ? image.name : 'Choose an image (PNG with transparency works best)'}</span>
-                  <span className="text-xs px-2 py-1 rounded bg-white/10 text-gray-200">{image ? 'Change' : 'Choose'}</span>
+                  {image ? <img src={image.url} alt="" className="h-10 w-10 object-contain bg-muted rounded" /> : null}
+                  <span className="text-sm text-foreground/80 flex-1 truncate">{image ? image.name : 'Choose an image (PNG with transparency works best)'}</span>
+                  <span className="text-xs px-2 py-1 rounded bg-muted text-foreground/80">{image ? 'Change' : 'Choose'}</span>
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) pickImage(f); e.target.value = ''; }} />
                 </label>
-                <label className="text-xs text-gray-400 space-y-1 block">
+                <label className="text-xs text-muted-foreground space-y-1 block">
                   <span>Image width: {o.imgPct}% of page</span>
                   <input type="range" min={5} max={100} value={o.imgPct} onChange={(e) => set('imgPct', +e.target.value)} className="w-full accent-sky-500" />
                 </label>
@@ -226,28 +226,28 @@ export function PdfWatermark() {
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs text-gray-400 space-y-1 block">
+              <label className="text-xs text-muted-foreground space-y-1 block">
                 <span>Opacity: {o.opacity}%</span>
                 <input type="range" min={5} max={100} value={o.opacity} onChange={(e) => set('opacity', +e.target.value)} className="w-full accent-sky-500" />
               </label>
-              <label className="text-xs text-gray-400 space-y-1 block">
+              <label className="text-xs text-muted-foreground space-y-1 block">
                 <span>Rotation: {o.rotation}°</span>
                 <input type="range" min={-90} max={90} step={5} value={o.rotation} onChange={(e) => set('rotation', +e.target.value)} className="w-full accent-sky-500" />
               </label>
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">Position</p>
+              <p className="text-xs text-muted-foreground">Position</p>
               <Chips value={o.pos} onChange={(v) => set('pos', v)} color={ACCENT} options={[
                 { v: 'center', label: 'Center' }, { v: 'tiled', label: 'Tiled' }, { v: 'tl', label: 'Top left' },
                 { v: 'tr', label: 'Top right' }, { v: 'bl', label: 'Bottom left' }, { v: 'br', label: 'Bottom right' },
               ]} />
             </div>
 
-            <label className="text-xs text-gray-400 space-y-1 block">
+            <label className="text-xs text-muted-foreground space-y-1 block">
               <span>Pages (empty = all {file.count})</span>
               <input className={inputCls} placeholder="e.g. 1-3, 5, 8-" value={range} onChange={(e) => setRange(e.target.value)} aria-invalid={!!rangeError} />
-              {rangeError && <span className="text-red-400 block">{rangeError}</span>}
+              {rangeError && <span className="text-red-600 block">{rangeError}</span>}
             </label>
 
             <ActionButton onClick={run} busy={busy} busyText="Adding watermark…" disabled={!ready} color={ACCENT}>
@@ -256,11 +256,11 @@ export function PdfWatermark() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Preview {pageList.length ? `(page ${pageList[0]})` : ''}</p>
-            <div className="relative rounded-lg border border-white/10 bg-white/[0.03] min-h-[200px] flex items-center justify-center overflow-hidden">
+            <p className="text-xs text-muted-foreground">Preview {pageList.length ? `(page ${pageList[0]})` : ''}</p>
+            <div className="relative rounded-lg border border-border bg-muted/50 min-h-[200px] flex items-center justify-center overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {preview ? <img src={preview} alt="Watermark preview" className="w-full" /> : <span className="text-xs text-gray-600 p-4 text-center">{ready ? 'Rendering…' : 'Set up the watermark to see a preview'}</span>}
-              {previewBusy && <Loader2 className="absolute top-2 right-2 h-4 w-4 text-gray-400 animate-spin" />}
+              {preview ? <img src={preview} alt="Watermark preview" className="w-full" /> : <span className="text-xs text-muted-foreground/80 p-4 text-center">{ready ? 'Rendering…' : 'Set up the watermark to see a preview'}</span>}
+              {previewBusy && <Loader2 className="absolute top-2 right-2 h-4 w-4 text-muted-foreground animate-spin" />}
             </div>
           </div>
         </div>

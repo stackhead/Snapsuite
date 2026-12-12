@@ -113,7 +113,7 @@ export function SocialCropper() {
           <Chips value={preset} onChange={setPreset} color={ACCENT} options={(Object.keys(PRESETS) as PresetKey[]).map((k) => ({ v: k, label: PRESETS[k].label }))} />
 
           <div
-            className="relative overflow-hidden rounded-lg border border-white/10 select-none touch-none mx-auto max-w-full w-fit"
+            className="relative overflow-hidden rounded-lg border border-border select-none touch-none mx-auto max-w-full w-fit"
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -140,14 +140,14 @@ export function SocialCropper() {
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="sc-zoom" className="text-xs text-gray-400">Zoom: {zoom.toFixed(1)}×</label>
+            <label htmlFor="sc-zoom" className="text-xs text-muted-foreground">Zoom: {zoom.toFixed(1)}×</label>
             <input id="sc-zoom" type="range" min={1} max={5} step={0.1} value={zoom} onChange={(e) => setZoom(+e.target.value)} className="w-full" />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Chips value={fmt} onChange={setFmt} color={ACCENT} options={[{ v: 'jpg', label: 'JPG' }, { v: 'png', label: 'PNG' }]} />
-            <span className="text-xs text-gray-400">Output {P.w}×{P.h}px</span>
+            <span className="text-xs text-muted-foreground">Output {P.w}×{P.h}px</span>
           </div>
-          {lowRes && <p className="text-xs text-amber-400">Heads up: the crop is only {Math.round(bw)}px wide, so it will be upscaled to {P.w}px and may look soft.</p>}
+          {lowRes && <p className="text-xs text-amber-600">Heads up: the crop is only {Math.round(bw)}px wide, so it will be upscaled to {P.w}px and may look soft.</p>}
           <ActionButton onClick={save} busy={busy} disabled={!nat} color={ACCENT}><Download className="h-4 w-4" />Download {P.w}×{P.h}</ActionButton>
         </div>
       )}

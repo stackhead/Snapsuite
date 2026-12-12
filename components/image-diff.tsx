@@ -104,7 +104,7 @@ export function ImageDiff() {
         <div className="space-y-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={p.url} alt={label} className="max-h-28 mx-auto rounded" />
-          <p className="text-xs text-gray-400 truncate">{p.file.name} · {p.bmp.width}×{p.bmp.height}</p>
+          <p className="text-xs text-muted-foreground truncate">{p.file.name} · {p.bmp.width}×{p.bmp.height}</p>
         </div>
       ) : undefined}
     </DropZone>
@@ -122,15 +122,15 @@ export function ImageDiff() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <Chips value={mode} onChange={setMode} color={ACCENT} options={[{ v: 'slider', label: 'Slider' }, { v: 'side', label: 'Side by side' }, { v: 'diff', label: 'Difference' }]} />
-            <button onClick={swap} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-300 bg-white/10 hover:bg-white/15"><ArrowLeftRight className="h-3.5 w-3.5" />Swap A/B</button>
+            <button onClick={swap} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-foreground/80 bg-muted hover:bg-muted"><ArrowLeftRight className="h-3.5 w-3.5" />Swap A/B</button>
           </div>
-          {sizeNote && <p className="text-xs text-amber-400">The images are different sizes, so B is stretched to A&apos;s size for comparing.</p>}
+          {sizeNote && <p className="text-xs text-amber-600">The images are different sizes, so B is stretched to A&apos;s size for comparing.</p>}
 
           {mode === 'slider' && (
             <div className="space-y-2">
               <div
                 ref={wrapRef}
-                className="relative mx-auto max-w-full overflow-hidden rounded-lg border border-white/10 select-none touch-none cursor-ew-resize"
+                className="relative mx-auto max-w-full overflow-hidden rounded-lg border border-border select-none touch-none cursor-ew-resize"
                 style={{ aspectRatio: `${a.bmp.width} / ${a.bmp.height}`, maxHeight: 480, width: `min(100%, ${Math.round((480 * a.bmp.width) / a.bmp.height)}px)` }}
                 onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); setFromPointer(e.clientX); }}
                 onPointerMove={(e) => dragging.current && setFromPointer(e.clientX)}
@@ -155,28 +155,28 @@ export function ImageDiff() {
               {[a, b].map((p, i) => (
                 <figure key={i} className="space-y-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.url} alt={i ? 'Image B' : 'Image A'} className="w-full rounded border border-white/10" />
-                  <figcaption className="text-xs text-gray-400 text-center">{i ? 'B' : 'A'}</figcaption>
+                  <img src={p.url} alt={i ? 'Image B' : 'Image A'} className="w-full rounded border border-border" />
+                  <figcaption className="text-xs text-muted-foreground text-center">{i ? 'B' : 'A'}</figcaption>
                 </figure>
               ))}
             </div>
           )}
 
           <div className={mode === 'diff' ? 'space-y-3' : 'hidden'}>
-            <div className="flex justify-center rounded-lg bg-black/30 border border-white/10 p-2">
+            <div className="flex justify-center rounded-lg bg-muted border border-border p-2">
               <canvas ref={diffRef} className="max-w-full max-h-[480px] w-auto h-auto" aria-label="Difference map: changed pixels are pink" />
             </div>
             <div className="space-y-1">
-              <label htmlFor="diff-th" className="text-xs text-gray-400">Ignore small changes up to: {threshold} (of 255)</label>
+              <label htmlFor="diff-th" className="text-xs text-muted-foreground">Ignore small changes up to: {threshold} (of 255)</label>
               <input id="diff-th" type="range" min={0} max={128} value={threshold} onChange={(e) => setThreshold(+e.target.value)} className="w-full" />
             </div>
-            <button onClick={saveDiff} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-gray-200 bg-white/10 hover:bg-white/15"><Download className="h-3.5 w-3.5" />Save difference PNG</button>
+            <button onClick={saveDiff} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-foreground/80 bg-muted hover:bg-muted"><Download className="h-3.5 w-3.5" />Save difference PNG</button>
           </div>
 
           {pct !== null && (
-            <div className="rounded-lg bg-white/5 border border-white/10 p-3 flex items-baseline gap-2">
+            <div className="rounded-lg bg-muted/50 border border-border p-3 flex items-baseline gap-2">
               <span className="text-2xl font-semibold" style={{ color: ACCENT }}>{pct < 0.01 && pct > 0 ? '<0.01' : pct.toFixed(2)}%</span>
-              <span className="text-sm text-gray-400">of pixels changed{pct === 0 ? ' (identical at this tolerance)' : ''}</span>
+              <span className="text-sm text-muted-foreground">of pixels changed{pct === 0 ? ' (identical at this tolerance)' : ''}</span>
             </div>
           )}
         </div>

@@ -80,26 +80,26 @@ export function DecisionSpinner() {
     timeoutsRef.current = times;
   };
 
-  const inputCls = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors flex-1';
+  const inputCls = 'bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors flex-1';
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white">Decision Spinner</h2>
-        <p className="text-sm text-gray-400 mt-1">Can&apos;t decide? Let fate choose for you</p>
+        <h2 className="text-xl font-semibold text-foreground">Decision Spinner</h2>
+        <p className="text-sm text-muted-foreground mt-1">Can&apos;t decide? Let fate choose for you</p>
       </div>
 
       {/* Options list */}
       <div className="space-y-2">
-        <p className="text-sm text-gray-400 font-medium">Options</p>
+        <p className="text-sm text-muted-foreground font-medium">Options</p>
         <div className="space-y-2">
           {options.map((opt, i) => (
             <div
               key={i}
               className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all duration-150 ${
                 highlighted === i
-                  ? 'text-white scale-[1.02]'
-                  : 'bg-white/5 border-white/10 text-gray-300'
+                  ? 'text-foreground scale-[1.02]'
+                  : 'bg-muted/50 border-border text-foreground/80'
               }`}
               style={highlighted === i ? {
                 backgroundColor: `${accent}25`,
@@ -110,7 +110,7 @@ export function DecisionSpinner() {
               {options.length > 2 && !spinning && (
                 <button
                   onClick={() => removeOption(i)}
-                  className="text-gray-600 hover:text-red-400 transition-colors ml-2"
+                  className="text-muted-foreground/80 hover:text-red-600 transition-colors ml-2"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -132,7 +132,7 @@ export function DecisionSpinner() {
           <button
             onClick={addOption}
             disabled={spinning}
-            className="px-3 py-2 rounded-lg text-sm font-medium text-white transition-all hover:opacity-90 disabled:opacity-40"
+            className="px-3 py-2 rounded-lg text-sm font-medium text-foreground transition-all hover:opacity-90 disabled:opacity-40"
             style={{ backgroundColor: accent }}
           >
             <Plus className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function DecisionSpinner() {
       <button
         onClick={spin}
         disabled={spinning || options.length < 2}
-        className="w-full py-3.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-50"
+        className="w-full py-3.5 rounded-xl text-sm font-bold text-foreground flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-50"
         style={{ backgroundColor: accent }}
       >
         <Shuffle className={`h-4 w-4 ${spinning ? 'animate-spin' : ''}`} />
@@ -157,7 +157,7 @@ export function DecisionSpinner() {
           className="rounded-xl p-5 border text-center space-y-1 animate-in fade-in duration-300"
           style={{ backgroundColor: `${accent}15`, borderColor: `${accent}40` }}
         >
-          <p className="text-3xl font-bold text-white">{result}</p>
+          <p className="text-3xl font-bold text-foreground">{result}</p>
           <p className="text-sm" style={{ color: accent }}>{celebration}</p>
         </div>
       )}

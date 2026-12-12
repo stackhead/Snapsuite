@@ -101,44 +101,44 @@ export function BarcodeGenerator() {
       <Chips<Bcid> value={bcid} onChange={choose} color={ACCENT} options={TYPES.map((t) => ({ v: t.v, label: t.label }))} />
 
       <div>
-        <label htmlFor="bc-text" className="block text-xs text-gray-400 mb-1">Content</label>
+        <label htmlFor="bc-text" className="block text-xs text-muted-foreground mb-1">Content</label>
         <input id="bc-text" className={`${inputCls} font-mono`} value={text} onChange={(e) => setText(e.target.value)} inputMode={bcid === 'ean13' || bcid === 'upca' ? 'numeric' : 'text'} spellCheck={false} />
-        <p className="text-[11px] text-gray-500 mt-1">{type.hint}</p>
+        <p className="text-[11px] text-muted-foreground mt-1">{type.hint}</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
-          <label htmlFor="bc-scale" className="block text-xs text-gray-400 mb-1">Size ×{scale}</label>
+          <label htmlFor="bc-scale" className="block text-xs text-muted-foreground mb-1">Size ×{scale}</label>
           <input id="bc-scale" type="range" min={1} max={8} value={scale} onChange={(e) => setScale(Number(e.target.value))} className="w-full" style={{ accentColor: ACCENT }} />
         </div>
         {!type.twoD && (
           <div>
-            <label htmlFor="bc-height" className="block text-xs text-gray-400 mb-1">Bar height {height} mm</label>
+            <label htmlFor="bc-height" className="block text-xs text-muted-foreground mb-1">Bar height {height} mm</label>
             <input id="bc-height" type="range" min={5} max={40} value={height} onChange={(e) => setHeight(Number(e.target.value))} className="w-full" style={{ accentColor: ACCENT }} />
           </div>
         )}
         <div className="flex gap-3 items-end">
-          <label className="flex flex-col text-xs text-gray-400 gap-1">Bars<input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-8 w-12 rounded border border-white/10 bg-transparent" /></label>
-          <label className="flex flex-col text-xs text-gray-400 gap-1">Background<input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-8 w-12 rounded border border-white/10 bg-transparent" /></label>
+          <label className="flex flex-col text-xs text-muted-foreground gap-1">Bars<input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-8 w-12 rounded border border-border bg-transparent" /></label>
+          <label className="flex flex-col text-xs text-muted-foreground gap-1">Background<input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-8 w-12 rounded border border-border bg-transparent" /></label>
         </div>
         {!type.twoD && (
-          <label className="flex items-center gap-2 text-sm text-gray-300 self-end pb-1"><input type="checkbox" checked={showText} onChange={(e) => setShowText(e.target.checked)} />Show text</label>
+          <label className="flex items-center gap-2 text-sm text-foreground/80 self-end pb-1"><input type="checkbox" checked={showText} onChange={(e) => setShowText(e.target.checked)} />Show text</label>
         )}
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 text-xs text-red-300 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2" role="alert">
+        <div className="flex items-start gap-2 text-xs text-red-700 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2" role="alert">
           <TriangleAlert className="h-4 w-4 shrink-0" /><span>{error}</span>
         </div>
       )}
 
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex justify-center overflow-auto">
+      <div className="rounded-xl border border-border bg-muted/50 p-4 flex justify-center overflow-auto">
         <canvas ref={canvasRef} className={`max-w-full h-auto ${ready && !error ? '' : 'opacity-20'}`} aria-label={`${type.label} barcode for ${text}`} role="img" />
       </div>
 
       <div className="flex flex-wrap gap-2">
         <button onClick={downloadPng} disabled={!ready || !!error} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-40" style={{ backgroundColor: ACCENT }}><Download className="h-4 w-4" />PNG</button>
-        <button onClick={downloadSvg} disabled={!ready || !!error} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15 disabled:opacity-40"><Download className="h-4 w-4" />SVG</button>
+        <button onClick={downloadSvg} disabled={!ready || !!error} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted disabled:opacity-40"><Download className="h-4 w-4" />SVG</button>
       </div>
     </div>
   );

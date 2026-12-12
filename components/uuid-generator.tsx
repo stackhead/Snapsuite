@@ -133,17 +133,17 @@ export function UuidGenerator() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
         <div>
-          <label htmlFor="uuid-count" className="block text-xs text-gray-400 mb-1">How many (1–500)</label>
+          <label htmlFor="uuid-count" className="block text-xs text-muted-foreground mb-1">How many (1–500)</label>
           <input id="uuid-count" type="number" min={1} max={500} className={inputCls} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </div>
         {kind === 'short' ? (
           <>
             <div>
-              <label htmlFor="uuid-len" className="block text-xs text-gray-400 mb-1">Length</label>
+              <label htmlFor="uuid-len" className="block text-xs text-muted-foreground mb-1">Length</label>
               <input id="uuid-len" type="number" min={4} max={128} className={inputCls} value={len} onChange={(e) => setLen(Number(e.target.value))} />
             </div>
             <div className="col-span-2">
-              <label htmlFor="uuid-alpha" className="block text-xs text-gray-400 mb-1">Characters</label>
+              <label htmlFor="uuid-alpha" className="block text-xs text-muted-foreground mb-1">Characters</label>
               <select id="uuid-alpha" className={inputCls} value={alpha} onChange={(e) => setAlpha(e.target.value as Alphabet)}>
                 <option value="urlsafe">URL-safe (A–Z a–z 0–9 _ -)</option>
                 <option value="alnum">Letters + numbers</option>
@@ -154,28 +154,28 @@ export function UuidGenerator() {
           </>
         ) : (
           <div className="col-span-1 sm:col-span-3 flex flex-wrap gap-4 pb-2">
-            <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} />Uppercase</label>
-            <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" checked={hyphens} onChange={(e) => setHyphens(e.target.checked)} />Hyphens</label>
+            <label className="flex items-center gap-2 text-sm text-foreground/80"><input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} />Uppercase</label>
+            <label className="flex items-center gap-2 text-sm text-foreground/80"><input type="checkbox" checked={hyphens} onChange={(e) => setHyphens(e.target.checked)} />Hyphens</label>
           </div>
         )}
       </div>
 
       <div className="flex flex-wrap gap-2">
         <button onClick={generate} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}><RefreshCw className="h-4 w-4" />Generate</button>
-        <button onClick={copyAll} disabled={!ids.length} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15 disabled:opacity-40"><Copy className="h-4 w-4" />Copy all</button>
-        <button onClick={() => downloadBlob(new Blob([text + '\n'], { type: 'text/plain' }), `ids-${kind}-${ids.length}.txt`)} disabled={!ids.length} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15 disabled:opacity-40"><Download className="h-4 w-4" />.txt</button>
+        <button onClick={copyAll} disabled={!ids.length} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted disabled:opacity-40"><Copy className="h-4 w-4" />Copy all</button>
+        <button onClick={() => downloadBlob(new Blob([text + '\n'], { type: 'text/plain' }), `ids-${kind}-${ids.length}.txt`)} disabled={!ids.length} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted disabled:opacity-40"><Download className="h-4 w-4" />.txt</button>
       </div>
 
       {kind === 'v7' && ids[0] && (
-        <p className="text-xs text-gray-400">v7 IDs start with the creation time ({v7Time(ids[0]).toLocaleString()}), so they sort in the order they were made.</p>
+        <p className="text-xs text-muted-foreground">v7 IDs start with the creation time ({v7Time(ids[0]).toLocaleString()}), so they sort in the order they were made.</p>
       )}
 
-      <ul className="rounded-lg border border-white/10 bg-black/20 divide-y divide-white/5 max-h-[420px] overflow-auto" aria-label="Generated IDs">
+      <ul className="rounded-lg border border-border bg-muted divide-y divide-border max-h-[420px] overflow-auto" aria-label="Generated IDs">
         {ids.map((id, i) => (
           <li key={i} className="flex items-center gap-2 px-3 py-1.5">
-            <span className="text-[10px] text-gray-600 w-7 shrink-0 text-right">{i + 1}</span>
-            <code className="text-xs sm:text-sm text-gray-200 font-mono break-all flex-1">{id}</code>
-            <button onClick={() => copyOne(id)} aria-label={`Copy ID ${i + 1}`} className="p-1 rounded text-gray-500 hover:text-white hover:bg-white/10"><Copy className="h-3.5 w-3.5" /></button>
+            <span className="text-[10px] text-muted-foreground/80 w-7 shrink-0 text-right">{i + 1}</span>
+            <code className="text-xs sm:text-sm text-foreground/80 font-mono break-all flex-1">{id}</code>
+            <button onClick={() => copyOne(id)} aria-label={`Copy ID ${i + 1}`} className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted"><Copy className="h-3.5 w-3.5" /></button>
           </li>
         ))}
       </ul>

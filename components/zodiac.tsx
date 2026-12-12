@@ -80,18 +80,18 @@ export function ZodiacFinder() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
         <Star className="h-5 w-5" style={{ color: ACCENT }} />
         Zodiac Finder
       </h2>
 
       <div className="space-y-2">
-        <label className="text-sm text-gray-400">Date of Birth</label>
+        <label className="text-sm text-muted-foreground">Date of Birth</label>
         <input
           type="date"
           value={dob}
           onChange={e => setDob(e.target.value)}
-          className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors focus:border-white/25 w-full"
+          className="bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors focus:border-primary w-full"
           style={{ colorScheme: 'dark' }}
         />
       </div>
@@ -99,9 +99,9 @@ export function ZodiacFinder() {
       {result && (
         <div className="space-y-4">
           {/* Western Zodiac */}
-          <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-3">
+          <div className="bg-muted/50 rounded-xl p-5 border border-border space-y-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 uppercase tracking-wider">Western Zodiac</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider">Western Zodiac</span>
             </div>
             <div className="flex items-center gap-4">
               <div
@@ -111,17 +111,17 @@ export function ZodiacFinder() {
                 {result.western.symbol}
               </div>
               <div>
-                <p className="text-white font-bold text-xl">{result.western.name}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{result.western.range}</p>
+                <p className="text-foreground font-bold text-xl">{result.western.name}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{result.western.range}</p>
               </div>
             </div>
-            <p className="text-sm text-gray-300 leading-relaxed">{result.western.personality}</p>
+            <p className="text-sm text-foreground/80 leading-relaxed">{result.western.personality}</p>
           </div>
 
           {/* Chinese Zodiac */}
-          <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-3">
+          <div className="bg-muted/50 rounded-xl p-5 border border-border space-y-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 uppercase tracking-wider">Chinese Zodiac</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider">Chinese Zodiac</span>
             </div>
             <div className="flex items-center gap-4">
               <div
@@ -131,17 +131,17 @@ export function ZodiacFinder() {
                 {result.chinese.emoji}
               </div>
               <div>
-                <p className="text-white font-bold text-xl">Year of the {result.chinese.name}</p>
-                <p className="text-xs text-gray-500 mt-0.5">Birth year: {result.chinese.year}</p>
+                <p className="text-foreground font-bold text-xl">Year of the {result.chinese.name}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Birth year: {result.chinese.year}</p>
               </div>
             </div>
-            <p className="text-sm text-gray-300 leading-relaxed">{result.chinese.traits}</p>
+            <p className="text-sm text-foreground/80 leading-relaxed">{result.chinese.traits}</p>
           </div>
         </div>
       )}
 
       {!dob && (
-        <div className="bg-white/5 rounded-xl p-5 border border-white/10 text-center text-gray-500 text-sm">
+        <div className="bg-muted/50 rounded-xl p-5 border border-border text-center text-muted-foreground text-sm">
           Enter your date of birth to discover your zodiac signs.
         </div>
       )}

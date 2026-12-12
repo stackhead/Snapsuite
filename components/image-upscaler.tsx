@@ -60,12 +60,12 @@ export function ImageUpscaler() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-white font-semibold text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-orange-500" />AI Image Upscaler</h2>
-        <p className="text-gray-400 text-sm mt-0.5">Real AI upscaling (ESRGAN) — adds detail instead of just stretching. Runs in your browser.</p>
+        <h2 className="text-foreground font-semibold text-lg flex items-center gap-2"><Sparkles className="h-5 w-5 text-orange-500" />AI Image Upscaler</h2>
+        <p className="text-muted-foreground text-sm mt-0.5">Real AI upscaling (ESRGAN) — adds detail instead of just stretching. Runs in your browser.</p>
       </div>
 
       <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-6 text-center cursor-pointer hover:border-orange-500/50 hover:bg-orange-500/5 transition-colors"
+        className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-orange-500/50 hover:bg-orange-500/5 transition-colors"
         onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) handleFile(f); }}
         onDragOver={(e) => e.preventDefault()}
         onClick={() => !busy && inputRef.current?.click()}
@@ -74,13 +74,13 @@ export function ImageUpscaler() {
           <div className="flex flex-col items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={previewUrl} alt="Original" className="max-h-40 max-w-full object-contain rounded" />
-            {img && <p className="text-gray-500 text-xs">{img.naturalWidth} × {img.naturalHeight}px — click to change</p>}
+            {img && <p className="text-muted-foreground text-xs">{img.naturalWidth} × {img.naturalHeight}px — click to change</p>}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 py-4">
-            <Upload className="h-8 w-8 text-gray-500" />
-            <p className="text-gray-400 text-sm">Drop image or click to upload</p>
-            <p className="text-gray-600 text-xs">Best for small images (up to ~1000px)</p>
+            <Upload className="h-8 w-8 text-muted-foreground" />
+            <p className="text-muted-foreground text-sm">Drop image or click to upload</p>
+            <p className="text-muted-foreground/80 text-xs">Best for small images (up to ~1000px)</p>
           </div>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }} />
@@ -91,12 +91,12 @@ export function ImageUpscaler() {
           <div className="grid grid-cols-3 gap-2">
             {SCALES.map((s) => (
               <button key={s} onClick={() => setScale(s)}
-                className={`py-2 rounded-lg text-sm font-semibold transition-colors border ${scale === s ? 'bg-orange-600 border-orange-600 text-white' : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'}`}>
+                className={`py-2 rounded-lg text-sm font-semibold transition-colors border ${scale === s ? 'bg-orange-600 border-orange-600 text-white' : 'bg-muted/50 border-border text-muted-foreground hover:text-white'}`}>
                 {s}×
               </button>
             ))}
           </div>
-          <p className="text-xs text-gray-500">Output: <span className="text-white font-mono">{img.naturalWidth * scale} × {img.naturalHeight * scale}px</span></p>
+          <p className="text-xs text-muted-foreground">Output: <span className="text-foreground font-mono">{img.naturalWidth * scale} × {img.naturalHeight * scale}px</span></p>
           <ActionButton onClick={run} busy={busy} busyText={progress ? `Upscaling… ${progress}%` : 'Loading AI model…'} color="rgb(234,88,12)">
             <Sparkles className="h-4 w-4" />Upscale {scale}×
           </ActionButton>
@@ -104,7 +104,7 @@ export function ImageUpscaler() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={result.url} alt="Upscaled" className="max-h-80 mx-auto rounded" />
           <button onClick={() => downloadBlob(result.blob, `${fileName}_${scale}x.png`)} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium text-white bg-orange-600">

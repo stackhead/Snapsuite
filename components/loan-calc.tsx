@@ -11,7 +11,7 @@ export function LoanCalc() {
   const [months, setMonths] = useState('');
 
   const inputCls =
-    'w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[rgb(16,185,129)]/40 transition-colors';
+    'w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[rgb(16,185,129)]/40 transition-colors';
 
   const P = parseFloat(principal) || 0;
   const r = (parseFloat(annualRate) || 0) / 1200;
@@ -33,16 +33,16 @@ export function LoanCalc() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <Landmark className="h-5 w-5" style={{ color: accent }} />
           Loan / EMI Calculator
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Calculate your monthly loan installment</p>
+        <p className="text-sm text-muted-foreground mt-1">Calculate your monthly loan installment</p>
       </div>
 
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <label className="text-sm text-gray-400 font-medium">Loan Amount ($)</label>
+          <label className="text-sm text-muted-foreground font-medium">Loan Amount ($)</label>
           <input
             type="number"
             min="0"
@@ -54,7 +54,7 @@ export function LoanCalc() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm text-gray-400 font-medium">Annual Interest Rate (%)</label>
+          <label className="text-sm text-muted-foreground font-medium">Annual Interest Rate (%)</label>
           <input
             type="number"
             min="0"
@@ -67,7 +67,7 @@ export function LoanCalc() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm text-gray-400 font-medium">Tenure (months)</label>
+          <label className="text-sm text-muted-foreground font-medium">Tenure (months)</label>
           <input
             type="number"
             min="1"
@@ -81,21 +81,21 @@ export function LoanCalc() {
 
       {/* Results */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Monthly EMI</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Monthly EMI</p>
           <p className="text-lg font-bold" style={{ color: accent }}>
             ${hasResult ? emi.toFixed(2) : '0.00'}
           </p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Total Payment</p>
-          <p className="text-lg font-bold text-white">
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Total Payment</p>
+          <p className="text-lg font-bold text-foreground">
             ${hasResult ? totalPayment.toFixed(2) : '0.00'}
           </p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Total Interest</p>
-          <p className="text-lg font-bold text-white">
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Total Interest</p>
+          <p className="text-lg font-bold text-foreground">
             ${hasResult ? totalInterest.toFixed(2) : '0.00'}
           </p>
         </div>
@@ -104,11 +104,11 @@ export function LoanCalc() {
       {/* Principal vs Interest bar */}
       {hasResult && (
         <div className="space-y-2">
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <span>Principal <span className="font-semibold" style={{ color: accent }}>{principalRatio.toFixed(1)}%</span></span>
-            <span>Interest <span className="font-semibold text-gray-300">{(100 - principalRatio).toFixed(1)}%</span></span>
+            <span>Interest <span className="font-semibold text-foreground/80">{(100 - principalRatio).toFixed(1)}%</span></span>
           </div>
-          <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-2.5 rounded-full bg-muted overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{ width: `${principalRatio}%`, backgroundColor: accent }}

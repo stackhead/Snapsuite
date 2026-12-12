@@ -84,33 +84,33 @@ export function FormatConverter() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
         <ImageIcon className="h-5 w-5" style={{ color: 'rgb(99,102,241)' }} />
         Image Convert
       </h2>
 
       {/* Drop zone */}
       <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-500/50 hover:bg-indigo-500/5 transition-colors"
+        className="border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-indigo-500/50 hover:bg-indigo-500/5 transition-colors"
         onDrop={handleDrop}
         onDragOver={e => e.preventDefault()}
         onClick={() => inputRef.current?.click()}
       >
-        <Upload className="h-8 w-8 text-gray-500 mx-auto mb-2" />
-        <p className="text-gray-400 text-sm">Drop an image or click to select</p>
-        <p className="text-gray-600 text-xs mt-1">Supports all image formats</p>
+        <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+        <p className="text-muted-foreground text-sm">Drop an image or click to select</p>
+        <p className="text-muted-foreground/80 text-xs mt-1">Supports all image formats</p>
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
       </div>
 
       {/* File info */}
       {imageInfo && (
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+        <div className="bg-muted/50 rounded-xl p-3 border border-border">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imageInfo.url} alt="" className="w-12 h-12 object-cover rounded" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-white truncate">{imageInfo.file.name}</p>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-sm text-foreground truncate">{imageInfo.file.name}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {imageInfo.width} × {imageInfo.height}px · {formatBytes(imageInfo.file.size)}
               </p>
             </div>
@@ -122,7 +122,7 @@ export function FormatConverter() {
         <>
           {/* Format selector */}
           <div>
-            <label className="text-xs text-gray-400 mb-2 block">Output Format</label>
+            <label className="text-xs text-muted-foreground mb-2 block">Output Format</label>
             <div className="flex gap-2">
               {formats.map(f => (
                 <button
@@ -132,7 +132,7 @@ export function FormatConverter() {
                   style={
                     format === f.id
                       ? { backgroundColor: 'rgb(99,102,241)', color: '#fff' }
-                      : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#9ca3af' }
+                      : { backgroundColor: 'hsl(var(--muted) / 0.5)', color: '#9ca3af' }
                   }
                 >
                   {f.label}
@@ -144,7 +144,7 @@ export function FormatConverter() {
           {/* Quality slider — only for JPEG/WEBP */}
           {(format === 'jpeg' || format === 'webp') && (
             <div>
-              <label className="text-xs text-gray-400 mb-2 block">Quality: {quality}%</label>
+              <label className="text-xs text-muted-foreground mb-2 block">Quality: {quality}%</label>
               <input
                 type="range"
                 min={10}
@@ -158,13 +158,13 @@ export function FormatConverter() {
 
           {/* Output size estimate */}
           {outputSize && (
-            <p className="text-xs text-gray-400">Estimated output size: <span className="text-white">{outputSize}</span></p>
+            <p className="text-xs text-muted-foreground">Estimated output size: <span className="text-foreground">{outputSize}</span></p>
           )}
 
           <button
             onClick={handleConvert}
             disabled={isConverting}
-            className="w-full flex items-center justify-center gap-2 font-medium rounded-lg py-2.5 text-sm transition-colors disabled:opacity-50 text-white"
+            className="w-full flex items-center justify-center gap-2 font-medium rounded-lg py-2.5 text-sm transition-colors disabled:opacity-50 text-foreground"
             style={{ backgroundColor: 'rgb(99,102,241)' }}
           >
             <Download className="h-4 w-4" />

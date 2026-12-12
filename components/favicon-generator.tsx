@@ -186,19 +186,19 @@ export function FaviconGenerator() {
             <Chips value={fit} onChange={setFit} color={ACCENT} options={[{ v: 'contain', label: 'Fit whole logo' }, { v: 'cover', label: 'Crop to square' }]} />
             <Chips value={bgMode} onChange={setBgMode} color={ACCENT} options={[{ v: 'none', label: 'Transparent' }, { v: 'color', label: 'Background colour' }]} />
             {bgMode === 'color' && (
-              <label className="flex items-center gap-2 text-xs text-gray-400">
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 Colour
-                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-white/10" />
+                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-border" />
               </label>
             )}
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="fv-pad" className="text-xs text-gray-400">Padding: {pad}%</label>
+              <label htmlFor="fv-pad" className="text-xs text-muted-foreground">Padding: {pad}%</label>
               <input id="fv-pad" type="range" min={0} max={25} value={pad} onChange={(e) => setPad(+e.target.value)} className="w-full" />
             </div>
             <div className="space-y-1">
-              <label htmlFor="fv-rad" className="text-xs text-gray-400">Rounded corners: {radius}%</label>
+              <label htmlFor="fv-rad" className="text-xs text-muted-foreground">Rounded corners: {radius}%</label>
               <input id="fv-rad" type="range" min={0} max={50} value={radius} onChange={(e) => setRadius(+e.target.value)} className="w-full" />
             </div>
           </div>
@@ -206,9 +206,9 @@ export function FaviconGenerator() {
 
           {outs.length > 0 && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-end gap-4 rounded-lg p-3 border border-white/10" style={{ backgroundImage: 'repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%)', backgroundSize: '16px 16px' }}>
+              <div className="flex flex-wrap items-end gap-4 rounded-lg p-3 border border-border" style={{ backgroundImage: 'repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%)', backgroundSize: '16px 16px' }}>
                 {outs.map((o) => (
-                  <button key={o.name} onClick={() => downloadBlob(o.blob, o.name)} className="flex flex-col items-center gap-1 text-[10px] text-gray-300 hover:text-white" aria-label={`Download ${o.name}`}>
+                  <button key={o.name} onClick={() => downloadBlob(o.blob, o.name)} className="flex flex-col items-center gap-1 text-[10px] text-foreground/80 hover:text-foreground" aria-label={`Download ${o.name}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={o.url} alt="" style={{ width: Math.min(o.size, 96), height: Math.min(o.size, 96), imageRendering: o.size < 64 ? 'pixelated' : 'auto' }} />
                     {o.size}px
@@ -217,17 +217,17 @@ export function FaviconGenerator() {
               </div>
               <div className="space-y-1.5">
                 {ico && (
-                  <div className="flex items-center gap-3 rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm">
-                    <span className="flex-1 text-gray-200">favicon.ico <span className="text-gray-500 text-xs">(16, 32, 48)</span></span>
-                    <span className="text-xs text-gray-500">{formatBytes(ico.size)}</span>
-                    <button onClick={() => downloadBlob(ico, 'favicon.ico')} className="text-gray-300 hover:text-white" aria-label="Download favicon.ico"><Download className="h-4 w-4" /></button>
+                  <div className="flex items-center gap-3 rounded-lg bg-muted/50 border border-border px-3 py-2 text-sm">
+                    <span className="flex-1 text-foreground/80">favicon.ico <span className="text-muted-foreground text-xs">(16, 32, 48)</span></span>
+                    <span className="text-xs text-muted-foreground">{formatBytes(ico.size)}</span>
+                    <button onClick={() => downloadBlob(ico, 'favicon.ico')} className="text-foreground/80 hover:text-foreground" aria-label="Download favicon.ico"><Download className="h-4 w-4" /></button>
                   </div>
                 )}
                 {outs.map((o) => (
-                  <div key={o.name} className="flex items-center gap-3 rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm">
-                    <span className="flex-1 truncate text-gray-300">{o.name}</span>
-                    <span className="text-xs text-gray-500">{formatBytes(o.blob.size)}</span>
-                    <button onClick={() => downloadBlob(o.blob, o.name)} className="text-gray-300 hover:text-white" aria-label={`Download ${o.name}`}><Download className="h-4 w-4" /></button>
+                  <div key={o.name} className="flex items-center gap-3 rounded-lg bg-muted/50 border border-border px-3 py-2 text-sm">
+                    <span className="flex-1 truncate text-foreground/80">{o.name}</span>
+                    <span className="text-xs text-muted-foreground">{formatBytes(o.blob.size)}</span>
+                    <button onClick={() => downloadBlob(o.blob, o.name)} className="text-foreground/80 hover:text-foreground" aria-label={`Download ${o.name}`}><Download className="h-4 w-4" /></button>
                   </div>
                 ))}
               </div>
@@ -237,14 +237,14 @@ export function FaviconGenerator() {
 
               <div className="space-y-2">
                 <label className="block space-y-1">
-                  <span className="text-xs text-gray-400">Site name (for site.webmanifest)</span>
+                  <span className="text-xs text-muted-foreground">Site name (for site.webmanifest)</span>
                   <input className={inputCls} value={appName} onChange={(e) => setAppName(e.target.value)} />
                 </label>
-                <p className="text-xs text-gray-400">Put the files in your site root, then paste this in your &lt;head&gt;:</p>
-                <pre className="rounded-lg bg-black/40 border border-white/10 p-3 text-xs text-gray-200 overflow-x-auto"><code>{tags}</code></pre>
+                <p className="text-xs text-muted-foreground">Put the files in your site root, then paste this in your &lt;head&gt;:</p>
+                <pre className="rounded-lg bg-black/40 border border-border p-3 text-xs text-foreground/80 overflow-x-auto"><code>{tags}</code></pre>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => { navigator.clipboard.writeText(tags); toast.success('Tags copied'); }} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-200 bg-white/10 hover:bg-white/15"><Copy className="h-3.5 w-3.5" />Copy tags</button>
-                  <button onClick={() => downloadBlob(new Blob([manifest], { type: 'application/manifest+json' }), 'site.webmanifest')} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-200 bg-white/10 hover:bg-white/15"><Download className="h-3.5 w-3.5" />site.webmanifest</button>
+                  <button onClick={() => { navigator.clipboard.writeText(tags); toast.success('Tags copied'); }} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/80 bg-muted hover:bg-muted"><Copy className="h-3.5 w-3.5" />Copy tags</button>
+                  <button onClick={() => downloadBlob(new Blob([manifest], { type: 'application/manifest+json' }), 'site.webmanifest')} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/80 bg-muted hover:bg-muted"><Download className="h-3.5 w-3.5" />site.webmanifest</button>
                 </div>
               </div>
             </div>

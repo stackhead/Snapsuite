@@ -130,23 +130,23 @@ export function PdfForms() {
       {!file ? (
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose a PDF form" />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-          <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {fields.length} field{fields.length !== 1 ? 's' : ''}</span>
-          <button onClick={() => { setFile(null); setFields([]); }} className="text-gray-400 hover:text-white" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+          <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {fields.length} field{fields.length !== 1 ? 's' : ''}</span>
+          <button onClick={() => { setFile(null); setFields([]); }} className="text-muted-foreground hover:text-foreground" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
         </div>
       )}
 
       {file && fields.length === 0 && (
-        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm text-gray-300 space-y-1">
-          <p className="font-medium text-white">This PDF has no fillable form fields.</p>
-          <p className="text-gray-400">It may be a scanned or “flat” form. You can still type on top of it with the PDF Editor tool, or sign it with Sign PDF.</p>
+        <div className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-foreground/80 space-y-1">
+          <p className="font-medium text-foreground">This PDF has no fillable form fields.</p>
+          <p className="text-muted-foreground">It may be a scanned or “flat” form. You can still type on top of it with the PDF Editor tool, or sign it with Sign PDF.</p>
         </div>
       )}
 
       {file && fields.length > 0 && (
         <>
           {(file.xfa || skipped > 0) && (
-            <p className="flex gap-2 text-xs text-gray-400 rounded-lg border border-white/10 bg-white/[0.03] p-3">
+            <p className="flex gap-2 text-xs text-muted-foreground rounded-lg border border-border bg-muted/50 p-3">
               <Info className="h-4 w-4 shrink-0" />
               <span>
                 {file.xfa && 'This form also contains XFA (Adobe LiveCycle) data; it will be removed so your values show in every viewer. '}
@@ -159,30 +159,30 @@ export function PdfForms() {
             {fields.map((f) => {
               const id = `ff-${f.name.replace(/[^a-z0-9]/gi, '_')}`;
               const hint = (
-                <span className="text-gray-600">{f.page ? ` · p.${f.page}` : ''}{f.readOnly ? ' · read-only' : ''}</span>
+                <span className="text-muted-foreground/80">{f.page ? ` · p.${f.page}` : ''}{f.readOnly ? ' · read-only' : ''}</span>
               );
               const wide = f.kind === 'radio' || (f.kind === 'text' && f.multiline) || f.kind === 'list';
               return (
                 <div key={f.name} className={wide ? 'sm:col-span-2' : ''}>
                   {f.kind === 'checkbox' ? (
-                    <label htmlFor={id} className="flex items-center gap-2 text-sm text-gray-200 py-2">
+                    <label htmlFor={id} className="flex items-center gap-2 text-sm text-foreground/80 py-2">
                       <input id={id} type="checkbox" className="h-4 w-4 accent-teal-500" disabled={f.readOnly} checked={!!values[f.name]} onChange={(e) => setV(f.name, e.target.checked)} />
                       {f.label}{hint}
                     </label>
                   ) : f.kind === 'radio' ? (
                     <fieldset className="space-y-1">
-                      <legend className="text-xs text-gray-400 mb-1">{f.label}{hint}</legend>
+                      <legend className="text-xs text-muted-foreground mb-1">{f.label}{hint}</legend>
                       <div className="flex flex-wrap gap-x-4 gap-y-1">
                         {f.options!.map((o) => (
-                          <label key={o} className="flex items-center gap-1.5 text-sm text-gray-200">
+                          <label key={o} className="flex items-center gap-1.5 text-sm text-foreground/80">
                             <input type="radio" name={id} className="accent-teal-500" disabled={f.readOnly} checked={values[f.name] === o} onChange={() => setV(f.name, o)} />{o}
                           </label>
                         ))}
-                        <button type="button" className="text-xs text-gray-500 hover:text-gray-300" onClick={() => setV(f.name, '')}>clear</button>
+                        <button type="button" className="text-xs text-muted-foreground hover:text-foreground/80" onClick={() => setV(f.name, '')}>clear</button>
                       </div>
                     </fieldset>
                   ) : (
-                    <label htmlFor={id} className="block text-xs text-gray-400 space-y-1">
+                    <label htmlFor={id} className="block text-xs text-muted-foreground space-y-1">
                       <span>{f.label}{hint}</span>
                       {f.kind === 'text' && (f.multiline
                         ? <textarea id={id} dir="auto" className={`${inputCls} min-h-[80px]`} disabled={f.readOnly} maxLength={f.maxLength} value={String(values[f.name] ?? '')} onChange={(e) => setV(f.name, e.target.value)} />
@@ -193,13 +193,13 @@ export function PdfForms() {
                           <datalist id={`${id}-l`}>{f.options!.map((o) => <option key={o} value={o} />)}</datalist>
                         </>
                       ) : (
-                        <select id={id} className={`${inputCls} bg-[#111827]`} disabled={f.readOnly} value={String(values[f.name] ?? '')} onChange={(e) => setV(f.name, e.target.value)}>
+                        <select id={id} className={`${inputCls} bg-card`} disabled={f.readOnly} value={String(values[f.name] ?? '')} onChange={(e) => setV(f.name, e.target.value)}>
                           <option value="">—</option>
                           {f.options!.map((o) => <option key={o} value={o}>{o}</option>)}
                         </select>
                       ))}
                       {f.kind === 'list' && (
-                        <select id={id} multiple={f.multi} size={Math.min(5, Math.max(2, f.options!.length))} className={`${inputCls} bg-[#111827]`} disabled={f.readOnly}
+                        <select id={id} multiple={f.multi} size={Math.min(5, Math.max(2, f.options!.length))} className={`${inputCls} bg-card`} disabled={f.readOnly}
                           value={f.multi ? (values[f.name] as string[]) : ((values[f.name] as string[])[0] || '')}
                           onChange={(e) => setV(f.name, Array.from(e.target.selectedOptions).map((o) => o.value))}>
                           {f.options!.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -214,11 +214,11 @@ export function PdfForms() {
           </form>
 
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-2 text-sm text-gray-300">
+            <label className="flex items-center gap-2 text-sm text-foreground/80">
               <input type="checkbox" className="h-4 w-4 accent-teal-500" checked={flatten} onChange={(e) => setFlatten(e.target.checked)} />
               Flatten (turn fields into plain text — can’t be edited later)
             </label>
-            <button onClick={reset} className="ml-auto flex items-center gap-1.5 text-xs text-gray-400 hover:text-white"><RotateCcw className="h-3.5 w-3.5" />Reset values</button>
+            <button onClick={reset} className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"><RotateCcw className="h-3.5 w-3.5" />Reset values</button>
           </div>
 
           <ActionButton onClick={save} busy={busy} busyText="Saving…" color={ACCENT}><Download className="h-4 w-4" />Download filled PDF</ActionButton>

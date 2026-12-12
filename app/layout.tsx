@@ -16,10 +16,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.className} bg-[#0B0F19]`}>
+    <html lang="en">
+      <body className={`${inter.className} bg-background text-foreground antialiased`}>
         {children}
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster theme="light" position="top-right" richColors closeButton />
       </body>
     </html>
   );

@@ -87,12 +87,12 @@ export function ImageEnhancer() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-white font-semibold text-lg">Image Enhancer</h2>
-        <p className="text-gray-400 text-sm mt-0.5">Adjust brightness, contrast, saturation, and sharpness</p>
+        <h2 className="text-foreground font-semibold text-lg">Image Enhancer</h2>
+        <p className="text-muted-foreground text-sm mt-0.5">Adjust brightness, contrast, saturation, and sharpness</p>
       </div>
 
       <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-6 text-center cursor-pointer hover:border-orange-500/50 hover:bg-orange-500/5 transition-colors"
+        className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-orange-500/50 hover:bg-orange-500/5 transition-colors"
         onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) loadImage(f); }}
         onDragOver={e => e.preventDefault()}
         onClick={() => inputRef.current?.click()}
@@ -101,8 +101,8 @@ export function ImageEnhancer() {
           <canvas ref={canvasRef} className="max-h-48 max-w-full mx-auto rounded object-contain" style={{ imageRendering: 'auto' }} />
         ) : (
           <div className="flex flex-col items-center gap-2 py-4">
-            <Upload className="h-8 w-8 text-gray-500" />
-            <p className="text-gray-400 text-sm">Drop image or click to upload</p>
+            <Upload className="h-8 w-8 text-muted-foreground" />
+            <p className="text-muted-foreground text-sm">Drop image or click to upload</p>
           </div>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files?.[0]) loadImage(e.target.files[0]); }} />
@@ -113,8 +113,8 @@ export function ImageEnhancer() {
           {sliders.map(s => (
             <div key={s.key}>
               <div className="flex justify-between mb-1">
-                <label className="text-xs text-gray-400">{s.label}</label>
-                <span className="text-xs text-white font-mono">{adj[s.key]}{s.key === 'sharpness' ? '' : '%'}</span>
+                <label className="text-xs text-muted-foreground">{s.label}</label>
+                <span className="text-xs text-foreground font-mono">{adj[s.key]}{s.key === 'sharpness' ? '' : '%'}</span>
               </div>
               <input type="range" min={s.min} max={s.max} value={adj[s.key]}
                 onChange={e => setAdj(prev => ({ ...prev, [s.key]: Number(e.target.value) }))}
@@ -124,7 +124,7 @@ export function ImageEnhancer() {
 
           <div className="flex gap-3">
             <button onClick={() => setAdj(defaults)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white text-sm transition-colors">
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-muted/50 border border-border text-muted-foreground hover:text-foreground text-sm transition-colors">
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </button>
             <button onClick={handleDownload}

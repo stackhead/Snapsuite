@@ -95,27 +95,27 @@ export function SubtitleConverter() {
       <DropZone accept=".srt,.vtt,text/vtt,application/x-subrip" label="Load a .srt or .vtt file" color={ACCENT} onFiles={(f) => load(f[0])} />
 
       <div className="space-y-1">
-        <label htmlFor={`${id}-in`} className="text-xs text-gray-400">…or paste subtitles</label>
+        <label htmlFor={`${id}-in`} className="text-xs text-muted-foreground">…or paste subtitles</label>
         <textarea id={`${id}-in`} className={`${inputCls} font-mono h-40 resize-y`} value={input} onChange={(e) => setInput(e.target.value)} placeholder={'1\n00:00:01,000 --> 00:00:03,500\nHello there'} spellCheck={false} />
         {input.trim() && (
-          <p className="text-xs text-gray-400">
-            {cues.length ? <>Found <span className="text-white">{cues.length}</span> cues · looks like {detected.toUpperCase()}</> : 'No subtitle timings found.'}
+          <p className="text-xs text-muted-foreground">
+            {cues.length ? <>Found <span className="text-foreground">{cues.length}</span> cues · looks like {detected.toUpperCase()}</> : 'No subtitle timings found.'}
           </p>
         )}
       </div>
 
       <div className="space-y-4">
         <div className="space-y-1">
-          <p className="text-xs text-gray-400">Convert to</p>
+          <p className="text-xs text-muted-foreground">Convert to</p>
           <Chips value={out} onChange={setOut} color={ACCENT} options={[{ v: 'srt', label: 'SRT' }, { v: 'vtt', label: 'WebVTT' }]} />
         </div>
 
         <div className="space-y-1">
-          <label htmlFor={`${id}-shift`} className="text-xs text-gray-400">Shift all times (seconds, negative = earlier)</label>
+          <label htmlFor={`${id}-shift`} className="text-xs text-muted-foreground">Shift all times (seconds, negative = earlier)</label>
           <div className="flex flex-wrap gap-2">
             <input id={`${id}-shift`} type="number" step={0.1} className={`${inputCls} !w-32`} value={shift} onChange={(e) => setShift(e.target.value)} />
             {[-1, -0.5, 0.5, 1].map((d) => (
-              <button key={d} type="button" onClick={() => setShift(String(Math.round(((parseFloat(shift) || 0) + d) * 10) / 10))} className="px-3 text-xs rounded-lg bg-white/10 text-gray-300 hover:bg-white/15">
+              <button key={d} type="button" onClick={() => setShift(String(Math.round(((parseFloat(shift) || 0) + d) * 10) / 10))} className="px-3 text-xs rounded-lg bg-muted text-foreground/80 hover:bg-muted">
                 {d > 0 ? `+${d}` : d}s
               </button>
             ))}
@@ -124,28 +124,28 @@ export function SubtitleConverter() {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label htmlFor={`${id}-from`} className="text-xs text-gray-400">Subtitles made for (fps)</label>
+            <label htmlFor={`${id}-from`} className="text-xs text-muted-foreground">Subtitles made for (fps)</label>
             <select id={`${id}-from`} className={inputCls} value={fromFps} onChange={(e) => setFromFps(e.target.value)}>
-              {FPS.map((f) => <option key={f} value={f} className="bg-gray-900">{f}</option>)}
+              {FPS.map((f) => <option key={f} value={f} className="bg-muted">{f}</option>)}
             </select>
           </div>
           <div className="space-y-1">
-            <label htmlFor={`${id}-to`} className="text-xs text-gray-400">Your video is (fps)</label>
+            <label htmlFor={`${id}-to`} className="text-xs text-muted-foreground">Your video is (fps)</label>
             <select id={`${id}-to`} className={inputCls} value={toFps} onChange={(e) => setToFps(e.target.value)}>
-              {FPS.map((f) => <option key={f} value={f} className="bg-gray-900">{f}</option>)}
+              {FPS.map((f) => <option key={f} value={f} className="bg-muted">{f}</option>)}
             </select>
           </div>
         </div>
-        <p className="text-xs text-gray-500">Only change frame rates if the subtitles drift more and more out of sync over time.</p>
+        <p className="text-xs text-muted-foreground">Only change frame rates if the subtitles drift more and more out of sync over time.</p>
       </div>
 
       {result.text && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
-          <label htmlFor={`${id}-out`} className="text-xs text-gray-400">Result</label>
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
+          <label htmlFor={`${id}-out`} className="text-xs text-muted-foreground">Result</label>
           <textarea id={`${id}-out`} readOnly className={`${inputCls} font-mono h-48 resize-y`} value={result.text} spellCheck={false} />
-          {result.dropped > 0 && <p className="text-xs text-amber-400">{result.dropped} cue(s) moved before 0:00 and were removed.</p>}
+          {result.dropped > 0 && <p className="text-xs text-amber-600">{result.dropped} cue(s) moved before 0:00 and were removed.</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button onClick={copy} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-white/10 text-gray-200 hover:bg-white/15">
+            <button onClick={copy} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-muted text-foreground/80 hover:bg-muted">
               <Copy className="h-4 w-4" />Copy
             </button>
             <button onClick={download} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>

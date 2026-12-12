@@ -97,7 +97,7 @@ export function PdfCompress() {
       <ToolHeader icon={Minimize2} color={ACCENT} title="Compress PDF" sub="Make a PDF smaller by re-saving each page as a compressed image. Runs in your browser — nothing is uploaded." />
 
       <div className="flex gap-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2.5 text-sm text-amber-200" role="note">
-        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
         <p>
           Every page becomes a picture, so <strong>text will no longer be selectable or searchable</strong> and links are removed.
           This works best for <strong>scanned PDFs</strong> and photo-heavy files. Keep your original.
@@ -107,22 +107,22 @@ export function PdfCompress() {
       {!file ? (
         <DropZone accept="application/pdf,.pdf" onFiles={pick} label="Choose a PDF" color={ACCENT} />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <Minimize2 className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />
-          <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {formatBytes(file.size)}</span>
-          <button onClick={() => { setFile(null); setResult(null); }} aria-label="Remove PDF" className="text-gray-500 hover:text-red-400"><X className="h-4 w-4" /></button>
+          <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {formatBytes(file.size)}</span>
+          <button onClick={() => { setFile(null); setResult(null); }} aria-label="Remove PDF" className="text-muted-foreground hover:text-red-600"><X className="h-4 w-4" /></button>
         </div>
       )}
 
       {file && (
         <>
           <div className="space-y-1.5">
-            <p className="text-xs text-gray-400" id="pc-level">Quality</p>
+            <p className="text-xs text-muted-foreground" id="pc-level">Quality</p>
             <div role="group" aria-labelledby="pc-level">
               <Chips value={level} onChange={(v) => { setLevel(v); setResult(null); }} color={ACCENT}
                 options={(Object.keys(LEVELS) as Level[]).map((k) => ({ v: k, label: LEVELS[k].label }))} />
             </div>
-            <p className="text-xs text-gray-500">{LEVELS[level].hint}</p>
+            <p className="text-xs text-muted-foreground">{LEVELS[level].hint}</p>
           </div>
 
           <ActionButton onClick={compress} busy={busy} busyText={progress ? `Compressing · ${progress}` : 'Compressing…'} color={ACCENT}>
@@ -130,21 +130,21 @@ export function PdfCompress() {
           </ActionButton>
 
           {result && (
-            <div className="space-y-3 rounded-lg border border-white/10 bg-white/5 p-4" aria-live="polite">
+            <div className="space-y-3 rounded-lg border border-border bg-muted/50 p-4" aria-live="polite">
               <div className="flex items-center justify-center gap-3 text-lg font-semibold">
-                <span className="text-gray-300">{formatBytes(file.size)}</span>
-                <ArrowRight className="h-4 w-4 text-gray-500" />
+                <span className="text-foreground/80">{formatBytes(file.size)}</span>
+                <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 <span style={{ color: result.ok ? ACCENT : '#f87171' }}>{formatBytes(after)}</span>
               </div>
               {result.ok ? (
                 <>
-                  <p className="text-center text-sm text-gray-400">{pct}% smaller with “{LEVELS[result.level].label}”</p>
+                  <p className="text-center text-sm text-muted-foreground">{pct}% smaller with “{LEVELS[result.level].label}”</p>
                   <ActionButton onClick={() => downloadBlob(result.blob, `${base}-compressed.pdf`)} color={ACCENT}>
                     <Download className="h-4 w-4" />Download compressed PDF
                   </ActionButton>
                 </>
               ) : (
-                <p className="text-center text-sm text-red-300">
+                <p className="text-center text-sm text-red-700">
                   The result would be bigger than your original, so it wasn’t saved.
                   {result.level !== 'small' ? ' Try “Small”, or the' : ' The'} PDF is probably already well compressed (typical for text-only PDFs).
                 </p>

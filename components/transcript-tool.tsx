@@ -54,19 +54,19 @@ export function TranscriptTool() {
       {mode === 'link'
         ? <input className={inputCls} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" />
         : <DropZone accept="audio/*,video/*" label="Upload audio or video" color={ACCENT} onFiles={(f) => setFile(f[0])}>
-            {file ? <p className="text-sm text-gray-300">{file.name} · {formatBytes(file.size)}</p> : undefined}
+            {file ? <p className="text-sm text-foreground/80">{file.name} · {formatBytes(file.size)}</p> : undefined}
           </DropZone>}
 
       <div className="space-y-2">
-        <p className="text-xs text-gray-400">Spoken language</p>
+        <p className="text-xs text-muted-foreground">Spoken language</p>
         <Chips value={lang} onChange={setLang} color={ACCENT} options={[
           { v: 'urdu', label: 'Urdu' }, { v: 'english', label: 'English' }, { v: 'hindi', label: 'Hindi' }, { v: 'auto', label: 'Auto' },
         ]} />
       </div>
-      <div className="flex flex-wrap items-center gap-4 text-sm text-gray-300">
+      <div className="flex flex-wrap items-center gap-4 text-sm text-foreground/80">
         <label className="flex items-center gap-2"><input type="checkbox" checked={translate} onChange={(e) => setTranslate(e.target.checked)} />Translate to English</label>
         <label className="flex items-center gap-2">Model
-          <select value={model} onChange={(e) => setModel(e.target.value as any)} className="bg-white/5 border border-white/10 rounded px-2 py-1 text-white">
+          <select value={model} onChange={(e) => setModel(e.target.value as any)} className="bg-muted/50 border border-border rounded px-2 py-1 text-foreground">
             <option value="small">Small (better)</option><option value="base">Base (faster)</option>
           </select>
         </label>
@@ -81,8 +81,8 @@ export function TranscriptTool() {
           <textarea readOnly value={out.text} dir="auto" className={`${inputCls} min-h-[160px] leading-relaxed`} />
           <div className="flex flex-wrap gap-2">
             <button onClick={() => { navigator.clipboard.writeText(out.text); toast.success('Copied'); }} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-white" style={{ backgroundColor: ACCENT }}><Copy className="h-4 w-4" />Copy text</button>
-            <button onClick={() => downloadBlob(new Blob([out.text], { type: 'text/plain' }), 'transcript.txt')} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-gray-200 bg-white/10"><Download className="h-4 w-4" />.txt</button>
-            <button onClick={() => downloadBlob(new Blob([out.srt], { type: 'application/x-subrip' }), 'captions.srt')} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-gray-200 bg-white/10"><Download className="h-4 w-4" />.srt</button>
+            <button onClick={() => downloadBlob(new Blob([out.text], { type: 'text/plain' }), 'transcript.txt')} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-foreground/80 bg-muted"><Download className="h-4 w-4" />.txt</button>
+            <button onClick={() => downloadBlob(new Blob([out.srt], { type: 'application/x-subrip' }), 'captions.srt')} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-foreground/80 bg-muted"><Download className="h-4 w-4" />.srt</button>
           </div>
         </div>
       )}

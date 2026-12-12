@@ -215,7 +215,7 @@ export function MetadataStripper() {
       {items.length > 0 && (
         <div className="space-y-4">
           {withGps > 0 && (
-            <p className="flex items-center gap-2 text-sm text-amber-400"><MapPin className="h-4 w-4 shrink-0" />{withGps} photo{withGps > 1 ? 's contain' : ' contains'} GPS location data.</p>
+            <p className="flex items-center gap-2 text-sm text-amber-600"><MapPin className="h-4 w-4 shrink-0" />{withGps} photo{withGps > 1 ? 's contain' : ' contains'} GPS location data.</p>
           )}
 
           <div className="space-y-2">
@@ -223,47 +223,47 @@ export function MetadataStripper() {
               const m = it.meta;
               const nothing = m && !m.fields.length && !m.extras.length;
               return (
-                <div key={i} className="rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-sm space-y-2">
+                <div key={i} className="rounded-lg bg-muted/50 border border-border px-3 py-2 text-sm space-y-2">
                   <div className="flex items-center gap-3">
-                    <span className="flex-1 truncate text-gray-200">{it.file.name}</span>
-                    <span className="text-gray-500 text-xs">{formatBytes(it.file.size)}</span>
+                    <span className="flex-1 truncate text-foreground/80">{it.file.name}</span>
+                    <span className="text-muted-foreground text-xs">{formatBytes(it.file.size)}</span>
                     {it.out && <>
                       <span className="text-xs" style={{ color: ACCENT }}>→ {formatBytes(it.out.size)}</span>
-                      <button onClick={() => downloadBlob(it.out!, nameOf(it))} className="text-gray-300 hover:text-white" aria-label={`Download clean ${it.file.name}`}><Download className="h-4 w-4" /></button>
+                      <button onClick={() => downloadBlob(it.out!, nameOf(it))} className="text-foreground/80 hover:text-foreground" aria-label={`Download clean ${it.file.name}`}><Download className="h-4 w-4" /></button>
                     </>}
-                    <button onClick={() => setItems((old) => old.filter((_, j) => j !== i))} className="text-gray-500 hover:text-white" aria-label={`Remove ${it.file.name}`}><X className="h-4 w-4" /></button>
+                    <button onClick={() => setItems((old) => old.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-foreground" aria-label={`Remove ${it.file.name}`}><X className="h-4 w-4" /></button>
                   </div>
-                  {it.err && <p className="text-xs text-red-400">{it.err}</p>}
+                  {it.err && <p className="text-xs text-red-600">{it.err}</p>}
                   {m && (
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
-                      {m.fields.map(([k, val]) => (<Fragment key={k}><dt className="text-gray-500">{k}</dt><dd className="text-gray-300 break-all">{val}</dd></Fragment>))}
-                      <dt className="text-gray-500">GPS location</dt>
-                      <dd className={m.hasGps ? 'text-amber-400' : 'text-gray-300'}>
+                      {m.fields.map(([k, val]) => (<Fragment key={k}><dt className="text-muted-foreground">{k}</dt><dd className="text-foreground/80 break-all">{val}</dd></Fragment>))}
+                      <dt className="text-muted-foreground">GPS location</dt>
+                      <dd className={m.hasGps ? 'text-amber-600' : 'text-foreground/80'}>
                         {m.gps ? `Yes (${m.gps.lat.toFixed(5)}, ${m.gps.lon.toFixed(5)})` : m.hasGps ? 'Yes' : 'No'}
                       </dd>
-                      {m.extras.length > 0 && (<><dt className="text-gray-500">Other data</dt><dd className="text-gray-300">{m.extras.join(', ')}</dd></>)}
+                      {m.extras.length > 0 && (<><dt className="text-muted-foreground">Other data</dt><dd className="text-foreground/80">{m.extras.join(', ')}</dd></>)}
                     </dl>
                   )}
-                  {nothing && <p className="text-xs text-gray-500">No metadata found. Re-saving is still safe.</p>}
+                  {nothing && <p className="text-xs text-muted-foreground">No metadata found. Re-saving is still safe.</p>}
                 </div>
               );
             })}
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Save as</p>
+            <p className="text-xs text-muted-foreground">Save as</p>
             <Chips value={fmt} onChange={setFmt} color={ACCENT} options={[{ v: 'keep', label: 'Same format' }, { v: 'jpg', label: 'JPG' }, { v: 'png', label: 'PNG' }]} />
           </div>
           {lossy && (
             <div className="space-y-1">
-              <label htmlFor="ms-q" className="text-xs text-gray-400">Quality: {Math.round(quality * 100)}%</label>
+              <label htmlFor="ms-q" className="text-xs text-muted-foreground">Quality: {Math.round(quality * 100)}%</label>
               <input id="ms-q" type="range" min={0.6} max={1} step={0.01} value={quality} onChange={(e) => setQuality(+e.target.value)} className="w-full" />
             </div>
           )}
-          <p className="text-xs text-gray-500">The photo is redrawn, so EXIF, GPS, XMP, comments and colour profiles are all dropped. Wide-colour phone photos may look a touch less vivid.</p>
+          <p className="text-xs text-muted-foreground">The photo is redrawn, so EXIF, GPS, XMP, comments and colour profiles are all dropped. Wide-colour phone photos may look a touch less vivid.</p>
           <ActionButton onClick={run} busy={busy} busyText="Cleaning…" color={ACCENT}><ShieldOff className="h-4 w-4" />Remove metadata from {items.length} image{items.length > 1 ? 's' : ''}</ActionButton>
           {items.filter((i) => i.out).length > 1 && (
-            <button onClick={() => items.forEach((it, i) => it.out && setTimeout(() => downloadBlob(it.out!, nameOf(it)), i * 350))} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15">
+            <button onClick={() => items.forEach((it, i) => it.out && setTimeout(() => downloadBlob(it.out!, nameOf(it)), i * 350))} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted">
               <Download className="h-4 w-4" />Download all
             </button>
           )}

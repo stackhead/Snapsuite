@@ -65,7 +65,7 @@ export function PasswordGen() {
     <button
       onClick={onChange}
       className={`px-3 py-1.5 rounded-md text-sm font-medium border transition-all ${
-        checked ? 'text-white border-transparent' : 'text-gray-400 border-white/10 bg-white/5 hover:bg-white/10'
+        checked ? 'text-foreground border-transparent' : 'text-muted-foreground border-border bg-muted/50 hover:bg-muted'
       }`}
       style={checked ? { backgroundColor: `${accent}25`, borderColor: `${accent}60`, color: accent } : {}}
     >
@@ -76,29 +76,29 @@ export function PasswordGen() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white">Password Generator</h2>
-        <p className="text-sm text-gray-400 mt-1">Generate secure, random passwords instantly</p>
+        <h2 className="text-xl font-semibold text-foreground">Password Generator</h2>
+        <p className="text-sm text-muted-foreground mt-1">Generate secure, random passwords instantly</p>
       </div>
 
       {/* Password display */}
       <div className="relative flex items-center gap-2">
-        <div className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 font-mono text-lg text-white tracking-widest break-all min-h-[52px] flex items-center">
-          {password || <span className="text-gray-500 text-sm font-sans tracking-normal">Select at least one character type</span>}
+        <div className="flex-1 bg-muted/50 border border-border rounded-xl px-4 py-3 font-mono text-lg text-foreground tracking-widest break-all min-h-[52px] flex items-center">
+          {password || <span className="text-muted-foreground text-sm font-sans tracking-normal">Select at least one character type</span>}
         </div>
         <div className="flex flex-col gap-1.5 shrink-0">
           <button
             onClick={generate}
-            className="p-2.5 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2.5 rounded-lg bg-muted/50 border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title="Regenerate"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
           <button
             onClick={handleCopy}
-            className="p-2.5 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2.5 rounded-lg bg-muted/50 border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             title="Copy"
           >
-            {copied ? <Check className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
           </button>
         </div>
       </div>
@@ -107,7 +107,7 @@ export function PasswordGen() {
       {password && (
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs">
-            <span className="text-gray-500">Strength</span>
+            <span className="text-muted-foreground">Strength</span>
             <span className="font-medium" style={{ color: strength.color }}>{strength.label}</span>
           </div>
           <div className="flex gap-1">
@@ -116,7 +116,7 @@ export function PasswordGen() {
                 key={lvl}
                 className="h-1.5 flex-1 rounded-full transition-all duration-300"
                 style={{
-                  backgroundColor: lvl <= strength.level ? strength.color : 'rgba(255,255,255,0.1)',
+                  backgroundColor: lvl <= strength.level ? strength.color : 'hsl(var(--border))',
                 }}
               />
             ))}
@@ -127,8 +127,8 @@ export function PasswordGen() {
       {/* Length slider */}
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
-          <span className="text-gray-400">Length</span>
-          <span className="font-semibold text-white">{length}</span>
+          <span className="text-muted-foreground">Length</span>
+          <span className="font-semibold text-foreground">{length}</span>
         </div>
         <input
           type="range"
@@ -138,7 +138,7 @@ export function PasswordGen() {
           onChange={e => setLength(Number(e.target.value))}
           className="w-full accent-blue-500"
         />
-        <div className="flex justify-between text-xs text-gray-600">
+        <div className="flex justify-between text-xs text-muted-foreground/80">
           <span>6</span>
           <span>64</span>
         </div>
@@ -146,7 +146,7 @@ export function PasswordGen() {
 
       {/* Character type toggles */}
       <div className="space-y-2">
-        <p className="text-sm text-gray-400">Include</p>
+        <p className="text-sm text-muted-foreground">Include</p>
         <div className="flex flex-wrap gap-2">
           <Toggle label="A–Z" checked={useUpper} onChange={() => setUseUpper(v => !v)} />
           <Toggle label="a–z" checked={useLower} onChange={() => setUseLower(v => !v)} />
@@ -158,7 +158,7 @@ export function PasswordGen() {
       {/* Generate button */}
       <button
         onClick={generate}
-        className="w-full py-3 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-[0.99]"
+        className="w-full py-3 rounded-xl text-sm font-semibold text-foreground transition-all hover:opacity-90 active:scale-[0.99]"
         style={{ backgroundColor: accent }}
       >
         Generate New Password

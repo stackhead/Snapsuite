@@ -129,7 +129,7 @@ export function ImageToPdf() {
     }
   };
 
-  const iconBtn = 'p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
+  const iconBtn = 'p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30';
 
   return (
     <div className="space-y-5">
@@ -139,7 +139,7 @@ export function ImageToPdf() {
 
       {images.length > 0 && (
         <>
-          <p className="text-xs text-gray-500">Drag to reorder or use the arrows. Each image becomes one page.</p>
+          <p className="text-xs text-muted-foreground">Drag to reorder or use the arrows. Each image becomes one page.</p>
           <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2" aria-label="Images">
             {images.map((img, i) => (
               <li key={img.id} draggable
@@ -147,16 +147,16 @@ export function ImageToPdf() {
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => { e.preventDefault(); if (dragId) { move(images.findIndex((x) => x.id === dragId), i); setDragId(null); } }}
                 onDragEnd={() => setDragId(null)}
-                className={`rounded-lg border border-white/10 bg-white/[0.03] overflow-hidden ${dragId === img.id ? 'opacity-40' : ''}`}>
+                className={`rounded-lg border border-border bg-muted/50 overflow-hidden ${dragId === img.id ? 'opacity-40' : ''}`}>
                 <div className="relative aspect-square cursor-grab">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.url} alt={img.file.name} draggable={false} className="absolute inset-0 w-full h-full object-contain p-1" />
                   <span className="absolute top-1 left-1 text-[10px] bg-black/60 text-white rounded px-1">{i + 1}</span>
                 </div>
-                <div className="flex justify-between border-t border-white/10 bg-[#111827]">
+                <div className="flex justify-between border-t border-border bg-card">
                   <button className={iconBtn} disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move image ${i + 1} earlier`}><ArrowUp className="h-3.5 w-3.5 -rotate-90" /></button>
                   <button className={iconBtn} disabled={i === images.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move image ${i + 1} later`}><ArrowDown className="h-3.5 w-3.5 -rotate-90" /></button>
-                  <button className={`${iconBtn} hover:!text-red-400`} onClick={() => remove(img.id)} aria-label={`Remove image ${i + 1}`}><X className="h-3.5 w-3.5" /></button>
+                  <button className={`${iconBtn} hover:!text-red-600`} onClick={() => remove(img.id)} aria-label={`Remove image ${i + 1}`}><X className="h-3.5 w-3.5" /></button>
                 </div>
               </li>
             ))}
@@ -164,31 +164,31 @@ export function ImageToPdf() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">Page size</p>
+              <p className="text-xs text-muted-foreground">Page size</p>
               <Chips value={size} onChange={setSize} color={ACCENT} options={[{ v: 'a4', label: 'A4' }, { v: 'letter', label: 'Letter' }, { v: 'fit', label: 'Fit image' }]} />
             </div>
             {size !== 'fit' && (
               <div className="space-y-1.5">
-                <p className="text-xs text-gray-400">Orientation</p>
+                <p className="text-xs text-muted-foreground">Orientation</p>
                 <Chips value={orient} onChange={setOrient} color={ACCENT} options={[{ v: 'auto', label: 'Auto' }, { v: 'portrait', label: 'Portrait' }, { v: 'landscape', label: 'Landscape' }]} />
               </div>
             )}
             {size !== 'fit' && (
               <div className="space-y-1.5">
-                <p className="text-xs text-gray-400">Image fit</p>
+                <p className="text-xs text-muted-foreground">Image fit</p>
                 <Chips value={fit} onChange={setFit} color={ACCENT} options={[{ v: 'contain', label: 'Whole image' }, { v: 'cover', label: 'Fill page (crop)' }]} />
               </div>
             )}
-            <label className="space-y-1.5 text-xs text-gray-400 block">
+            <label className="space-y-1.5 text-xs text-muted-foreground block">
               <span>Margin (mm)</span>
               <input type="number" min={0} max={50} inputMode="decimal" className={inputCls} value={margin} onChange={(e) => setMargin(e.target.value)} />
             </label>
-            <label className="space-y-1.5 text-xs text-gray-400 block">
+            <label className="space-y-1.5 text-xs text-muted-foreground block">
               <span>JPEG quality: {quality}% {quality < 60 ? '(small file)' : quality > 88 ? '(best quality)' : ''}</span>
               <input type="range" min={40} max={95} step={5} value={quality} onChange={(e) => setQuality(+e.target.value)} className="w-full accent-yellow-500" />
             </label>
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">Max image size</p>
+              <p className="text-xs text-muted-foreground">Max image size</p>
               <Chips value={maxRes} onChange={setMaxRes} color={ACCENT} options={[{ v: '0', label: 'Original' }, { v: '2400', label: '2400 px' }, { v: '1600', label: '1600 px (smallest)' }]} />
             </div>
           </div>
@@ -196,7 +196,7 @@ export function ImageToPdf() {
           <ActionButton onClick={build} busy={busy} busyText="Creating PDF…" color={ACCENT}>
             <Download className="h-4 w-4" />Create PDF ({images.length} page{images.length > 1 ? 's' : ''})
           </ActionButton>
-          {result && <p className="text-sm text-gray-400 text-center">Done: {result}</p>}
+          {result && <p className="text-sm text-muted-foreground text-center">Done: {result}</p>}
         </>
       )}
     </div>

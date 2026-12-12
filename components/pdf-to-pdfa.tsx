@@ -47,7 +47,7 @@ export function PdfToPdfa() {
       <ToolHeader icon={Archive} color={ACCENT} title="PDF to PDF/A" sub="Make an archive-ready PDF/A-2b copy with embedded fonts and sRGB colour, using Ghostscript." />
 
       <DropZone accept="application/pdf,.pdf" label="Upload a PDF" color={ACCENT} onFiles={pick}>
-        {file ? <p className="text-sm text-gray-300 py-2 truncate">{file.name} · {formatBytes(file.size)} (click to change)</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80 py-2 truncate">{file.name} · {formatBytes(file.size)} (click to change)</p> : undefined}
       </DropZone>
 
       {file && (
@@ -57,21 +57,21 @@ export function PdfToPdfa() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm text-white truncate">{result.name}</p>
-              <p className="text-xs text-gray-400">{formatBytes(result.blob.size)} · PDF/A-2b{result.intent ? ' · sRGB output intent' : ''}</p>
+              <p className="text-sm text-foreground truncate">{result.name}</p>
+              <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)} · PDF/A-2b{result.intent ? ' · sRGB output intent' : ''}</p>
             </div>
             <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
               <Download className="h-4 w-4" />Download
             </button>
           </div>
-          {!result.intent && <p className="text-xs text-amber-400">No sRGB colour profile was found on the server, so strict validators will likely reject this file.</p>}
+          {!result.intent && <p className="text-xs text-amber-600">No sRGB colour profile was found on the server, so strict validators will likely reject this file.</p>}
         </div>
       )}
 
-      <div className="flex gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-gray-400">
+      <div className="flex gap-2 rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
         <Info className="h-4 w-4 shrink-0 mt-0.5" style={{ color: ACCENT }} />
         <p>
           Best effort: Ghostscript fixes most things (fonts, colours, metadata), but it doesn&apos;t validate the result.

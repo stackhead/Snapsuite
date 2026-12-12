@@ -106,23 +106,23 @@ export function CarouselSplitter() {
 
       {img && (
         <div className="space-y-4">
-          <div className="rounded-lg bg-black/30 border border-white/10 p-2 overflow-x-auto">
+          <div className="rounded-lg bg-muted border border-border p-2 overflow-x-auto">
             <canvas ref={previewRef} className="max-w-full h-auto mx-auto block" aria-label="Panorama preview with slide cut lines" />
           </div>
-          {tooShort && <p className="text-xs text-amber-400">This image is narrow for {n} slides, so a lot of the top and bottom will be cut. Try fewer slides.</p>}
+          {tooShort && <p className="text-xs text-amber-600">This image is narrow for {n} slides, so a lot of the top and bottom will be cut. Try fewer slides.</p>}
 
           <div className="space-y-1">
-            <label htmlFor="cs-n" className="text-xs text-gray-400">Number of slides: {n}</label>
+            <label htmlFor="cs-n" className="text-xs text-muted-foreground">Number of slides: {n}</label>
             <input id="cs-n" type="range" min={2} max={10} step={1} value={n} onChange={(e) => setN(+e.target.value)} className="w-full" />
           </div>
           <Chips value={size} onChange={setSize} color={ACCENT} options={[{ v: '1080x1350', label: 'Portrait 1080×1350' }, { v: '1080x1080', label: 'Square 1080×1080' }]} />
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="cs-x" className="text-xs text-gray-400">Horizontal position: {posX}%</label>
+              <label htmlFor="cs-x" className="text-xs text-muted-foreground">Horizontal position: {posX}%</label>
               <input id="cs-x" type="range" min={0} max={100} value={posX} onChange={(e) => setPosX(+e.target.value)} className="w-full" />
             </div>
             <div className="space-y-1">
-              <label htmlFor="cs-y" className="text-xs text-gray-400">Vertical position: {posY}%</label>
+              <label htmlFor="cs-y" className="text-xs text-muted-foreground">Vertical position: {posY}%</label>
               <input id="cs-y" type="range" min={0} max={100} value={posY} onChange={(e) => setPosY(+e.target.value)} className="w-full" />
             </div>
           </div>
@@ -134,8 +134,8 @@ export function CarouselSplitter() {
                 {slides.map((s, i) => (
                   <div key={s.url} className="shrink-0 w-28 space-y-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.url} alt={`Slide ${i + 1}`} className="w-full rounded border border-white/10" />
-                    <button onClick={() => downloadBlob(s.blob, nameOf(i))} className="w-full flex items-center justify-center gap-1 text-xs text-gray-300 hover:text-white bg-white/5 rounded py-1">
+                    <img src={s.url} alt={`Slide ${i + 1}`} className="w-full rounded border border-border" />
+                    <button onClick={() => downloadBlob(s.blob, nameOf(i))} className="w-full flex items-center justify-center gap-1 text-xs text-foreground/80 hover:text-foreground bg-muted/50 rounded py-1">
                       <Download className="h-3 w-3" />Slide {i + 1}
                     </button>
                   </div>
@@ -143,7 +143,7 @@ export function CarouselSplitter() {
               </div>
               <button
                 onClick={() => slides.forEach((s, i) => setTimeout(() => downloadBlob(s.blob, nameOf(i)), i * 350))}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted"
               >
                 <Download className="h-4 w-4" />Download all {slides.length}
               </button>

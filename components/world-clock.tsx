@@ -68,11 +68,11 @@ export function WorldClock() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <Globe2 className="h-5 w-5" style={{ color: ACCENT }} />
           World Clock
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Live time across major cities</p>
+        <p className="text-sm text-muted-foreground mt-1">Live time across major cities</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -80,17 +80,17 @@ export function WorldClock() {
           const { time, date } = getCityTime(city.tz, now);
           const offset = getUtcOffset(city.tz);
           return (
-            <div key={city.name} className="bg-white/5 rounded-xl p-3 border border-white/10 relative group">
+            <div key={city.name} className="bg-muted/50 rounded-xl p-3 border border-border relative group">
               <button
                 onClick={() => remove(city.name)}
-                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-red-400"
+                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-red-600"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
-              <p className="text-xs text-gray-400 mb-1">{city.name}</p>
-              <p className="text-2xl font-mono font-semibold text-white tracking-wider">{time}</p>
+              <p className="text-xs text-muted-foreground mb-1">{city.name}</p>
+              <p className="text-2xl font-mono font-semibold text-foreground tracking-wider">{time}</p>
               <div className="flex items-center gap-2 mt-1">
-                <p className="text-xs text-gray-500">{date}</p>
+                <p className="text-xs text-muted-foreground">{date}</p>
                 <span className="text-xs px-1.5 py-0.5 rounded" style={{ backgroundColor: `${ACCENT}20`, color: ACCENT }}>{offset}</span>
               </div>
             </div>
@@ -102,18 +102,18 @@ export function WorldClock() {
         <div className="relative">
           <button
             onClick={() => setAddOpen(o => !o)}
-            className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 transition-colors"
+            className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             Add city
           </button>
           {addOpen && (
-            <div className="absolute left-0 top-full mt-1 z-20 bg-[#111827] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+            <div className="absolute left-0 top-full mt-1 z-20 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
               {hidden.map(city => (
                 <button
                   key={city.name}
                   onClick={() => add(city.name)}
-                  className="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
+                  className="w-full text-left px-4 py-2.5 text-sm text-foreground/80 hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   {city.name}
                 </button>

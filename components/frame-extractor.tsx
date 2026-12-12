@@ -91,7 +91,7 @@ export function FrameExtractor() {
       <ToolHeader icon={LayoutGrid} color={ACCENT} title="Frame Extractor" sub="Save any single frame as an image, or get a contact sheet of evenly spaced frames." />
 
       <DropZone accept="video/*" label="Upload a video" color={ACCENT} onFiles={(f) => pick(f[0])}>
-        {file ? <p className="text-sm text-gray-300 break-all">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80 break-all">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
       </DropZone>
 
       {file && (
@@ -104,8 +104,8 @@ export function FrameExtractor() {
         <div className="space-y-3">
           <video ref={videoRef} src={src} controls playsInline className="w-full max-h-80 rounded-lg bg-black" aria-label="Video preview" />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => step(-1 / 25)} className="px-3 py-1.5 text-xs rounded-lg bg-white/10 text-gray-300 hover:bg-white/15" aria-label="Back one frame">◀ Frame</button>
-            <button type="button" onClick={() => step(1 / 25)} className="px-3 py-1.5 text-xs rounded-lg bg-white/10 text-gray-300 hover:bg-white/15" aria-label="Forward one frame">Frame ▶</button>
+            <button type="button" onClick={() => step(-1 / 25)} className="px-3 py-1.5 text-xs rounded-lg bg-muted text-foreground/80 hover:bg-muted" aria-label="Back one frame">◀ Frame</button>
+            <button type="button" onClick={() => step(1 / 25)} className="px-3 py-1.5 text-xs rounded-lg bg-muted text-foreground/80 hover:bg-muted" aria-label="Forward one frame">Frame ▶</button>
             <div className="ml-auto">
               <Chips value={imgFormat} onChange={setImgFormat} color={ACCENT} options={[{ v: 'jpg', label: 'JPG' }, { v: 'png', label: 'PNG' }]} />
             </div>
@@ -115,16 +115,16 @@ export function FrameExtractor() {
           {frames.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {frames.map((f, i) => (
-                <div key={f.url} className="rounded-lg border border-white/10 bg-white/5 p-2 space-y-2">
+                <div key={f.url} className="rounded-lg border border-border bg-muted/50 p-2 space-y-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={f.url} alt={`Frame at ${fmt(f.at)}`} className="w-full rounded" />
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs text-gray-400">{fmt(f.at)}</span>
+                    <span className="text-xs text-muted-foreground">{fmt(f.at)}</span>
                     <div className="flex gap-1">
-                      <button onClick={() => downloadBlob(f.blob, `${base}_${f.at.toFixed(2).replace('.', '-')}s.${f.blob.type === 'image/png' ? 'png' : 'jpg'}`)} className="p-1.5 rounded bg-white/10 text-gray-200 hover:bg-white/15" aria-label={`Download frame at ${fmt(f.at)}`}>
+                      <button onClick={() => downloadBlob(f.blob, `${base}_${f.at.toFixed(2).replace('.', '-')}s.${f.blob.type === 'image/png' ? 'png' : 'jpg'}`)} className="p-1.5 rounded bg-muted text-foreground/80 hover:bg-muted" aria-label={`Download frame at ${fmt(f.at)}`}>
                         <Download className="h-3.5 w-3.5" />
                       </button>
-                      <button onClick={() => removeFrame(i)} className="p-1.5 rounded bg-white/10 text-gray-400 hover:bg-white/15" aria-label={`Remove frame at ${fmt(f.at)}`}>
+                      <button onClick={() => removeFrame(i)} className="p-1.5 rounded bg-muted text-muted-foreground hover:bg-muted" aria-label={`Remove frame at ${fmt(f.at)}`}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -140,24 +140,24 @@ export function FrameExtractor() {
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <p className="text-xs text-gray-400">Columns</p>
+              <p className="text-xs text-muted-foreground">Columns</p>
               <Chips value={cols} onChange={setCols} color={ACCENT} options={COLS.map((v) => ({ v, label: v }))} />
             </div>
             <div className="space-y-1">
-              <p className="text-xs text-gray-400">Rows</p>
+              <p className="text-xs text-muted-foreground">Rows</p>
               <Chips value={rows} onChange={setRows} color={ACCENT} options={ROWS.map((v) => ({ v, label: v }))} />
             </div>
           </div>
-          <p className="text-xs text-gray-400">{Number(cols) * Number(rows)} frames, evenly spaced through the whole video.</p>
+          <p className="text-xs text-muted-foreground">{Number(cols) * Number(rows)} frames, evenly spaced through the whole video.</p>
           <ActionButton onClick={makeSheet} busy={busy} busyText="Building contact sheet…" color={ACCENT}>
             <LayoutGrid className="h-4 w-4" />Make contact sheet
           </ActionButton>
           {sheet && (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={sheet.url} alt="Contact sheet" className="w-full rounded" />
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-gray-400">{formatBytes(sheet.blob.size)}</p>
+                <p className="text-xs text-muted-foreground">{formatBytes(sheet.blob.size)}</p>
                 <button onClick={() => downloadBlob(sheet.blob, sheet.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
                   <Download className="h-4 w-4" />Download
                 </button>

@@ -42,10 +42,10 @@ export function PdfToWord() {
       <ToolHeader icon={FileType} color={ACCENT} title="PDF to Word" sub="Convert a PDF into an editable Word (.docx) file on the server with LibreOffice." />
 
       <DropZone accept="application/pdf,.pdf" label="Upload a PDF" color={ACCENT} onFiles={pick}>
-        {file ? <p className="text-sm text-gray-300 py-2 truncate">{file.name} · {formatBytes(file.size)} (click to change)</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80 py-2 truncate">{file.name} · {formatBytes(file.size)} (click to change)</p> : undefined}
       </DropZone>
 
-      <div className="flex gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-gray-400">
+      <div className="flex gap-2 rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
         <Info className="h-4 w-4 shrink-0 mt-0.5" style={{ color: ACCENT }} />
         <p>
           The Word file keeps the original look: each line of text becomes a text box at the same spot on the page,
@@ -61,10 +61,10 @@ export function PdfToWord() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm text-white truncate">{result.name}</p>
-            <p className="text-xs text-gray-400">{formatBytes(result.blob.size)}</p>
+            <p className="text-sm text-foreground truncate">{result.name}</p>
+            <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)}</p>
           </div>
           <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
             <Download className="h-4 w-4" />Download .docx

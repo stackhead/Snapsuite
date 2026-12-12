@@ -227,13 +227,13 @@ export function PdfSign() {
   };
 
   const pageItems = items.filter((i) => i.page === pageNo);
-  const navBtn = 'p-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 disabled:opacity-30';
+  const navBtn = 'p-2 rounded-lg border border-border text-foreground/80 hover:bg-muted/50 disabled:opacity-30';
 
   return (
     <div className="space-y-5">
       <ToolHeader icon={Signature} color={ACCENT} title="Sign PDF" sub="Draw, type or upload your signature, place it on the page, and download the signed PDF." />
-      <p className="flex gap-2 text-xs text-gray-400 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-        <Info className="h-4 w-4 shrink-0 text-gray-500" />
+      <p className="flex gap-2 text-xs text-muted-foreground rounded-lg border border-border bg-muted/50 p-3">
+        <Info className="h-4 w-4 shrink-0 text-muted-foreground" />
         This adds a visual signature (an image of your signature). It is not a certificate-based digital signature that proves the file wasn’t changed.
       </p>
 
@@ -241,19 +241,19 @@ export function PdfSign() {
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose the PDF to sign" />
       ) : (
         <>
-          <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-            <span className="text-sm text-gray-300 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
-            <button onClick={() => { setPdf(null); setItems([]); }} className="text-gray-400 hover:text-white" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+            <span className="text-sm text-foreground/80 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
+            <button onClick={() => { setPdf(null); setItems([]); }} className="text-muted-foreground hover:text-foreground" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
           </div>
 
           {/* 1. create signature */}
-          <section className="rounded-xl border border-white/10 p-4 space-y-3" aria-label="Create signature">
+          <section className="rounded-xl border border-border p-4 space-y-3" aria-label="Create signature">
             <div className="flex flex-wrap items-center gap-3 justify-between">
               <Chips value={tab} onChange={setTab} color={ACCENT} options={[{ v: 'draw', label: 'Draw' }, { v: 'type', label: 'Type' }, { v: 'upload', label: 'Upload' }]} />
               <div className="flex items-center gap-2" role="group" aria-label="Ink colour">
                 {['#111827', '#1d4ed8'].map((c) => (
                   <button key={c} onClick={() => setInk(c)} aria-label={c === '#111827' ? 'Black ink' : 'Blue ink'} aria-pressed={ink === c}
-                    className={`h-6 w-6 rounded-full border-2 ${ink === c ? 'border-white' : 'border-white/20'}`} style={{ backgroundColor: c }} />
+                    className={`h-6 w-6 rounded-full border-2 ${ink === c ? 'border-white' : 'border-input'}`} style={{ backgroundColor: c }} />
                 ))}
               </div>
             </div>
@@ -262,14 +262,14 @@ export function PdfSign() {
               <div className="space-y-2">
                 <canvas ref={padCanvas} className="w-full h-40 rounded-lg bg-white touch-none" aria-label="Signature drawing area" />
                 <div className="flex gap-2">
-                  <button onClick={() => pad.current?.clear()} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-300 border border-white/10 hover:bg-white/5"><Eraser className="h-3.5 w-3.5" />Clear</button>
+                  <button onClick={() => pad.current?.clear()} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-foreground/80 border border-border hover:bg-muted/50"><Eraser className="h-3.5 w-3.5" />Clear</button>
                   <button onClick={fromDraw} className="px-3 py-1.5 rounded-lg text-xs font-medium text-white" style={{ backgroundColor: ACCENT }}>Use this signature</button>
                 </div>
               </div>
             )}
             {tab === 'type' && (
               <div className="space-y-2">
-                <label className="text-xs text-gray-400 space-y-1 block"><span>Your name</span>
+                <label className="text-xs text-muted-foreground space-y-1 block"><span>Your name</span>
                   <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ayesha Khan" />
                 </label>
                 <div className="grid sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Signature style">
@@ -284,10 +284,10 @@ export function PdfSign() {
             )}
             {tab === 'upload' && (
               <div className="space-y-2">
-                <label className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 cursor-pointer focus-within:ring-2 focus-within:ring-white/30">
+                <label className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2 cursor-pointer focus-within:ring-2 focus-within:ring-primary/30">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {upload ? <img src={upload.src} alt="" className="h-10 max-w-[120px] object-contain bg-white rounded" /> : null}
-                  <span className="text-sm text-gray-300 flex-1">{upload ? 'Image chosen' : 'Choose a photo or scan of your signature'}</span>
+                  <span className="text-sm text-foreground/80 flex-1">{upload ? 'Image chosen' : 'Choose a photo or scan of your signature'}</span>
                   <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
                     const f = e.target.files?.[0]; e.target.value = '';
                     if (!f) return;
@@ -296,12 +296,12 @@ export function PdfSign() {
                     r.readAsDataURL(f);
                   }} />
                 </label>
-                <label className="flex items-center gap-2 text-xs text-gray-300"><input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} className="accent-indigo-500" />Remove white background</label>
+                <label className="flex items-center gap-2 text-xs text-foreground/80"><input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} className="accent-indigo-500" />Remove white background</label>
                 <button onClick={fromUpload} className="px-3 py-1.5 rounded-lg text-xs font-medium text-white" style={{ backgroundColor: ACCENT }}>Use this signature</button>
               </div>
             )}
             {sig && (
-              <div className="flex items-center gap-3 text-xs text-gray-400">
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={sig.src} alt="Your signature" className="h-10 max-w-[160px] object-contain bg-white rounded px-1" />
                 Tap or click on the page below to place it.
@@ -312,7 +312,7 @@ export function PdfSign() {
           {/* 2. place on page */}
           <div className="flex flex-wrap items-center gap-2">
             <button className={navBtn} disabled={pageNo <= 1} onClick={() => setPageNo((p) => p - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
-            <span className="text-sm text-gray-300">Page {pageNo} of {pdf.pages.length}</span>
+            <span className="text-sm text-foreground/80">Page {pageNo} of {pdf.pages.length}</span>
             <button className={navBtn} disabled={pageNo >= pdf.pages.length} onClick={() => setPageNo((p) => p + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
             <div className="ml-auto flex items-center gap-2">
               <select className={`${inputCls} !w-auto !py-1.5`} value={dateFmt} onChange={(e) => setDateFmt(e.target.value as any)} aria-label="Date format">
@@ -320,7 +320,7 @@ export function PdfSign() {
                 <option value="num">{fmtDate('num')}</option>
                 <option value="iso">{fmtDate('iso')}</option>
               </select>
-              <button onClick={addDate} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-300 border border-white/10 hover:bg-white/5"><Calendar className="h-3.5 w-3.5" />Add date</button>
+              <button onClick={addDate} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-foreground/80 border border-border hover:bg-muted/50"><Calendar className="h-3.5 w-3.5" />Add date</button>
             </div>
           </div>
 
@@ -351,7 +351,7 @@ export function PdfSign() {
               </div>
             )}
           </div>
-          <p className="text-xs text-gray-500 text-center">Drag to move · drag the blue dot to resize · select and use arrow keys, +/− or Delete.</p>
+          <p className="text-xs text-muted-foreground text-center">Drag to move · drag the blue dot to resize · select and use arrow keys, +/− or Delete.</p>
 
           <ActionButton onClick={save} busy={busy} busyText="Signing…" disabled={!items.length} color={ACCENT}>
             <Download className="h-4 w-4" />Download signed PDF{items.length ? ` (${items.length} item${items.length > 1 ? 's' : ''})` : ''}

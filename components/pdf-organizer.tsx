@@ -181,8 +181,8 @@ export function PdfOrganizer() {
 
   const clearAll = () => { commit(() => []); setSelected({}); };
 
-  const btn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 border border-white/10 hover:text-white hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
-  const iconBtn = 'p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
+  const btn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/80 border border-border hover:text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+  const iconBtn = 'p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30';
 
   return (
     <div className="space-y-5">
@@ -191,12 +191,12 @@ export function PdfOrganizer() {
       <DropZone accept=".pdf,application/pdf" multiple onFiles={addFiles} color={ACCENT}
         label={pages.length ? 'Add more PDFs (they go to the end)' : 'Choose one or more PDFs'} />
 
-      {loading && <p className="text-sm text-gray-400 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />{loading}</p>}
+      {loading && <p className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />{loading}</p>}
 
       {pages.length > 0 && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-gray-400 mr-auto">
+            <span className="text-sm text-muted-foreground mr-auto">
               {pages.length} page{pages.length !== 1 ? 's' : ''}{selIds.length ? ` · ${selIds.length} selected` : ''}
             </span>
             <button className={btn} onClick={() => setSelected(allSelected ? {} : Object.fromEntries(pages.map((p) => [p.id, true])))}>
@@ -211,7 +211,7 @@ export function PdfOrganizer() {
             <button className={btn} onClick={clearAll}>Clear</button>
           </div>
 
-          <p className="text-xs text-gray-500">Drag pages to reorder, or use the ‹ › buttons. Tick pages to select them.</p>
+          <p className="text-xs text-muted-foreground">Drag pages to reorder, or use the ‹ › buttons. Tick pages to select them.</p>
 
           <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" aria-label="Pages">
             {pages.map((p, i) => {
@@ -226,11 +226,11 @@ export function PdfOrganizer() {
                   onDragLeave={() => setOverId((o) => (o === p.id ? null : o))}
                   onDrop={(e) => { e.preventDefault(); onDrop(p.id); }}
                   onDragEnd={() => { setDragId(null); setOverId(null); }}
-                  className={`flex flex-col rounded-xl border overflow-hidden bg-[#0B0F19] transition-colors ${
-                    overId === p.id && dragId !== p.id ? 'border-red-400' : sel ? 'border-red-400/70' : 'border-white/10'
+                  className={`flex flex-col rounded-xl border overflow-hidden bg-card transition-colors ${
+                    overId === p.id && dragId !== p.id ? 'border-red-400' : sel ? 'border-red-400/70' : 'border-border'
                   } ${dragId === p.id ? 'opacity-40' : ''}`}
                 >
-                  <label className="relative block aspect-[3/4] cursor-grab active:cursor-grabbing bg-white/[0.03]">
+                  <label className="relative block aspect-[3/4] cursor-grab active:cursor-grabbing bg-muted/50">
                     <input type="checkbox" className="absolute top-2 left-2 z-10 h-4 w-4 accent-red-500" checked={sel}
                       onChange={(e) => setSelected((s) => ({ ...s, [p.id]: e.target.checked }))}
                       aria-label={`Select page ${i + 1}`} />
@@ -240,16 +240,16 @@ export function PdfOrganizer() {
                         className="absolute inset-0 m-auto max-w-[88%] max-h-[88%] object-contain shadow transition-transform"
                         style={{ transform: `rotate(${p.rot}deg)` }} />
                     ) : (
-                      <span className="absolute inset-0 flex items-center justify-center"><Loader2 className="h-5 w-5 text-gray-600 animate-spin" /></span>
+                      <span className="absolute inset-0 flex items-center justify-center"><Loader2 className="h-5 w-5 text-muted-foreground/80 animate-spin" /></span>
                     )}
                   </label>
-                  <div className="flex items-center gap-0.5 px-1.5 py-1 bg-[#111827] border-t border-white/10">
-                    <span className="text-xs font-medium text-gray-300 bg-white/10 rounded px-1.5 py-0.5 shrink-0">{i + 1}</span>
-                    <span className="text-[11px] text-gray-500 flex-1 truncate min-w-0 px-1" title={`${p.name} · page ${p.idx + 1}`}>{p.idx + 1}·{p.name}</span>
+                  <div className="flex items-center gap-0.5 px-1.5 py-1 bg-card border-t border-border">
+                    <span className="text-xs font-medium text-foreground/80 bg-muted rounded px-1.5 py-0.5 shrink-0">{i + 1}</span>
+                    <span className="text-[11px] text-muted-foreground flex-1 truncate min-w-0 px-1" title={`${p.name} · page ${p.idx + 1}`}>{p.idx + 1}·{p.name}</span>
                     <button className={iconBtn} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move page ${i + 1} left`} title="Move left"><ChevronLeft className="h-3.5 w-3.5" /></button>
                     <button className={iconBtn} onClick={() => move(i, i + 1)} disabled={i === pages.length - 1} aria-label={`Move page ${i + 1} right`} title="Move right"><ChevronRight className="h-3.5 w-3.5" /></button>
                     <button className={iconBtn} onClick={() => rotate([p.id])} aria-label={`Rotate page ${i + 1}`} title="Rotate 90°"><RotateCw className="h-3.5 w-3.5" /></button>
-                    <button className={`${iconBtn} hover:!text-red-400`} onClick={() => remove([p.id])} aria-label={`Delete page ${i + 1}`} title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+                    <button className={`${iconBtn} hover:!text-red-600`} onClick={() => remove([p.id])} aria-label={`Delete page ${i + 1}`} title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </li>
               );
@@ -260,27 +260,27 @@ export function PdfOrganizer() {
             <Download className="h-4 w-4" />Download PDF ({pages.length} pages)
           </ActionButton>
 
-          <section className="rounded-xl border border-white/10 p-4 space-y-3" aria-labelledby="split-h">
-            <h3 id="split-h" className="text-sm font-medium text-white flex items-center gap-2"><Scissors className="h-4 w-4" style={{ color: ACCENT }} />Split into several PDFs</h3>
-            <p className="text-xs text-gray-500">Uses the page order shown above (page numbers in the grey badges).</p>
+          <section className="rounded-xl border border-border p-4 space-y-3" aria-labelledby="split-h">
+            <h3 id="split-h" className="text-sm font-medium text-foreground flex items-center gap-2"><Scissors className="h-4 w-4" style={{ color: ACCENT }} />Split into several PDFs</h3>
+            <p className="text-xs text-muted-foreground">Uses the page order shown above (page numbers in the grey badges).</p>
             <Chips value={splitMode} onChange={setSplitMode} color={ACCENT} options={[{ v: 'every', label: 'Every N pages' }, { v: 'ranges', label: 'By ranges' }]} />
             {splitMode === 'every' ? (
-              <label className="block text-xs text-gray-400 space-y-1">
+              <label className="block text-xs text-muted-foreground space-y-1">
                 <span>Pages per file</span>
                 <input type="number" min={1} max={pages.length} inputMode="numeric" className={inputCls} value={everyN} onChange={(e) => setEveryN(e.target.value)} />
               </label>
             ) : (
-              <label className="block text-xs text-gray-400 space-y-1">
+              <label className="block text-xs text-muted-foreground space-y-1">
                 <span>Ranges — each becomes one file</span>
                 <input className={inputCls} placeholder="1-3, 5, 8-10" value={ranges} onChange={(e) => setRanges(e.target.value)} />
               </label>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs text-gray-400">Download as</span>
+              <span className="text-xs text-muted-foreground">Download as</span>
               <Chips value={splitOut} onChange={setSplitOut} color={ACCENT} options={[{ v: 'zip', label: 'One ZIP' }, { v: 'files', label: 'Separate files' }]} />
             </div>
             <button onClick={split} disabled={!!busy}
-              className="w-full flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-white border border-white/15 hover:bg-white/5 disabled:opacity-50">
+              className="w-full flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-foreground border border-input hover:bg-muted/50 disabled:opacity-50">
               {busy === 'split' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scissors className="h-4 w-4" />}Split
             </button>
           </section>

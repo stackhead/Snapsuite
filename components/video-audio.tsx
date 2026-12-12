@@ -89,35 +89,35 @@ export function VideoAudio() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
         <Music className="h-5 w-5" style={{ color: 'rgb(239,68,68)' }} />
         Video → Audio
       </h2>
 
       {/* Drop zone */}
       <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-red-500/50 hover:bg-red-500/5 transition-colors"
+        className="border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-red-500/50 hover:bg-red-500/5 transition-colors"
         onClick={() => inputRef.current?.click()}
         onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { setVideoFile({ file: f }); setStatus('idle'); } }}
         onDragOver={e => e.preventDefault()}
       >
-        <Upload className="h-8 w-8 text-gray-500 mx-auto mb-2" />
-        <p className="text-gray-400 text-sm">Drop a video or click to select</p>
-        <p className="text-gray-600 text-xs mt-1">MP4, WebM, MOV and other video files</p>
+        <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+        <p className="text-muted-foreground text-sm">Drop a video or click to select</p>
+        <p className="text-muted-foreground/80 text-xs mt-1">MP4, WebM, MOV and other video files</p>
         <input ref={inputRef} type="file" accept="video/*" className="hidden" onChange={handleFileChange} />
       </div>
 
       {/* File info */}
       {videoFile && (
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-          <p className="text-sm text-white truncate">{videoFile.file.name}</p>
-          <p className="text-xs text-gray-400 mt-0.5">{formatBytes(videoFile.file.size)}</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border">
+          <p className="text-sm text-foreground truncate">{videoFile.file.name}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{formatBytes(videoFile.file.size)}</p>
         </div>
       )}
 
       {/* Status */}
       {status !== 'idle' && (
-        <div className={`text-sm font-medium ${status === 'done' ? 'text-green-400' : status === 'error' ? 'text-red-400' : 'text-yellow-400'}`}>
+        <div className={`text-sm font-medium ${status === 'done' ? 'text-green-600' : status === 'error' ? 'text-red-600' : 'text-yellow-600'}`}>
           {STATUS_LABEL[status]}
         </div>
       )}
@@ -126,7 +126,7 @@ export function VideoAudio() {
         <button
           onClick={handleExtract}
           disabled={isProcessing}
-          className="w-full flex items-center justify-center gap-2 font-medium rounded-lg py-2.5 text-sm transition-colors disabled:opacity-50 text-white"
+          className="w-full flex items-center justify-center gap-2 font-medium rounded-lg py-2.5 text-sm transition-colors disabled:opacity-50 text-foreground"
           style={{ backgroundColor: 'rgb(239,68,68)' }}
         >
           <Music className="h-4 w-4" />
@@ -134,7 +134,7 @@ export function VideoAudio() {
         </button>
       )}
 
-      <p className="text-xs text-gray-500">Output is WAV format. Works with MP4, WebM, MOV files.</p>
+      <p className="text-xs text-muted-foreground">Output is WAV format. Works with MP4, WebM, MOV files.</p>
     </div>
   );
 }

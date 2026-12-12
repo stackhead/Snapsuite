@@ -18,14 +18,14 @@ export function ToolPage({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
-        <nav className="flex items-center gap-1 text-xs text-gray-500" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-gray-300">Dashboard</Link>
+        <nav className="flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-foreground">Dashboard</Link>
           <ChevronRight className="h-3 w-3" />
           <span>{category}</span>
         </nav>
         <div className="ml-auto"><FavouriteButton slug={slug} /></div>
       </div>
-      <div className="rounded-xl border border-white/10 bg-[#111827] p-5 sm:p-6 shadow-2xl">
+      <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
         <ToolLoader slug={slug} />
       </div>
     </div>

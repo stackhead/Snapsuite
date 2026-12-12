@@ -178,7 +178,7 @@ export function Watermark() {
 
       {items.length > 0 && (
         <div className="space-y-4">
-          <div className="flex justify-center rounded-lg bg-black/30 border border-white/10 p-2">
+          <div className="flex justify-center rounded-lg bg-muted border border-border p-2">
             <canvas ref={canvasRef} className="max-w-full max-h-[420px] w-auto h-auto rounded" aria-label="Watermark preview" />
           </div>
 
@@ -187,20 +187,20 @@ export function Watermark() {
           {mode === 'text' ? (
             <div className="grid sm:grid-cols-[1fr_auto_auto] gap-3 items-end">
               <label className="space-y-1 block">
-                <span className="text-xs text-gray-400">Watermark text</span>
+                <span className="text-xs text-muted-foreground">Watermark text</span>
                 <input className={inputCls} value={text} onChange={(e) => setText(e.target.value)} placeholder="© Your name" />
               </label>
               <label className="space-y-1 block">
-                <span className="text-xs text-gray-400">Font</span>
+                <span className="text-xs text-muted-foreground">Font</span>
                 <select className={inputCls} value={font} onChange={(e) => setFont(e.target.value)}>
                   <option value="system-ui, sans-serif">Sans</option>
                   <option value="Georgia, serif">Serif</option>
                   <option value="ui-monospace, monospace">Mono</option>
                 </select>
               </label>
-              <label className="flex items-center gap-2 text-xs text-gray-400 pb-2">
+              <label className="flex items-center gap-2 text-xs text-muted-foreground pb-2">
                 Colour
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-white/10" />
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-border" />
               </label>
             </div>
           ) : (
@@ -208,14 +208,14 @@ export function Watermark() {
           )}
 
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Position</p>
+            <p className="text-xs text-muted-foreground">Position</p>
             <div className="flex flex-wrap items-center gap-4">
               <div className="grid grid-cols-3 gap-1 w-28" role="group" aria-label="Watermark position">
                 {GRID.map((g) => (
                   <button
                     key={g.v} onClick={() => setPos(g.v)} aria-label={g.label} aria-pressed={pos === g.v} title={g.label}
-                    className="h-8 rounded border border-white/10 flex items-center justify-center"
-                    style={{ backgroundColor: pos === g.v ? ACCENT : 'rgba(255,255,255,0.05)' }}
+                    className="h-8 rounded border border-border flex items-center justify-center"
+                    style={{ backgroundColor: pos === g.v ? ACCENT : 'hsl(var(--muted) / 0.5)' }}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-white/70" />
                   </button>
@@ -224,7 +224,7 @@ export function Watermark() {
               <button
                 onClick={() => setPos('tile')} aria-pressed={pos === 'tile'}
                 className="px-3 py-1.5 rounded-lg text-xs font-medium border"
-                style={pos === 'tile' ? { backgroundColor: ACCENT, borderColor: ACCENT, color: '#fff' } : { backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', color: '#9CA3AF' }}
+                style={pos === 'tile' ? { backgroundColor: ACCENT, borderColor: ACCENT, color: '#fff' } : { backgroundColor: 'hsl(var(--muted) / 0.5)', borderColor: 'hsl(var(--border))', color: '#9CA3AF' }}
               >
                 Tiled (repeat diagonally)
               </button>
@@ -233,15 +233,15 @@ export function Watermark() {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="wm-op" className="text-xs text-gray-400">Opacity: {Math.round(opacity * 100)}%</label>
+              <label htmlFor="wm-op" className="text-xs text-muted-foreground">Opacity: {Math.round(opacity * 100)}%</label>
               <input id="wm-op" type="range" min={0.05} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} className="w-full" />
             </div>
             <div className="space-y-1">
-              <label htmlFor="wm-size" className="text-xs text-gray-400">Size: {size}% of image width</label>
+              <label htmlFor="wm-size" className="text-xs text-muted-foreground">Size: {size}% of image width</label>
               <input id="wm-size" type="range" min={5} max={80} step={1} value={size} onChange={(e) => setSize(+e.target.value)} className="w-full" />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-300">
+          <label className="flex items-center gap-2 text-sm text-foreground/80">
             <input type="checkbox" checked={shadow} onChange={(e) => setShadow(e.target.checked)} />
             Soft shadow (easier to read on bright photos)
           </label>
@@ -250,18 +250,18 @@ export function Watermark() {
 
           <div className="space-y-2">
             {items.map((it, i) => (
-              <div key={i} className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm ${i === sel ? 'bg-white/10 border-white/20' : 'bg-white/5 border-white/10'}`}>
-                <button onClick={() => setSel(i)} className="flex-1 truncate text-left text-gray-300 hover:text-white" aria-label={`Preview ${it.file.name}`}>{it.file.name}</button>
-                <span className="text-gray-500 text-xs">{formatBytes(it.file.size)}</span>
+              <div key={i} className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm ${i === sel ? 'bg-muted border-input' : 'bg-muted/50 border-border'}`}>
+                <button onClick={() => setSel(i)} className="flex-1 truncate text-left text-foreground/80 hover:text-foreground" aria-label={`Preview ${it.file.name}`}>{it.file.name}</button>
+                <span className="text-muted-foreground text-xs">{formatBytes(it.file.size)}</span>
                 {it.out && (
-                  <button onClick={() => downloadBlob(it.out!, nameOf(it))} className="text-gray-300 hover:text-white" aria-label={`Download ${it.file.name}`}><Download className="h-4 w-4" /></button>
+                  <button onClick={() => downloadBlob(it.out!, nameOf(it))} className="text-foreground/80 hover:text-foreground" aria-label={`Download ${it.file.name}`}><Download className="h-4 w-4" /></button>
                 )}
-                <button onClick={() => remove(i)} className="text-gray-500 hover:text-white" aria-label={`Remove ${it.file.name}`}><X className="h-4 w-4" /></button>
+                <button onClick={() => remove(i)} className="text-muted-foreground hover:text-foreground" aria-label={`Remove ${it.file.name}`}><X className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
           {items.filter((i) => i.out).length > 1 && (
-            <button onClick={() => items.forEach((it, i) => it.out && setTimeout(() => downloadBlob(it.out!, nameOf(it)), i * 350))} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15">
+            <button onClick={() => items.forEach((it, i) => it.out && setTimeout(() => downloadBlob(it.out!, nameOf(it)), i * 350))} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted">
               <Download className="h-4 w-4" />Download all
             </button>
           )}

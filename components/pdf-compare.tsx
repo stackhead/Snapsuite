@@ -25,10 +25,10 @@ const words = (s: string) => (s.match(/\S+/g) || []).length;
 
 function Slot({ label, file, onFile, onClear }: { label: string; file: LoadedPdf | null; onFile: (f: File) => void; onClear: () => void }) {
   return file ? (
-    <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 min-w-0">
-      <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-white/10 text-gray-200">{label}</span>
-      <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {file.pages.length}p</span>
-      <button onClick={onClear} className="text-gray-400 hover:text-white" aria-label={`Remove ${label}`}><X className="h-4 w-4" /></button>
+    <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2 min-w-0">
+      <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground/80">{label}</span>
+      <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {file.pages.length}p</span>
+      <button onClick={onClear} className="text-muted-foreground hover:text-foreground" aria-label={`Remove ${label}`}><X className="h-4 w-4" /></button>
     </div>
   ) : (
     <DropZone accept=".pdf,application/pdf" onFiles={(f) => onFile(f[0])} color={ACCENT} label={label === 'A' ? 'Original PDF (A)' : 'Changed PDF (B)'} />
@@ -133,7 +133,7 @@ export function PdfCompare() {
 
   const shown = diffs ? diffs.filter((d) => !onlyChanged || d.added || d.removed) : [];
   const changedCount = diffs ? diffs.filter((d) => d.added || d.removed).length : 0;
-  const navBtn = 'p-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 disabled:opacity-30';
+  const navBtn = 'p-2 rounded-lg border border-border text-foreground/80 hover:bg-muted/50 disabled:opacity-30';
 
   return (
     <div className="space-y-5">
@@ -150,25 +150,25 @@ export function PdfCompare() {
 
           {mode === 'text' && (
             <div className="space-y-3">
-              {textBusy && <p className="text-sm text-gray-400 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Reading text…</p>}
+              {textBusy && <p className="text-sm text-muted-foreground flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Reading text…</p>}
               {diffs && !textBusy && (
                 <>
                   <div className="flex flex-wrap items-center gap-3 text-sm">
-                    <span className="text-gray-300">{changedCount === 0 ? 'No text differences found.' : `${changedCount} of ${diffs.length} page${diffs.length > 1 ? 's' : ''} changed`}</span>
-                    <label className="ml-auto flex items-center gap-2 text-xs text-gray-400">
+                    <span className="text-foreground/80">{changedCount === 0 ? 'No text differences found.' : `${changedCount} of ${diffs.length} page${diffs.length > 1 ? 's' : ''} changed`}</span>
+                    <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
                       <input type="checkbox" className="accent-orange-500" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} />Only changed pages
                     </label>
                   </div>
-                  <p className="text-xs text-gray-500"><span className="bg-red-500/25 text-red-200 line-through px-1 rounded">removed</span> <span className="bg-green-500/25 text-green-200 px-1 rounded">added</span> · Scanned pages have no text — use Visual difference for them.</p>
+                  <p className="text-xs text-muted-foreground"><span className="bg-red-500/25 text-red-200 line-through px-1 rounded">removed</span> <span className="bg-green-500/25 text-green-200 px-1 rounded">added</span> · Scanned pages have no text — use Visual difference for them.</p>
                   {shown.map((d) => (
-                    <article key={d.page} className="rounded-lg border border-white/10 bg-white/[0.03]">
-                      <header className="flex items-center justify-between px-3 py-2 border-b border-white/10 text-xs">
-                        <span className="text-gray-200 font-medium">Page {d.page}</span>
-                        <span className="text-gray-400">
+                    <article key={d.page} className="rounded-lg border border-border bg-muted/50">
+                      <header className="flex items-center justify-between px-3 py-2 border-b border-border text-xs">
+                        <span className="text-foreground/80 font-medium">Page {d.page}</span>
+                        <span className="text-muted-foreground">
                           {d.missing === 'a' ? 'only in B' : d.missing === 'b' ? 'only in A' : d.added || d.removed ? `+${d.added} / −${d.removed} words` : 'identical'}
                         </span>
                       </header>
-                      <p dir="auto" className="px-3 py-2 text-sm text-gray-300 whitespace-pre-wrap leading-relaxed max-h-96 overflow-auto">
+                      <p dir="auto" className="px-3 py-2 text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed max-h-96 overflow-auto">
                         {d.parts.map((p, i) => (
                           <span key={i} className={p.added ? 'bg-green-500/25 text-green-100 rounded' : p.removed ? 'bg-red-500/25 text-red-200 line-through rounded' : ''}>{p.value}</span>
                         ))}
@@ -184,30 +184,30 @@ export function PdfCompare() {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button className={navBtn} disabled={pageNo <= 1} onClick={() => setPageNo((p) => p - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
-                <span className="text-sm text-gray-300">Page {pageNo} of {maxPages}</span>
+                <span className="text-sm text-foreground/80">Page {pageNo} of {maxPages}</span>
                 <button className={navBtn} disabled={pageNo >= maxPages} onClick={() => setPageNo((p) => p + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
-                {visBusy && <Loader2 className="h-4 w-4 text-gray-400 animate-spin" />}
+                {visBusy && <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />}
                 <div className="ml-auto"><Chips value={view} onChange={setView} color={ACCENT} options={[{ v: 'overlay', label: 'Overlay' }, { v: 'side', label: 'Side by side' }]} /></div>
               </div>
               {(pageNo > a.pages.length || pageNo > b.pages.length) ? (
-                <p className="text-sm text-gray-400">Page {pageNo} exists only in {pageNo > a.pages.length ? 'B' : 'A'}.</p>
+                <p className="text-sm text-muted-foreground">Page {pageNo} exists only in {pageNo > a.pages.length ? 'B' : 'A'}.</p>
               ) : vis && (
                 <>
                   <p className="text-sm">
                     <span className="font-semibold" style={{ color: vis.pct > 0.01 ? ACCENT : '#22c55e' }}>{vis.pct < 0.005 ? 'No visible difference' : `${vis.pct.toFixed(2)}% of the page differs`}</span>
-                    {vis.pct >= 0.005 && <span className="text-xs text-gray-500"> · red = only in A, green = only in B</span>}
+                    {vis.pct >= 0.005 && <span className="text-xs text-muted-foreground"> · red = only in A, green = only in B</span>}
                   </p>
-                  {vis.sizeNote && <p className="text-xs text-amber-300">{vis.sizeNote}</p>}
+                  {vis.sizeNote && <p className="text-xs text-amber-700">{vis.sizeNote}</p>}
                   {view === 'overlay' ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={vis.overlay} alt={`Difference overlay for page ${pageNo}`} className="w-full max-w-3xl mx-auto rounded border border-white/10" />
+                    <img src={vis.overlay} alt={`Difference overlay for page ${pageNo}`} className="w-full max-w-3xl mx-auto rounded border border-border" />
                   ) : (
                     <div className="grid grid-cols-2 gap-2">
                       {[['A', vis.imgA], ['B', vis.imgB]].map(([l, src]) => (
                         <figure key={l} className="space-y-1">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={src} alt={`Page ${pageNo} of ${l}`} className="w-full rounded border border-white/10" />
-                          <figcaption className="text-xs text-gray-500 text-center">{l}</figcaption>
+                          <img src={src} alt={`Page ${pageNo} of ${l}`} className="w-full rounded border border-border" />
+                          <figcaption className="text-xs text-muted-foreground text-center">{l}</figcaption>
                         </figure>
                       ))}
                     </div>

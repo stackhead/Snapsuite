@@ -57,23 +57,23 @@ export function BmiCalc() {
   const cat = bmi !== null ? getBmiCategory(bmi) : null;
   const pct = bmi !== null ? bmiToPercent(bmi) : null;
 
-  const inputCls = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors w-full';
+  const inputCls = 'bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors w-full';
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white">BMI Calculator</h2>
-        <p className="text-sm text-gray-400 mt-1">Body Mass Index — a quick health indicator</p>
+        <h2 className="text-xl font-semibold text-foreground">BMI Calculator</h2>
+        <p className="text-sm text-muted-foreground mt-1">Body Mass Index — a quick health indicator</p>
       </div>
 
       {/* Unit toggle */}
-      <div className="flex gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+      <div className="flex gap-1 bg-muted/50 p-1 rounded-xl border border-border">
         {[true, false].map(isMetric => (
           <button
             key={String(isMetric)}
             onClick={() => setMetric(isMetric)}
             className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
-              metric === isMetric ? 'text-white' : 'text-gray-400 hover:text-white'
+              metric === isMetric ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
             style={metric === isMetric ? { backgroundColor: `${accent}30` } : {}}
           >
@@ -86,26 +86,26 @@ export function BmiCalc() {
       {metric ? (
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs text-gray-500">Weight (kg)</label>
+            <label className="text-xs text-muted-foreground">Weight (kg)</label>
             <input type="number" min="1" className={inputCls} placeholder="70" value={kg} onChange={e => setKg(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-gray-500">Height (cm)</label>
+            <label className="text-xs text-muted-foreground">Height (cm)</label>
             <input type="number" min="1" className={inputCls} placeholder="175" value={cm} onChange={e => setCm(e.target.value)} />
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs text-gray-500">Weight (lbs)</label>
+            <label className="text-xs text-muted-foreground">Weight (lbs)</label>
             <input type="number" min="1" className={inputCls} placeholder="154" value={lbs} onChange={e => setLbs(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-gray-500">Height (ft)</label>
+            <label className="text-xs text-muted-foreground">Height (ft)</label>
             <input type="number" min="0" className={inputCls} placeholder="5" value={ft} onChange={e => setFt(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-gray-500">Inches</label>
+            <label className="text-xs text-muted-foreground">Inches</label>
             <input type="number" min="0" max="11" className={inputCls} placeholder="9" value={inches} onChange={e => setInches(e.target.value)} />
           </div>
         </div>
@@ -118,7 +118,7 @@ export function BmiCalc() {
             className="rounded-xl p-5 border text-center"
             style={{ backgroundColor: `${cat.color}15`, borderColor: `${cat.color}40` }}
           >
-            <p className="text-5xl font-bold text-white">{bmi.toFixed(1)}</p>
+            <p className="text-5xl font-bold text-foreground">{bmi.toFixed(1)}</p>
             <p className="text-lg font-semibold mt-1" style={{ color: cat.color }}>{cat.label}</p>
           </div>
 
@@ -132,7 +132,7 @@ export function BmiCalc() {
                 style={{ left: `calc(${pct}% - 7px)` }}
               />
             </div>
-            <div className="flex justify-between text-xs text-gray-600">
+            <div className="flex justify-between text-xs text-muted-foreground/80">
               <span>15</span>
               <span>18.5</span>
               <span>25</span>
@@ -142,8 +142,8 @@ export function BmiCalc() {
           </div>
         </>
       ) : (
-        <div className="rounded-xl p-6 border border-white/10 bg-white/5 text-center">
-          <p className="text-gray-500 text-sm">Enter your weight and height to calculate BMI</p>
+        <div className="rounded-xl p-6 border border-border bg-muted/50 text-center">
+          <p className="text-muted-foreground text-sm">Enter your weight and height to calculate BMI</p>
         </div>
       )}
 
@@ -159,7 +159,7 @@ export function BmiCalc() {
             }}
           >
             <p className="text-sm font-semibold" style={{ color: c.color }}>{c.label}</p>
-            <p className="text-xs text-gray-500 mt-0.5">BMI {c.range}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">BMI {c.range}</p>
           </div>
         ))}
       </div>

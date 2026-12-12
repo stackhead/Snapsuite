@@ -98,27 +98,27 @@ export function MatteGenerator() {
 
       {img && (
         <div className="space-y-4">
-          <div className="flex justify-center rounded-lg bg-black/30 border border-white/10 p-3">
+          <div className="flex justify-center rounded-lg bg-muted border border-border p-3">
             <canvas ref={previewRef} className="max-w-full max-h-[420px] w-auto h-auto rounded shadow" aria-label="Preview" />
           </div>
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Canvas shape</p>
+            <p className="text-xs text-muted-foreground">Canvas shape</p>
             <Chips value={ratio} onChange={setRatio} color={ACCENT} options={[{ v: '1:1', label: 'Square 1:1' }, { v: '4:5', label: 'Portrait 4:5' }, { v: '9:16', label: 'Story 9:16' }]} />
           </div>
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Background</p>
+            <p className="text-xs text-muted-foreground">Background</p>
             <div className="flex flex-wrap items-center gap-3">
               <Chips value={bg} onChange={setBg} color={ACCENT} options={[{ v: 'blur', label: 'Blurred photo' }, { v: 'color', label: 'Solid colour' }, { v: 'white', label: 'White' }]} />
               {bg === 'color' && (
-                <label className="flex items-center gap-2 text-xs text-gray-400">
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   Colour
-                  <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-white/10" />
+                  <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 rounded bg-transparent border border-border" />
                 </label>
               )}
             </div>
           </div>
           <div className="space-y-1">
-            <label htmlFor="matte-pad" className="text-xs text-gray-400">Padding: {pad}%</label>
+            <label htmlFor="matte-pad" className="text-xs text-muted-foreground">Padding: {pad}%</label>
             <input id="matte-pad" type="range" min={0} max={30} step={1} value={pad} onChange={(e) => setPad(+e.target.value)} className="w-full" />
           </div>
           <div className="flex flex-wrap gap-4">

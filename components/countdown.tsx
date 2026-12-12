@@ -58,31 +58,31 @@ export function Countdown() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <CalendarClock className="h-5 w-5" style={{ color: ACCENT }} />
           Countdown
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Track time until your important events</p>
+        <p className="text-sm text-muted-foreground mt-1">Track time until your important events</p>
       </div>
 
-      <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
+      <div className="bg-muted/50 rounded-xl p-4 border border-border space-y-3">
         <input
           type="text"
           placeholder="Event name"
           value={name}
           onChange={e => setName(e.target.value)}
-          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[rgb(239,68,68)]/40 transition-colors"
+          className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[rgb(239,68,68)]/40 transition-colors"
         />
         <input
           type="datetime-local"
           value={datetime}
           onChange={e => setDatetime(e.target.value)}
-          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[rgb(239,68,68)]/40 transition-colors [color-scheme:dark]"
+          className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[rgb(239,68,68)]/40 transition-colors [color-scheme:dark]"
         />
         <button
           onClick={add}
           disabled={!name.trim() || !datetime}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-40"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-foreground transition-colors disabled:opacity-40"
           style={{ backgroundColor: ACCENT }}
         >
           <Plus className="h-4 w-4" />
@@ -92,20 +92,20 @@ export function Countdown() {
 
       <div className="space-y-3">
         {events.length === 0 && (
-          <p className="text-center text-sm text-gray-500 py-4">No events yet. Add one above.</p>
+          <p className="text-center text-sm text-muted-foreground py-4">No events yet. Add one above.</p>
         )}
         {events.map(event => {
           const rem = getRemaining(event.target);
           return (
-            <div key={event.id} className="bg-white/5 rounded-xl p-4 border border-white/10">
+            <div key={event.id} className="bg-muted/50 rounded-xl p-4 border border-border">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{event.name}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-sm font-medium text-foreground truncate">{event.name}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {new Date(event.target).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
                   </p>
                 </div>
-                <button onClick={() => remove(event.id)} className="text-gray-500 hover:text-red-400 transition-colors shrink-0">
+                <button onClick={() => remove(event.id)} className="text-muted-foreground hover:text-red-600 transition-colors shrink-0">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -114,13 +114,13 @@ export function Countdown() {
                   {[['days', rem.days], ['hrs', rem.hours], ['min', rem.mins], ['sec', rem.secs]].map(([label, val]) => (
                     <div key={label as string} className="text-center rounded-lg py-2" style={{ backgroundColor: `${ACCENT}15` }}>
                       <p className="text-xl font-mono font-bold" style={{ color: ACCENT }}>{String(val).padStart(2, '0')}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{label}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="mt-3 text-center py-2 rounded-lg bg-red-500/10 border border-red-500/20">
-                  <p className="text-sm font-medium text-red-400">Event passed</p>
+                  <p className="text-sm font-medium text-red-600">Event passed</p>
                 </div>
               )}
             </div>

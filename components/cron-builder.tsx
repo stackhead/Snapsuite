@@ -173,17 +173,17 @@ export function CronBuilder() {
       <ToolHeader icon={CalendarClock} color={ACCENT} title="Cron Builder" sub="Build or paste a 5-field cron schedule, read it in plain English and see when it runs next." />
 
       <div>
-        <label htmlFor="cron-expr" className="block text-xs text-gray-400 mb-1">Cron expression</label>
+        <label htmlFor="cron-expr" className="block text-xs text-muted-foreground mb-1">Cron expression</label>
         <div className="flex gap-2">
           <input id="cron-expr" className={`${inputCls} font-mono text-base`} value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="* * * * *" spellCheck={false} />
           <button onClick={async () => { await navigator.clipboard.writeText(norm); toast.success('Copied'); }} aria-label="Copy cron expression" className="px-3 rounded-lg text-white shrink-0" style={{ backgroundColor: ACCENT }}><Copy className="h-4 w-4" /></button>
         </div>
-        <p className="text-[11px] text-gray-500 mt-1">minute · hour · day of month · month · day of week. Also accepts @hourly, @daily, @weekly, @monthly, @yearly.</p>
+        <p className="text-[11px] text-muted-foreground mt-1">minute · hour · day of month · month · day of week. Also accepts @hourly, @daily, @weekly, @monthly, @yearly.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
         {PRESETS.map((p) => (
-          <button key={p.expr} onClick={() => setExpr(p.expr)} className="px-3 py-1.5 rounded-lg text-xs border border-white/10 bg-white/5 text-gray-300 hover:bg-white/10">{p.label}</button>
+          <button key={p.expr} onClick={() => setExpr(p.expr)} className="px-3 py-1.5 rounded-lg text-xs border border-border bg-muted/50 text-foreground/80 hover:bg-muted">{p.label}</button>
         ))}
       </div>
 
@@ -193,7 +193,7 @@ export function CronBuilder() {
           const known = FIELD_OPTIONS[i].some((o) => o.v === cur);
           return (
             <div key={f.name} className="space-y-1">
-              <label htmlFor={`cron-f${i}`} className="block text-xs text-gray-400">{f.name}</label>
+              <label htmlFor={`cron-f${i}`} className="block text-xs text-muted-foreground">{f.name}</label>
               <select id={`cron-f${i}`} className={inputCls} value={known ? cur : '__custom'} onChange={(e) => e.target.value !== '__custom' && setField(i, e.target.value)}>
                 {!known && <option value="__custom">Custom: {cur}</option>}
                 {FIELD_OPTIONS[i].map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
@@ -205,30 +205,30 @@ export function CronBuilder() {
       </div>
 
       {error ? (
-        <p className="text-xs text-red-400 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">{error}</p>
+        <p className="text-xs text-red-600 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">{error}</p>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+          <div className="rounded-lg border border-border bg-muted/50 p-4">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <p className="text-xs text-gray-500">In plain English</p>
-              <label className="flex items-center gap-1.5 text-xs text-gray-400"><input type="checkbox" checked={h24} onChange={(e) => setH24(e.target.checked)} />24-hour</label>
+              <p className="text-xs text-muted-foreground">In plain English</p>
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={h24} onChange={(e) => setH24(e.target.checked)} />24-hour</label>
             </div>
-            <p className="text-white text-base">{description || '—'}</p>
+            <p className="text-foreground text-base">{description || '—'}</p>
           </div>
 
           <div>
-            <p className="text-xs text-gray-400 mb-2">Next 5 runs <span className="text-gray-600">(your time zone{tz ? `: ${tz}` : ''})</span></p>
+            <p className="text-xs text-muted-foreground mb-2">Next 5 runs <span className="text-muted-foreground/80">(your time zone{tz ? `: ${tz}` : ''})</span></p>
             {runs.length ? (
-              <ol className="rounded-lg border border-white/10 divide-y divide-white/5">
+              <ol className="rounded-lg border border-border divide-y divide-border">
                 {runs.map((d, i) => (
                   <li key={i} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                    <span className="text-gray-200">{d.toLocaleString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: !h24 })}</span>
-                    <span className="text-xs text-gray-500 shrink-0">{untilText(d.getTime() - Date.now())}</span>
+                    <span className="text-foreground/80">{d.toLocaleString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: !h24 })}</span>
+                    <span className="text-xs text-muted-foreground shrink-0">{untilText(d.getTime() - Date.now())}</span>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="text-xs text-amber-300 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">This schedule never runs in the next year (for example 30 February).</p>
+              <p className="text-xs text-amber-700 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">This schedule never runs in the next year (for example 30 February).</p>
             )}
           </div>
         </div>

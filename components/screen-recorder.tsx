@@ -156,11 +156,11 @@ export function ScreenRecorder() {
         <div className="space-y-4">
           {state === 'idle' && (
             <div className="space-y-2">
-              <label className="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
+              <label className="flex items-center gap-3 text-sm text-foreground/80 cursor-pointer">
                 <input type="checkbox" checked={withMic} onChange={(e) => setWithMic(e.target.checked)} className="h-4 w-4" style={{ accentColor: ACCENT }} />
                 Record my microphone
               </label>
-              <label className="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
+              <label className="flex items-center gap-3 text-sm text-foreground/80 cursor-pointer">
                 <input type="checkbox" checked={withSystem} onChange={(e) => setWithSystem(e.target.checked)} className="h-4 w-4" style={{ accentColor: ACCENT }} />
                 Record tab / system sound (when the browser offers it)
               </label>
@@ -169,10 +169,10 @@ export function ScreenRecorder() {
 
           <div className={state === 'idle' ? 'hidden' : 'space-y-3'}>
             <video ref={previewRef} autoPlay muted playsInline className="w-full max-h-80 rounded-lg bg-black" aria-label="Live preview" />
-            <div className="flex items-center justify-center gap-2 text-white" aria-live="polite">
+            <div className="flex items-center justify-center gap-2 text-foreground" aria-live="polite">
               <Circle className={`h-3 w-3 ${state === 'recording' ? 'animate-pulse' : ''}`} fill={state === 'recording' ? '#ef4444' : '#6b7280'} stroke="none" />
               <span className="font-mono text-lg">{clock(elapsed)}</span>
-              <span className="text-xs text-gray-400">{state === 'paused' ? 'Paused' : 'Recording'}</span>
+              <span className="text-xs text-muted-foreground">{state === 'paused' ? 'Paused' : 'Recording'}</span>
             </div>
           </div>
 
@@ -180,7 +180,7 @@ export function ScreenRecorder() {
             <ActionButton onClick={start} color={ACCENT}><ScreenShare className="h-4 w-4" />Choose what to record</ActionButton>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <button onClick={pause} className="flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium bg-white/10 text-white hover:bg-white/15">
+              <button onClick={pause} className="flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium bg-muted text-foreground hover:bg-muted">
                 {state === 'paused' ? <><Play className="h-4 w-4" />Resume</> : <><Pause className="h-4 w-4" />Pause</>}
               </button>
               <button onClick={stop} className="flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-500">
@@ -192,10 +192,10 @@ export function ScreenRecorder() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           <video src={result.url} controls playsInline className="w-full max-h-80 rounded bg-black" aria-label="Recording" />
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-gray-400">{formatBytes(result.blob.size)} · {result.name.endsWith('mp4') ? 'MP4' : 'WebM'}</p>
+            <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)} · {result.name.endsWith('mp4') ? 'MP4' : 'WebM'}</p>
             <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
               <Download className="h-4 w-4" />Download
             </button>

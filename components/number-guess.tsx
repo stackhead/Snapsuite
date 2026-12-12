@@ -86,7 +86,7 @@ export function NumberGuess() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
         <Hash className="h-5 w-5" style={{ color: ACCENT }} />
         Number Game
       </h2>
@@ -99,8 +99,8 @@ export function NumberGuess() {
             onClick={() => { setDifficulty(d); setGameState('idle'); setFeedback(''); }}
             className="flex-1 py-2 rounded-lg text-sm font-medium transition-all border"
             style={{
-              backgroundColor: difficulty === d ? `rgba(239,68,68,0.2)` : 'rgba(255,255,255,0.05)',
-              borderColor: difficulty === d ? ACCENT : 'rgba(255,255,255,0.1)',
+              backgroundColor: difficulty === d ? `rgba(239,68,68,0.2)` : 'hsl(var(--muted) / 0.5)',
+              borderColor: difficulty === d ? ACCENT : 'hsl(var(--border))',
               color: difficulty === d ? ACCENT : 'rgb(156,163,175)',
             }}
           >
@@ -111,13 +111,13 @@ export function NumberGuess() {
       </div>
 
       {/* Game area */}
-      <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-4">
+      <div className="bg-muted/50 rounded-xl p-5 border border-border space-y-4">
         {(gameState === 'idle') && (
           <div className="text-center space-y-3">
-            <p className="text-gray-400 text-sm">Guess a number between 1 and {cfg.max}. You have {cfg.tries} tries.</p>
+            <p className="text-muted-foreground text-sm">Guess a number between 1 and {cfg.max}. You have {cfg.tries} tries.</p>
             <button
               onClick={startGame}
-              className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition-all"
+              className="px-6 py-2.5 rounded-lg text-sm font-semibold text-foreground transition-all"
               style={{ backgroundColor: ACCENT }}
             >
               Start Game
@@ -128,12 +128,12 @@ export function NumberGuess() {
         {gameState === 'playing' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-400">Tries left: <span className="text-white font-semibold">{triesLeft}</span></span>
-              <span className="text-gray-400">Range: 1–{cfg.max}</span>
+              <span className="text-muted-foreground">Tries left: <span className="text-foreground font-semibold">{triesLeft}</span></span>
+              <span className="text-muted-foreground">Range: 1–{cfg.max}</span>
             </div>
 
             {/* Progress bar */}
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-2 rounded-full bg-muted overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{ width: `${progressPct}%`, backgroundColor: progressPct > 70 ? 'rgb(239,68,68)' : progressPct > 40 ? 'rgb(234,179,8)' : 'rgb(34,197,94)' }}
@@ -154,11 +154,11 @@ export function NumberGuess() {
                 onChange={e => setGuess(e.target.value)}
                 onKeyDown={handleKey}
                 placeholder={`1–${cfg.max}`}
-                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors focus:border-white/25"
+                className="flex-1 bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors focus:border-primary"
               />
               <button
                 onClick={submitGuess}
-                className="px-5 py-2 rounded-lg text-sm font-semibold text-white transition-all"
+                className="px-5 py-2 rounded-lg text-sm font-semibold text-foreground transition-all"
                 style={{ backgroundColor: ACCENT }}
               >
                 Guess
@@ -170,8 +170,8 @@ export function NumberGuess() {
         {gameState === 'won' && (
           <div className="text-center space-y-3">
             <div className="text-4xl">🎉🎊🥳</div>
-            <p className="text-white font-semibold text-lg">Correct! The number was <span style={{ color: ACCENT }}>{secret}</span></p>
-            <p className="text-gray-400 text-sm">You got it in {triesUsed} {triesUsed === 1 ? 'try' : 'tries'}!</p>
+            <p className="text-foreground font-semibold text-lg">Correct! The number was <span style={{ color: ACCENT }}>{secret}</span></p>
+            <p className="text-muted-foreground text-sm">You got it in {triesUsed} {triesUsed === 1 ? 'try' : 'tries'}!</p>
             <button onClick={startGame} className="px-5 py-2 rounded-lg text-sm font-semibold text-white" style={{ backgroundColor: ACCENT }}>
               Play Again
             </button>
@@ -181,7 +181,7 @@ export function NumberGuess() {
         {gameState === 'lost' && (
           <div className="text-center space-y-3">
             <div className="text-4xl">😞</div>
-            <p className="text-white font-semibold text-lg">Out of tries! The number was <span style={{ color: ACCENT }}>{secret}</span></p>
+            <p className="text-foreground font-semibold text-lg">Out of tries! The number was <span style={{ color: ACCENT }}>{secret}</span></p>
             <button onClick={startGame} className="px-5 py-2 rounded-lg text-sm font-semibold text-white" style={{ backgroundColor: ACCENT }}>
               Play Again
             </button>
@@ -191,17 +191,17 @@ export function NumberGuess() {
 
       {/* History */}
       {history.length > 0 && (
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-2">
-          <h3 className="text-xs text-gray-500 uppercase tracking-wider">Last {history.length} games</h3>
+        <div className="bg-muted/50 rounded-xl p-4 border border-border space-y-2">
+          <h3 className="text-xs text-muted-foreground uppercase tracking-wider">Last {history.length} games</h3>
           <div className="space-y-1.5">
             {history.map((rec, i) => (
               <div key={i} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span>{rec.outcome === 'win' ? '✅' : '❌'}</span>
-                  <span className="text-gray-400 capitalize">{rec.difficulty}</span>
-                  <span className="text-gray-500">answer: <span className="text-white">{rec.answer}</span></span>
+                  <span className="text-muted-foreground capitalize">{rec.difficulty}</span>
+                  <span className="text-muted-foreground">answer: <span className="text-foreground">{rec.answer}</span></span>
                 </div>
-                <span className="text-gray-500 text-xs">{rec.triesUsed}/{rec.maxTries} tries</span>
+                <span className="text-muted-foreground text-xs">{rec.triesUsed}/{rec.maxTries} tries</span>
               </div>
             ))}
           </div>

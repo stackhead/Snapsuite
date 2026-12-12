@@ -136,11 +136,11 @@ export function PaletteExtractor() {
       {palette.length > 0 && (
         <div className="space-y-4">
           <div className="space-y-1">
-            <label htmlFor="pe-count" className="text-xs text-gray-400">Number of colours: {count}</label>
+            <label htmlFor="pe-count" className="text-xs text-muted-foreground">Number of colours: {count}</label>
             <input id="pe-count" type="range" min={5} max={10} value={count} onChange={(e) => setCount(+e.target.value)} className="w-full" />
           </div>
 
-          <div className="flex h-10 w-full overflow-hidden rounded-lg border border-white/10" aria-hidden>
+          <div className="flex h-10 w-full overflow-hidden rounded-lg border border-border" aria-hidden>
             {palette.map((s, i) => <div key={i} style={{ backgroundColor: hex(s), width: `${s.share * 100}%` }} />)}
           </div>
 
@@ -150,16 +150,16 @@ export function PaletteExtractor() {
               return (
                 <button
                   key={i} onClick={() => copy(h)} aria-label={`Copy ${h}`}
-                  className="text-left rounded-lg overflow-hidden border border-white/10 bg-white/5 hover:border-white/30 transition-colors"
+                  className="text-left rounded-lg overflow-hidden border border-border bg-muted/50 hover:border-primary/40 transition-colors"
                 >
                   <div className="h-16 flex items-end justify-between px-2 py-1" style={{ backgroundColor: h, color: textOn(s) }}>
                     <span className="text-sm font-semibold font-mono">{h}</span>
                     <Copy className="h-3.5 w-3.5 opacity-70" />
                   </div>
-                  <div className="px-2 py-1.5 text-[11px] text-gray-400 font-mono leading-relaxed">
+                  <div className="px-2 py-1.5 text-[11px] text-muted-foreground font-mono leading-relaxed">
                     <div>rgb({s.r}, {s.g}, {s.b})</div>
                     <div>{hsl(s)}</div>
-                    <div className="text-gray-500 font-sans">{(s.share * 100).toFixed(1)}% of image</div>
+                    <div className="text-muted-foreground font-sans">{(s.share * 100).toFixed(1)}% of image</div>
                   </div>
                 </button>
               );
@@ -167,8 +167,8 @@ export function PaletteExtractor() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => copy(palette.map(hex).join(', '), 'All HEX codes copied')} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-200 bg-white/10 hover:bg-white/15"><Copy className="h-3.5 w-3.5" />Copy all HEX</button>
-            <button onClick={() => copy(`:root {\n${css}\n}`, 'CSS variables copied')} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-200 bg-white/10 hover:bg-white/15"><Copy className="h-3.5 w-3.5" />Copy as CSS</button>
+            <button onClick={() => copy(palette.map(hex).join(', '), 'All HEX codes copied')} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/80 bg-muted hover:bg-muted"><Copy className="h-3.5 w-3.5" />Copy all HEX</button>
+            <button onClick={() => copy(`:root {\n${css}\n}`, 'CSS variables copied')} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/80 bg-muted hover:bg-muted"><Copy className="h-3.5 w-3.5" />Copy as CSS</button>
           </div>
         </div>
       )}

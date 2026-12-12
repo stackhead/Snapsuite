@@ -58,20 +58,20 @@ export function WhatsappLink() {
 
       {link ? (
         <div className="space-y-4">
-          <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-            <p className="text-xs text-gray-500 mb-1">Your link</p>
-            <p className="text-sm text-white break-all font-mono">{link}</p>
-            {fullMsg && <p className="text-xs text-gray-400 mt-2">Message they will send: <span className="text-gray-200">{fullMsg}</span></p>}
+          <div className="rounded-lg bg-muted/50 border border-border p-3">
+            <p className="text-xs text-muted-foreground mb-1">Your link</p>
+            <p className="text-sm text-foreground break-all font-mono">{link}</p>
+            {fullMsg && <p className="text-xs text-muted-foreground mt-2">Message they will send: <span className="text-foreground/80">{fullMsg}</span></p>}
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={copy} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}><Copy className="h-4 w-4" />Copy link</button>
-            <a href={link} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15"><ExternalLink className="h-4 w-4" />Test it</a>
-            <button onClick={downloadQr} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15"><Download className="h-4 w-4" />QR PNG</button>
+            <a href={link} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted"><ExternalLink className="h-4 w-4" />Test it</a>
+            <button onClick={downloadQr} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted"><Download className="h-4 w-4" />QR PNG</button>
           </div>
-          <div className="flex justify-center"><canvas ref={canvasRef} className="rounded-xl border border-white/10" /></div>
+          <div className="flex justify-center"><canvas ref={canvasRef} className="rounded-xl border border-border" /></div>
         </div>
       ) : (
-        <p className="text-xs text-gray-500">Enter a number to get the link.</p>
+        <p className="text-xs text-muted-foreground">Enter a number to get the link.</p>
       )}
     </div>
   );

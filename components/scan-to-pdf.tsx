@@ -296,7 +296,7 @@ export function ScanToPdf() {
     } catch (e: any) { toast.error(e.message || 'Could not create the PDF'); } finally { setBusy(false); }
   };
 
-  const smallBtn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-300 border border-white/10 hover:bg-white/5 disabled:opacity-40';
+  const smallBtn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-foreground/80 border border-border hover:bg-muted/50 disabled:opacity-40';
   const CORNER_NAMES = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
 
   return (
@@ -307,9 +307,9 @@ export function ScanToPdf() {
         {!camOn ? (
           <button onClick={startCam} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}><Camera className="h-4 w-4" />Open camera</button>
         ) : (
-          <button onClick={stopCam} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-gray-200 border border-white/15"><X className="h-4 w-4" />Close camera</button>
+          <button onClick={stopCam} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-foreground/80 border border-input"><X className="h-4 w-4" />Close camera</button>
         )}
-        <button onClick={() => fileRef.current?.click()} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-gray-200 border border-white/15 hover:bg-white/5"><ImagePlus className="h-4 w-4" />Take / choose photos</button>
+        <button onClick={() => fileRef.current?.click()} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-foreground/80 border border-input hover:bg-muted/50"><ImagePlus className="h-4 w-4" />Take / choose photos</button>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
       </div>
 
@@ -317,7 +317,7 @@ export function ScanToPdf() {
         <div className="space-y-2">
           <video ref={video} playsInline muted className="w-full max-h-[60vh] rounded-lg bg-black object-contain" aria-label="Camera preview" />
           <button onClick={capture} className="w-full flex items-center justify-center gap-2 py-3 rounded-lg text-white font-medium" style={{ backgroundColor: ACCENT }}><Camera className="h-5 w-5" />Capture page</button>
-          <p className="text-xs text-gray-500 text-center">Tip: lay the page on a dark surface with even light.</p>
+          <p className="text-xs text-muted-foreground text-center">Tip: lay the page on a dark surface with even light.</p>
         </div>
       )}
 
@@ -325,34 +325,34 @@ export function ScanToPdf() {
         <>
           <ul className="flex gap-2 overflow-x-auto pb-2" aria-label="Scanned pages">
             {pages.map((p, i) => (
-              <li key={p.id} className={`shrink-0 w-24 rounded-lg border overflow-hidden ${active === p.id ? 'border-green-500' : 'border-white/10'}`}>
-                <button onClick={() => setActive(p.id)} className="block w-full aspect-[3/4] bg-white/[0.03]" aria-label={`Edit page ${i + 1}`}>
+              <li key={p.id} className={`shrink-0 w-24 rounded-lg border overflow-hidden ${active === p.id ? 'border-green-500' : 'border-border'}`}>
+                <button onClick={() => setActive(p.id)} className="block w-full aspect-[3/4] bg-muted/50" aria-label={`Edit page ${i + 1}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.thumb} alt="" className="w-full h-full object-contain" />
                 </button>
-                <div className="flex justify-between bg-[#111827] border-t border-white/10 text-gray-400">
-                  <button className="p-1 hover:text-white disabled:opacity-30" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move page ${i + 1} earlier`}><ArrowLeft className="h-3.5 w-3.5" /></button>
+                <div className="flex justify-between bg-card border-t border-border text-muted-foreground">
+                  <button className="p-1 hover:text-foreground disabled:opacity-30" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move page ${i + 1} earlier`}><ArrowLeft className="h-3.5 w-3.5" /></button>
                   <span className="text-[11px] py-1">{i + 1}</span>
-                  <button className="p-1 hover:text-white disabled:opacity-30" disabled={i === pages.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move page ${i + 1} later`}><ArrowRight className="h-3.5 w-3.5" /></button>
+                  <button className="p-1 hover:text-foreground disabled:opacity-30" disabled={i === pages.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move page ${i + 1} later`}><ArrowRight className="h-3.5 w-3.5" /></button>
                 </div>
               </li>
             ))}
           </ul>
 
           {cur && srcs.current[cur.id] && (
-            <section className="rounded-xl border border-white/10 p-3 space-y-3" aria-label="Edit page">
+            <section className="rounded-xl border border-border p-3 space-y-3" aria-label="Edit page">
               <div className="flex flex-wrap items-center gap-2">
                 <Chips value={cur.filter} onChange={(v) => update(cur.id, { filter: v })} color={ACCENT}
                   options={[{ v: 'original', label: 'Original' }, { v: 'gray', label: 'Grayscale' }, { v: 'doc', label: 'B&W document' }]} />
                 <div className="ml-auto flex gap-2">
                   <button className={smallBtn} onClick={() => update(cur.id, { corners: FULL.map((c) => [c[0], c[1]] as Pt) })}><Maximize2 className="h-3.5 w-3.5" />Full image</button>
                   <button className={smallBtn} onClick={() => update(cur.id, { rot: (cur.rot + 90) % 360 })}><RotateCw className="h-3.5 w-3.5" />Rotate</button>
-                  <button className={`${smallBtn} hover:!text-red-400`} onClick={() => remove(cur.id)}><Trash2 className="h-3.5 w-3.5" />Delete</button>
+                  <button className={`${smallBtn} hover:!text-red-600`} onClick={() => remove(cur.id)}><Trash2 className="h-3.5 w-3.5" />Delete</button>
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-gray-400 mb-1">Drag the 4 corners onto the paper’s corners</p>
+                  <p className="text-xs text-muted-foreground mb-1">Drag the 4 corners onto the paper’s corners</p>
                   <div ref={editor} className="relative select-none touch-none mx-auto" style={{ aspectRatio: `${cur.w} / ${cur.h}`, width: `min(100%, calc(60vh * ${cur.w / cur.h}))` }}
                     onPointerMove={onCornerMove} onPointerUp={onCornerUp} onPointerCancel={onCornerUp}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -363,13 +363,13 @@ export function ScanToPdf() {
                     {corners.map((c, i) => (
                       <button key={i} onPointerDown={(e) => onCornerDown(e, i)} onKeyDown={(e) => onCornerKey(e, i)}
                         aria-label={`Move ${CORNER_NAMES[i]} corner (arrow keys)`}
-                        className="absolute h-7 w-7 -ml-3.5 -mt-3.5 rounded-full border-2 border-white bg-green-500/80 shadow touch-none focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+                        className="absolute h-7 w-7 -ml-3.5 -mt-3.5 rounded-full border-2 border-white bg-green-500/80 shadow touch-none focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
                         style={{ left: `${c[0] * 100}%`, top: `${c[1] * 100}%` }} />
                     ))}
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400 mb-1">Result</p>
+                  <p className="text-xs text-muted-foreground mb-1">Result</p>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={cur.thumb} alt="Processed page" className="mx-auto max-h-[60vh] rounded bg-white" />
                 </div>
@@ -379,16 +379,16 @@ export function ScanToPdf() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">Page size</p>
+              <p className="text-xs text-muted-foreground">Page size</p>
               <Chips value={size} onChange={setSize} color={ACCENT} options={[{ v: 'a4', label: 'A4' }, { v: 'letter', label: 'Letter' }, { v: 'fit', label: 'Fit photo' }]} />
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">File size / quality</p>
+              <p className="text-xs text-muted-foreground">File size / quality</p>
               <Chips value={quality} onChange={setQuality} color={ACCENT} options={[{ v: 'small', label: 'Small' }, { v: 'good', label: 'Good' }, { v: 'best', label: 'Best' }]} />
             </div>
           </div>
           <ActionButton onClick={build} busy={busy} busyText="Creating PDF…" color={ACCENT}><Download className="h-4 w-4" />Save PDF ({pages.length} page{pages.length > 1 ? 's' : ''})</ActionButton>
-          {result && <p className="text-sm text-gray-400 text-center">Done: {result}</p>}
+          {result && <p className="text-sm text-muted-foreground text-center">Done: {result}</p>}
         </>
       )}
     </div>

@@ -46,14 +46,14 @@ export function CoinDice() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
         <Dices className="h-5 w-5" style={{ color: ACCENT }} />
         Coin &amp; Dice
       </h2>
 
       {/* Coin Flip Section */}
-      <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-4">
-        <h3 className="text-sm font-medium text-gray-300 uppercase tracking-wider">Coin Flip</h3>
+      <div className="bg-muted/50 rounded-xl p-5 border border-border space-y-4">
+        <h3 className="text-sm font-medium text-foreground/80 uppercase tracking-wider">Coin Flip</h3>
 
         <div className="flex flex-col items-center gap-4">
           {/* Coin */}
@@ -89,7 +89,7 @@ export function CoinDice() {
         {/* History pills */}
         {coinHistory.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1">
-            <span className="text-xs text-gray-500 self-center">Last {coinHistory.length}:</span>
+            <span className="text-xs text-muted-foreground self-center">Last {coinHistory.length}:</span>
             {coinHistory.map((r, i) => (
               <span
                 key={i}
@@ -107,23 +107,23 @@ export function CoinDice() {
       </div>
 
       {/* Dice Roller Section */}
-      <div className="bg-white/5 rounded-xl p-5 border border-white/10 space-y-4">
-        <h3 className="text-sm font-medium text-gray-300 uppercase tracking-wider">Dice Roller</h3>
+      <div className="bg-muted/50 rounded-xl p-5 border border-border space-y-4">
+        <h3 className="text-sm font-medium text-foreground/80 uppercase tracking-wider">Dice Roller</h3>
 
         {/* Dice count selector */}
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-400">Number of dice:</span>
+          <span className="text-sm text-muted-foreground">Number of dice:</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setDiceCount(c => Math.max(1, c - 1))}
-              className="w-7 h-7 rounded-md bg-white/10 text-white hover:bg-white/20 transition-colors flex items-center justify-center text-lg font-bold"
+              className="w-7 h-7 rounded-md bg-muted text-foreground hover:bg-muted transition-colors flex items-center justify-center text-lg font-bold"
             >
               −
             </button>
-            <span className="w-6 text-center text-white font-semibold">{diceCount}</span>
+            <span className="w-6 text-center text-foreground font-semibold">{diceCount}</span>
             <button
               onClick={() => setDiceCount(c => Math.min(6, c + 1))}
-              className="w-7 h-7 rounded-md bg-white/10 text-white hover:bg-white/20 transition-colors flex items-center justify-center text-lg font-bold"
+              className="w-7 h-7 rounded-md bg-muted text-foreground hover:bg-muted transition-colors flex items-center justify-center text-lg font-bold"
             >
               +
             </button>
@@ -136,7 +136,7 @@ export function CoinDice() {
             {diceResults.map((val, i) => (
               <div
                 key={i}
-                className="w-14 h-14 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-3xl"
+                className="w-14 h-14 rounded-xl bg-muted border border-input flex items-center justify-center text-3xl"
                 style={{
                   animation: rolling ? 'none' : undefined,
                   boxShadow: `0 2px 12px rgba(234,179,8,0.2)`,
@@ -149,7 +149,7 @@ export function CoinDice() {
         )}
 
         {showDice && diceResults.length > 1 && (
-          <p className="text-center text-sm text-gray-300">
+          <p className="text-center text-sm text-foreground/80">
             Total: <span className="font-bold text-lg" style={{ color: ACCENT }}>{total}</span>
           </p>
         )}

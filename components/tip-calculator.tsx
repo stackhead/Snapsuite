@@ -20,21 +20,21 @@ export function TipCalculator() {
   const perPerson = people > 0 ? totalBill / people : 0;
 
   const inputCls =
-    'w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[rgb(234,179,8)]/40 transition-colors';
+    'w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[rgb(234,179,8)]/40 transition-colors';
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <Receipt className="h-5 w-5" style={{ color: accent }} />
           Tip Calculator
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Calculate tip and split the bill</p>
+        <p className="text-sm text-muted-foreground mt-1">Calculate tip and split the bill</p>
       </div>
 
       {/* Bill amount */}
       <div className="space-y-1.5">
-        <label className="text-sm text-gray-400 font-medium">Bill Amount ($)</label>
+        <label className="text-sm text-muted-foreground font-medium">Bill Amount ($)</label>
         <input
           type="number"
           min="0"
@@ -48,7 +48,7 @@ export function TipCalculator() {
 
       {/* Tip % */}
       <div className="space-y-2">
-        <label className="text-sm text-gray-400 font-medium">Tip Percentage</label>
+        <label className="text-sm text-muted-foreground font-medium">Tip Percentage</label>
         <div className="flex flex-wrap gap-2">
           {PRESET_TIPS.map(p => (
             <button
@@ -58,7 +58,7 @@ export function TipCalculator() {
               style={
                 !useCustom && tipPercent === p
                   ? { backgroundColor: `${accent}30`, color: accent, border: `1px solid ${accent}60` }
-                  : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#9ca3af', border: '1px solid rgba(255,255,255,0.1)' }
+                  : { backgroundColor: 'hsl(var(--muted) / 0.5)', color: '#9ca3af', border: '1px solid hsl(var(--border))' }
               }
             >
               {p}%
@@ -70,7 +70,7 @@ export function TipCalculator() {
             style={
               useCustom
                 ? { backgroundColor: `${accent}30`, color: accent, border: `1px solid ${accent}60` }
-                : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#9ca3af', border: '1px solid rgba(255,255,255,0.1)' }
+                : { backgroundColor: 'hsl(var(--muted) / 0.5)', color: '#9ca3af', border: '1px solid hsl(var(--border))' }
             }
           >
             Custom
@@ -91,40 +91,40 @@ export function TipCalculator() {
 
       {/* Number of people */}
       <div className="space-y-1.5">
-        <label className="text-sm text-gray-400 font-medium">Split Between</label>
+        <label className="text-sm text-muted-foreground font-medium">Split Between</label>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setPeople(p => Math.max(1, p - 1))}
-            className="w-9 h-9 rounded-lg text-white text-lg font-bold transition-all hover:opacity-80 flex items-center justify-center"
+            className="w-9 h-9 rounded-lg text-foreground text-lg font-bold transition-all hover:opacity-80 flex items-center justify-center"
             style={{ backgroundColor: `${accent}25`, border: `1px solid ${accent}40` }}
           >
             −
           </button>
-          <span className="text-white font-semibold text-lg w-8 text-center">{people}</span>
+          <span className="text-foreground font-semibold text-lg w-8 text-center">{people}</span>
           <button
             onClick={() => setPeople(p => p + 1)}
-            className="w-9 h-9 rounded-lg text-white text-lg font-bold transition-all hover:opacity-80 flex items-center justify-center"
+            className="w-9 h-9 rounded-lg text-foreground text-lg font-bold transition-all hover:opacity-80 flex items-center justify-center"
             style={{ backgroundColor: `${accent}25`, border: `1px solid ${accent}40` }}
           >
             +
           </button>
-          <span className="text-sm text-gray-500">{people === 1 ? 'person' : 'people'}</span>
+          <span className="text-sm text-muted-foreground">{people === 1 ? 'person' : 'people'}</span>
         </div>
       </div>
 
       {/* Results */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Tip Amount</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Tip Amount</p>
           <p className="text-lg font-bold" style={{ color: accent }}>${tipAmount.toFixed(2)}</p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Total Bill</p>
-          <p className="text-lg font-bold text-white">${totalBill.toFixed(2)}</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Total Bill</p>
+          <p className="text-lg font-bold text-foreground">${totalBill.toFixed(2)}</p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Per Person</p>
-          <p className="text-lg font-bold text-white">${perPerson.toFixed(2)}</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Per Person</p>
+          <p className="text-lg font-bold text-foreground">${perPerson.toFixed(2)}</p>
         </div>
       </div>
     </div>

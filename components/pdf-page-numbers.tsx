@@ -181,20 +181,20 @@ export function PdfPageNumbers() {
       {!file ? (
         <DropZone accept="application/pdf,.pdf" onFiles={load} label="Choose a PDF" color={ACCENT} />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <Hash className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />
-          <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {formatBytes(file.size)}{pageCount ? ` · ${pageCount} page${pageCount === 1 ? '' : 's'}` : ''}</span>
-          <button onClick={reset} aria-label="Remove PDF" className="text-gray-500 hover:text-red-400"><X className="h-4 w-4" /></button>
+          <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {formatBytes(file.size)}{pageCount ? ` · ${pageCount} page${pageCount === 1 ? '' : 's'}` : ''}</span>
+          <button onClick={reset} aria-label="Remove PDF" className="text-muted-foreground hover:text-red-600"><X className="h-4 w-4" /></button>
         </div>
       )}
 
-      {loading && <p className="text-sm text-gray-400">Reading PDF…</p>}
+      {loading && <p className="text-sm text-muted-foreground">Reading PDF…</p>}
 
       {bytes && (
         <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400" id="ppn-mode">What to add</p>
+              <p className="text-xs text-muted-foreground" id="ppn-mode">What to add</p>
               <div role="group" aria-labelledby="ppn-mode">
                 <Chips value={mode} onChange={setMode} color={ACCENT} options={[
                   { v: 'n', label: '1' }, { v: 'pageof', label: 'Page 1 of N' }, { v: 'slash', label: '1 / N' }, { v: 'text', label: 'Text stamp' },
@@ -203,14 +203,14 @@ export function PdfPageNumbers() {
             </div>
 
             {mode === 'text' && (
-              <label className="block space-y-1 text-xs text-gray-400">
-                Stamp text <span className="text-gray-500">— use {'{n}'} for the page number and {'{total}'} for the last number</span>
+              <label className="block space-y-1 text-xs text-muted-foreground">
+                Stamp text <span className="text-muted-foreground">— use {'{n}'} for the page number and {'{total}'} for the last number</span>
                 <input className={inputCls} value={stamp} maxLength={120} onChange={(e) => setStamp(e.target.value)} placeholder="CONFIDENTIAL · {n}" />
               </label>
             )}
 
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400" id="ppn-pos">Position</p>
+              <p className="text-xs text-muted-foreground" id="ppn-pos">Position</p>
               <div role="radiogroup" aria-labelledby="ppn-pos" className="grid grid-cols-3 gap-1.5 max-w-xs">
                 {POSITIONS.map((p) => (
                   <button
@@ -222,7 +222,7 @@ export function PdfPageNumbers() {
                     className="rounded-md border px-2 py-1.5 text-[11px] transition-colors"
                     style={pos === p.v
                       ? { backgroundColor: ACCENT, borderColor: ACCENT, color: '#fff' }
-                      : { backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', color: '#9CA3AF' }}
+                      : { backgroundColor: 'hsl(var(--muted) / 0.5)', borderColor: 'hsl(var(--border))', color: '#9CA3AF' }}
                   >
                     {p.label}
                   </button>
@@ -230,14 +230,14 @@ export function PdfPageNumbers() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-gray-400">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
               <label className="space-y-1">Font size (pt)<input type="number" min={4} max={72} inputMode="decimal" className={inputCls} value={size} onChange={(e) => setSize(e.target.value)} /></label>
               <label className="space-y-1">Margin (mm)<input type="number" min={0} max={100} inputMode="decimal" className={inputCls} value={margin} onChange={(e) => setMargin(e.target.value)} /></label>
               <label className="space-y-1">Start at<input type="number" inputMode="numeric" className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} /></label>
               <label className="space-y-1">Colour<input type="color" className="h-[38px] w-full rounded-lg bg-transparent" value={color} onChange={(e) => setColor(e.target.value)} /></label>
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-gray-300">
+            <label className="flex items-center gap-2 text-sm text-foreground/80">
               <input type="checkbox" checked={skipFirst} onChange={(e) => setSkipFirst(e.target.checked)} style={{ accentColor: ACCENT }} />
               Skip the first page (cover) — numbering starts on page 2
             </label>
@@ -249,7 +249,7 @@ export function PdfPageNumbers() {
                 <img src={pv.src} alt={`Preview of page ${pv.idx + 1}`} className="absolute inset-0 h-full w-full" />
                 <span className="absolute" style={labelStyle}>{previewText}</span>
               </div>
-              <figcaption className="text-center text-[11px] text-gray-500">Preview · page {pv.idx + 1}</figcaption>
+              <figcaption className="text-center text-[11px] text-muted-foreground">Preview · page {pv.idx + 1}</figcaption>
             </figure>
           )}
         </div>

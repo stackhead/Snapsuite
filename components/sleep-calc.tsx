@@ -68,18 +68,18 @@ export function SleepCalc() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white">Sleep Calculator</h2>
-        <p className="text-sm text-gray-400 mt-1">Wake up refreshed — based on 90-min sleep cycles</p>
+        <h2 className="text-xl font-semibold text-foreground">Sleep Calculator</h2>
+        <p className="text-sm text-muted-foreground mt-1">Wake up refreshed — based on 90-min sleep cycles</p>
       </div>
 
       {/* Mode toggle */}
-      <div className="flex gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+      <div className="flex gap-1 bg-muted/50 p-1 rounded-xl border border-border">
         {(['wake', 'now'] as const).map(m => (
           <button
             key={m}
             onClick={() => setMode(m)}
             className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
-              mode === m ? 'text-white' : 'text-gray-400 hover:text-white'
+              mode === m ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
             style={mode === m ? { backgroundColor: `${accent}30` } : {}}
           >
@@ -90,10 +90,10 @@ export function SleepCalc() {
 
       {mode === 'wake' && (
         <div className="space-y-1.5">
-          <label className="text-xs text-gray-500">Wake-up time</label>
+          <label className="text-xs text-muted-foreground">Wake-up time</label>
           <input
             type="time"
-            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-white/30 transition-colors"
+            className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-foreground focus:outline-none focus:border-primary transition-colors"
             value={wakeInput}
             onChange={e => setWakeInput(e.target.value)}
           />
@@ -105,14 +105,14 @@ export function SleepCalc() {
           className="rounded-xl px-4 py-3 border text-sm"
           style={{ backgroundColor: `${accent}15`, borderColor: `${accent}30` }}
         >
-          <span className="text-gray-400">Sleeping at </span>
-          <span className="text-white font-semibold">{formatTime(nowTime)}</span>
-          <span className="text-gray-400"> — wake up at one of these times:</span>
+          <span className="text-muted-foreground">Sleeping at </span>
+          <span className="text-foreground font-semibold">{formatTime(nowTime)}</span>
+          <span className="text-muted-foreground"> — wake up at one of these times:</span>
         </div>
       )}
 
       {mode === 'wake' && (
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted-foreground">
           Go to bed at one of these times to wake up feeling refreshed:
         </p>
       )}
@@ -123,7 +123,7 @@ export function SleepCalc() {
           <div
             key={i}
             className={`relative rounded-xl p-3.5 border text-center transition-all ${
-              opt.best ? 'border-opacity-60' : 'border-white/10 bg-white/5'
+              opt.best ? 'border-opacity-60' : 'border-border bg-muted/50'
             }`}
             style={opt.best ? {
               backgroundColor: `${accent}15`,
@@ -139,16 +139,16 @@ export function SleepCalc() {
                 Best
               </div>
             )}
-            <p className="text-lg font-bold text-white mt-1">{formatTime(opt.time)}</p>
+            <p className="text-lg font-bold text-foreground mt-1">{formatTime(opt.time)}</p>
             <p className="text-xs mt-0.5" style={{ color: opt.best ? accent : 'rgb(107,114,128)' }}>
               {opt.cycles} cycle{opt.cycles !== 1 ? 's' : ''}
             </p>
-            <p className="text-xs text-gray-600 mt-0.5">{opt.cycles * 1.5}h sleep</p>
+            <p className="text-xs text-muted-foreground/80 mt-0.5">{opt.cycles * 1.5}h sleep</p>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 text-xs text-gray-600 bg-white/5 rounded-lg px-3 py-2.5 border border-white/10">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground/80 bg-muted/50 rounded-lg px-3 py-2.5 border border-border">
         <Moon className="h-3.5 w-3.5 shrink-0" />
         <span>Includes {FALL_ASLEEP_MINUTES} min to fall asleep. Each cycle is {CYCLE_MINUTES} minutes.</span>
       </div>

@@ -70,20 +70,20 @@ export function AutoCaptions() {
       <ToolHeader icon={Captions} color={ACCENT} title="Auto Captions" sub="Upload a reel → captions are written for you → fix any word → burn them into the video. Runs on your machine." />
 
       <DropZone accept="video/*" label="Upload a video" color={ACCENT} onFiles={(f) => pick(f[0])}>
-        {file ? <p className="text-sm text-gray-300">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
       </DropZone>
       {src && <video src={src} controls className="w-full max-h-80 rounded-lg bg-black" />}
 
       {file && (
         <div className="space-y-3">
           <div className="space-y-2">
-            <p className="text-xs text-gray-400">Spoken language</p>
+            <p className="text-xs text-muted-foreground">Spoken language</p>
             <Chips value={lang} onChange={setLang} color={ACCENT} options={[{ v: 'urdu', label: 'Urdu' }, { v: 'english', label: 'English' }, { v: 'hindi', label: 'Hindi' }, { v: 'auto', label: 'Auto' }]} />
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-300">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-foreground/80">
             <label className="flex items-center gap-2"><input type="checkbox" checked={translate} onChange={(e) => setTranslate(e.target.checked)} />English captions (translate)</label>
             <label className="flex items-center gap-2">Words per caption
-              <select value={words} onChange={(e) => setWords(e.target.value)} className="bg-white/5 border border-white/10 rounded px-2 py-1 text-white">
+              <select value={words} onChange={(e) => setWords(e.target.value)} className="bg-muted/50 border border-border rounded px-2 py-1 text-foreground">
                 {['2', '3', '4', '6', '8', '0'].map((w) => <option key={w} value={w}>{w === '0' ? 'Full lines' : w}</option>)}
               </select>
             </label>
@@ -99,20 +99,20 @@ export function AutoCaptions() {
           <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
             {cues.map((c, i) => (
               <div key={i} className="flex items-center gap-2">
-                <span className="text-[11px] text-gray-500 font-mono w-20 shrink-0">{c.start.toFixed(1)}–{c.end.toFixed(1)}s</span>
-                <input dir="auto" value={c.text} onChange={(e) => edit(i, e.target.value)} className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-1 text-sm text-white" />
-                <button onClick={() => setCues((x) => x.filter((_, j) => j !== i))} className="text-gray-600 hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
+                <span className="text-[11px] text-muted-foreground font-mono w-20 shrink-0">{c.start.toFixed(1)}–{c.end.toFixed(1)}s</span>
+                <input dir="auto" value={c.text} onChange={(e) => edit(i, e.target.value)} className="flex-1 bg-muted/50 border border-border rounded px-2 py-1 text-sm text-foreground" />
+                <button onClick={() => setCues((x) => x.filter((_, j) => j !== i))} className="text-muted-foreground/80 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-300">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-foreground/80">
             <label className="flex items-center gap-2">Size
-              <select value={size} onChange={(e) => setSize(e.target.value)} className="bg-white/5 border border-white/10 rounded px-2 py-1 text-white">
+              <select value={size} onChange={(e) => setSize(e.target.value)} className="bg-muted/50 border border-border rounded px-2 py-1 text-foreground">
                 <option value="14">Small</option><option value="20">Medium</option><option value="26">Large</option><option value="32">Huge</option>
               </select>
             </label>
             <Chips value={position} onChange={setPosition} color={ACCENT} options={[{ v: 'lower', label: 'Bottom' }, { v: 'middle', label: 'Middle' }, { v: 'top', label: 'Top' }]} />
-            <button onClick={() => downloadBlob(new Blob([toSrt(cues)], { type: 'application/x-subrip' }), `${base}.srt`)} className="text-xs underline text-gray-400">Download .srt</button>
+            <button onClick={() => downloadBlob(new Blob([toSrt(cues)], { type: 'application/x-subrip' }), `${base}.srt`)} className="text-xs underline text-muted-foreground">Download .srt</button>
           </div>
           <ActionButton onClick={burn} busy={step === 'burn'} disabled={!!step} busyText="Burning captions…" color={ACCENT}>
             <Captions className="h-4 w-4" />Burn into video
@@ -121,7 +121,7 @@ export function AutoCaptions() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           <video src={result.url} controls className="w-full max-h-96 rounded bg-black" />
           <button onClick={() => downloadBlob(result.blob, `${base}_captions.mp4`)} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium text-black" style={{ backgroundColor: ACCENT }}>
             <Download className="h-4 w-4" />Download video

@@ -21,11 +21,11 @@ export function ReadingTime() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-blue-400" />
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+          <BookOpen className="h-5 w-5 text-blue-600" />
           Reading Time Estimator
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Paste any text to get reading time instantly</p>
+        <p className="text-sm text-muted-foreground mt-1">Paste any text to get reading time instantly</p>
       </div>
 
       <div className="relative">
@@ -34,12 +34,12 @@ export function ReadingTime() {
           onChange={e => setText(e.target.value)}
           placeholder="Paste your article, essay, or any text here…"
           rows={7}
-          className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 text-sm resize-none focus:outline-none focus:border-blue-500/40 transition-colors"
+          className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground text-sm resize-none focus:outline-none focus:border-blue-500/40 transition-colors"
         />
         {text && (
           <button
             onClick={() => setText('')}
-            className="absolute top-2 right-2 p-1.5 rounded-md text-gray-500 hover:text-white hover:bg-white/10 transition-colors"
+            className="absolute top-2 right-2 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -55,15 +55,15 @@ export function ReadingTime() {
               { label: 'Sentences',  value: sentences.toLocaleString() },
               { label: 'Paragraphs', value: paragraphs.toLocaleString() },
             ].map(s => (
-              <div key={s.label} className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                <p className="text-xl font-bold text-white">{s.value}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
+              <div key={s.label} className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+                <p className="text-xl font-bold text-foreground">{s.value}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs text-gray-500 uppercase tracking-wider">Estimated Reading Time</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">Estimated Reading Time</p>
             {[
               { label: 'Slow reader',    wpm: '150 wpm', time: fmt(slow), color: 'rgb(251,191,36)' },
               { label: 'Average reader', wpm: '238 wpm', time: fmt(avg),  color: 'rgb(59,130,246)', best: true },
@@ -71,11 +71,11 @@ export function ReadingTime() {
             ].map(r => (
               <div
                 key={r.label}
-                className="flex items-center justify-between rounded-xl px-4 py-3 border border-white/10 bg-white/5"
+                className="flex items-center justify-between rounded-xl px-4 py-3 border border-border bg-muted/50"
               >
                 <div>
-                  <p className="text-sm text-white font-medium">{r.label}</p>
-                  <p className="text-xs text-gray-500">{r.wpm}</p>
+                  <p className="text-sm text-foreground font-medium">{r.label}</p>
+                  <p className="text-xs text-muted-foreground">{r.wpm}</p>
                 </div>
                 <span className="text-xl font-bold" style={{ color: r.color }}>{r.time}</span>
               </div>

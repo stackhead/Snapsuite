@@ -152,19 +152,19 @@ export function LetterheadPdf() {
     <div className="space-y-5">
       <ToolHeader icon={FileSignature} color={ACCENT} title="Letterhead PDF" sub="Type a letter or agreement and get it on your letterhead. Supports # Title, ## Heading, - bullets and **bold**." />
 
-      <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-        <Upload className="h-4 w-4 text-gray-400" />
-        <span className="text-sm text-gray-300 flex-1 truncate">{lh ? `Letterhead: ${lh.name}` : 'No letterhead (plain A4) — upload a 1-page PDF letterhead'}</span>
-        <label className="text-xs px-3 py-1.5 rounded-md bg-white/10 text-gray-200 cursor-pointer">
+      <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+        <Upload className="h-4 w-4 text-muted-foreground" />
+        <span className="text-sm text-foreground/80 flex-1 truncate">{lh ? `Letterhead: ${lh.name}` : 'No letterhead (plain A4) — upload a 1-page PDF letterhead'}</span>
+        <label className="text-xs px-3 py-1.5 rounded-md bg-muted text-foreground/80 cursor-pointer">
           {lh ? 'Change' : 'Upload'}
           <input type="file" accept="application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && loadLetterhead(e.target.files[0])} />
         </label>
-        {lh && <button onClick={() => { setLh(null); localStorage.removeItem(LS_KEY); }} className="text-gray-500 hover:text-red-400"><X className="h-4 w-4" /></button>}
+        {lh && <button onClick={() => { setLh(null); localStorage.removeItem(LS_KEY); }} className="text-muted-foreground hover:text-red-600"><X className="h-4 w-4" /></button>}
       </div>
 
       <textarea className={`${inputCls} min-h-[260px] font-mono text-[13px] leading-relaxed`} value={text} onChange={(e) => setText(e.target.value)} />
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-gray-400">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-muted-foreground">
         <label className="space-y-1">Top space<input className={inputCls} value={top} onChange={(e) => setTop(e.target.value)} /></label>
         <label className="space-y-1">Bottom space<input className={inputCls} value={bottom} onChange={(e) => setBottom(e.target.value)} /></label>
         <label className="space-y-1">Side margin<input className={inputCls} value={side} onChange={(e) => setSide(e.target.value)} /></label>
@@ -173,7 +173,7 @@ export function LetterheadPdf() {
       </div>
 
       <ActionButton onClick={build} busy={busy} color={ACCENT}><Download className="h-4 w-4" />Make PDF</ActionButton>
-      {preview && <iframe src={preview} className="w-full h-[520px] rounded-lg border border-white/10 bg-white" title="PDF preview" />}
+      {preview && <iframe src={preview} className="w-full h-[520px] rounded-lg border border-border bg-white" title="PDF preview" />}
     </div>
   );
 }

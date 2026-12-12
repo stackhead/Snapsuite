@@ -77,8 +77,8 @@ export function PdfToPpt() {
   return (
     <div className="space-y-5">
       <ToolHeader icon={Presentation} color={ACCENT} title="PDF → PowerPoint" sub="Turn each PDF page into a slide (.pptx) — great for presenting a PDF in PowerPoint, Keynote or Google Slides." />
-      <p className="flex gap-2 text-xs text-gray-400 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-        <Info className="h-4 w-4 shrink-0 text-gray-500" />
+      <p className="flex gap-2 text-xs text-muted-foreground rounded-lg border border-border bg-muted/50 p-3">
+        <Info className="h-4 w-4 shrink-0 text-muted-foreground" />
         Each slide shows the page as a picture, so it looks exactly like the PDF; the text isn’t editable on the slide. You can put the page’s text in the speaker notes.
       </p>
 
@@ -86,30 +86,30 @@ export function PdfToPpt() {
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose a PDF" />
       ) : (
         <>
-          <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-            <span className="text-sm text-gray-300 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
-            <button onClick={() => { setPdf(null); setThumbs([]); }} className="text-gray-400 hover:text-white" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+            <span className="text-sm text-foreground/80 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
+            <button onClick={() => { setPdf(null); setThumbs([]); }} className="text-muted-foreground hover:text-foreground" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
           </div>
           {thumbs.length > 0 && (
             <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2" aria-label="Slides preview">
               {thumbs.map((t, i) => (
-                <li key={i} className="rounded border border-white/10 bg-white/[0.03] p-1">
+                <li key={i} className="rounded border border-border bg-muted/50 p-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t} alt={`Page ${i + 1}`} className="w-full" />
-                  <p className="text-[10px] text-gray-500 text-center mt-0.5">{i + 1}</p>
+                  <p className="text-[10px] text-muted-foreground text-center mt-0.5">{i + 1}</p>
                 </li>
               ))}
-              {pdf.pages.length > thumbs.length && thumbs.length >= 12 && <li className="flex items-center justify-center text-xs text-gray-500">+{pdf.pages.length - thumbs.length} more</li>}
+              {pdf.pages.length > thumbs.length && thumbs.length >= 12 && <li className="flex items-center justify-center text-xs text-muted-foreground">+{pdf.pages.length - thumbs.length} more</li>}
             </ul>
           )}
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2"><span className="text-xs text-gray-400">Image quality</span>
+            <div className="flex items-center gap-2"><span className="text-xs text-muted-foreground">Image quality</span>
               <Chips value={quality} onChange={setQuality} color={ACCENT} options={[{ v: 'standard', label: 'Standard' }, { v: 'high', label: 'High' }]} />
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" className="h-4 w-4 accent-orange-600" checked={notes} onChange={(e) => setNotes(e.target.checked)} />Add page text as speaker notes</label>
+            <label className="flex items-center gap-2 text-sm text-foreground/80"><input type="checkbox" className="h-4 w-4 accent-orange-600" checked={notes} onChange={(e) => setNotes(e.target.checked)} />Add page text as speaker notes</label>
           </div>
           <ActionButton onClick={convert} busy={!!busy} busyText={busy} color={ACCENT}><Download className="h-4 w-4" />Download .pptx</ActionButton>
-          {result && <p className="text-sm text-gray-400 text-center">Done: {result}</p>}
+          {result && <p className="text-sm text-muted-foreground text-center">Done: {result}</p>}
         </>
       )}
     </div>

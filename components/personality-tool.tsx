@@ -111,11 +111,11 @@ export function PersonalityTool() {
     return (
       <div className="space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-white font-semibold text-lg flex items-center gap-2">
-            <Brain className="h-5 w-5 text-purple-400" />
+          <h2 className="text-foreground font-semibold text-lg flex items-center gap-2">
+            <Brain className="h-5 w-5 text-purple-600" />
             Your Personality
           </h2>
-          <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white border border-white/10 hover:bg-white/5 px-3 py-1.5 rounded-lg transition-colors">
+          <button onClick={handleReset} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border hover:bg-muted/50 px-3 py-1.5 rounded-lg transition-colors">
             <RotateCcw className="h-3.5 w-3.5" />
             Retake
           </button>
@@ -125,36 +125,36 @@ export function PersonalityTool() {
           <div className="flex items-center gap-3">
             <span className="text-4xl">{p.emoji}</span>
             <div>
-              <h3 className="text-white text-xl font-bold">{p.type}</h3>
+              <h3 className="text-foreground text-xl font-bold">{p.type}</h3>
               <div className="flex gap-1 mt-1">
                 {counts.map((c, i) => (
-                  <div key={i} className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
+                  <div key={i} className="flex-1 h-1.5 rounded-full overflow-hidden bg-muted">
                     <div className="h-full rounded-full bg-white/40 transition-all" style={{ width: `${(c / total) * 100}%` }} />
                   </div>
                 ))}
               </div>
             </div>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">{p.desc}</p>
+          <p className="text-foreground/80 text-sm leading-relaxed">{p.desc}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-4">
-            <p className="text-green-400 text-xs font-semibold uppercase tracking-wider mb-2">Strengths</p>
+            <p className="text-green-600 text-xs font-semibold uppercase tracking-wider mb-2">Strengths</p>
             <ul className="space-y-1.5">
               {p.strengths.map(s => (
-                <li key={s} className="flex items-center gap-2 text-sm text-gray-300">
-                  <span className="text-green-400">✓</span> {s}
+                <li key={s} className="flex items-center gap-2 text-sm text-foreground/80">
+                  <span className="text-green-600">✓</span> {s}
                 </li>
               ))}
             </ul>
           </div>
           <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
-            <p className="text-red-400 text-xs font-semibold uppercase tracking-wider mb-2">Weaknesses</p>
+            <p className="text-red-600 text-xs font-semibold uppercase tracking-wider mb-2">Weaknesses</p>
             <ul className="space-y-1.5">
               {p.weaknesses.map(w => (
-                <li key={w} className="flex items-center gap-2 text-sm text-gray-300">
-                  <span className="text-red-400">✗</span> {w}
+                <li key={w} className="flex items-center gap-2 text-sm text-foreground/80">
+                  <span className="text-red-600">✗</span> {w}
                 </li>
               ))}
             </ul>
@@ -167,26 +167,26 @@ export function PersonalityTool() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-white font-semibold text-lg flex items-center gap-2">
-          <Brain className="h-5 w-5 text-purple-400" />
+        <h2 className="text-foreground font-semibold text-lg flex items-center gap-2">
+          <Brain className="h-5 w-5 text-purple-600" />
           Personality Snapshot
         </h2>
-        <p className="text-gray-400 text-sm mt-0.5">8 quick questions → your personality type, strengths & weaknesses</p>
+        <p className="text-muted-foreground text-sm mt-0.5">8 quick questions → your personality type, strengths & weaknesses</p>
       </div>
 
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-muted overflow-hidden">
         <div
           className="h-full rounded-full bg-purple-500 transition-all duration-300"
           style={{ width: `${(answered / total) * 100}%` }}
         />
       </div>
-      <p className="text-xs text-gray-500 -mt-3">{answered}/{total} answered</p>
+      <p className="text-xs text-muted-foreground -mt-3">{answered}/{total} answered</p>
 
       <div className="space-y-5">
         {QUESTIONS.map((q, qi) => (
           <div key={qi} className="space-y-2">
-            <p className="text-sm font-medium text-white">
-              <span className="text-purple-400 mr-1.5">Q{qi + 1}.</span>{q.q}
+            <p className="text-sm font-medium text-foreground">
+              <span className="text-purple-600 mr-1.5">Q{qi + 1}.</span>{q.q}
             </p>
             <div className="space-y-1.5">
               {q.options.map((opt, oi) => {
@@ -197,12 +197,12 @@ export function PersonalityTool() {
                     onClick={() => handleSelect(qi, oi)}
                     className={`w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg border text-sm transition-all ${
                       selected
-                        ? 'border-purple-500/60 bg-purple-500/15 text-white'
-                        : 'border-white/10 bg-white/5 text-gray-400 hover:text-white hover:border-white/20 hover:bg-white/8'
+                        ? 'border-purple-500/60 bg-purple-500/15 text-foreground'
+                        : 'border-border bg-muted/50 text-muted-foreground hover:text-foreground hover:border-primary/40 hover:bg-muted'
                     }`}
                   >
                     <span className={`w-5 h-5 rounded-full border flex items-center justify-center text-xs shrink-0 ${
-                      selected ? 'border-purple-400 bg-purple-500 text-white' : 'border-white/20'
+                      selected ? 'border-purple-400 bg-purple-500 text-white' : 'border-input'
                     }`}>
                       {selected ? '✓' : String.fromCharCode(65 + oi)}
                     </span>

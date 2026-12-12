@@ -62,12 +62,12 @@ interface Decoded { error: string; jwe: boolean; header: unknown; payload: unkno
 function JsonBlock({ label, value }: { label: string; value: unknown }) {
   const text = JSON.stringify(value, null, 2);
   return (
-    <div className="rounded-lg border border-white/10 bg-black/20">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
-        <p className="text-xs font-medium text-gray-300">{label}</p>
-        <button onClick={async () => { await navigator.clipboard.writeText(text); toast.success(`${label} copied`); }} className="flex items-center gap-1 text-xs text-gray-400 hover:text-white"><Copy className="h-3.5 w-3.5" />Copy</button>
+    <div className="rounded-lg border border-border bg-muted">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-border">
+        <p className="text-xs font-medium text-foreground/80">{label}</p>
+        <button onClick={async () => { await navigator.clipboard.writeText(text); toast.success(`${label} copied`); }} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><Copy className="h-3.5 w-3.5" />Copy</button>
       </div>
-      <pre className="p-3 text-xs text-gray-200 font-mono whitespace-pre-wrap break-all overflow-auto max-h-80">{text}</pre>
+      <pre className="p-3 text-xs text-foreground/80 font-mono whitespace-pre-wrap break-all overflow-auto max-h-80">{text}</pre>
     </div>
   );
 }
@@ -118,37 +118,37 @@ export function JwtDecoder() {
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label htmlFor="jwt-in" className="text-xs text-gray-400">Token</label>
+          <label htmlFor="jwt-in" className="text-xs text-muted-foreground">Token</label>
           <div className="flex gap-3">
-            <button onClick={() => setToken(SAMPLE)} className="text-xs text-gray-400 hover:text-white">Try a sample</button>
-            {token && <button onClick={() => setToken('')} className="text-xs text-gray-400 hover:text-white">Clear</button>}
+            <button onClick={() => setToken(SAMPLE)} className="text-xs text-muted-foreground hover:text-foreground">Try a sample</button>
+            {token && <button onClick={() => setToken('')} className="text-xs text-muted-foreground hover:text-foreground">Clear</button>}
           </div>
         </div>
         <textarea id="jwt-in" className={`${inputCls} min-h-[110px] font-mono break-all`} value={token} onChange={(e) => setToken(e.target.value)} placeholder="eyJhbGciOi… (a leading “Bearer ” is fine)" spellCheck={false} />
       </div>
 
-      {result?.error && <p className="text-xs text-red-400 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">{result.error}</p>}
+      {result?.error && <p className="text-xs text-red-600 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">{result.error}</p>}
 
       {result && !result.error && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            {alg && <span className="px-2 py-1 rounded-md text-xs bg-white/10 text-gray-200">alg: {alg}</span>}
-            {alg.toLowerCase() === 'none' && <span className="px-2 py-1 rounded-md text-xs bg-red-500/20 text-red-300">Unsigned token (alg “none”)</span>}
-            {result.jwe && <span className="px-2 py-1 rounded-md text-xs bg-blue-500/20 text-blue-300">Encrypted (JWE) — payload can’t be read without the key</span>}
+            {alg && <span className="px-2 py-1 rounded-md text-xs bg-muted text-foreground/80">alg: {alg}</span>}
+            {alg.toLowerCase() === 'none' && <span className="px-2 py-1 rounded-md text-xs bg-red-500/20 text-red-700">Unsigned token (alg “none”)</span>}
+            {result.jwe && <span className="px-2 py-1 rounded-md text-xs bg-blue-500/20 text-blue-700">Encrypted (JWE) — payload can’t be read without the key</span>}
             {exp !== null && (exp < now
-              ? <span className="px-2 py-1 rounded-md text-xs font-semibold bg-red-500/20 text-red-300">Expired</span>
-              : <span className="px-2 py-1 rounded-md text-xs font-semibold bg-green-500/20 text-green-300">Not expired</span>)}
-            {nbf !== null && nbf > now && <span className="px-2 py-1 rounded-md text-xs bg-amber-500/20 text-amber-300">Not valid yet</span>}
-            {payloadObj && exp === null && !result.jwe && <span className="px-2 py-1 rounded-md text-xs bg-white/10 text-gray-400">No expiry (exp) claim</span>}
+              ? <span className="px-2 py-1 rounded-md text-xs font-semibold bg-red-500/20 text-red-700">Expired</span>
+              : <span className="px-2 py-1 rounded-md text-xs font-semibold bg-green-500/20 text-green-700">Not expired</span>)}
+            {nbf !== null && nbf > now && <span className="px-2 py-1 rounded-md text-xs bg-amber-500/20 text-amber-700">Not valid yet</span>}
+            {payloadObj && exp === null && !result.jwe && <span className="px-2 py-1 rounded-md text-xs bg-muted text-muted-foreground">No expiry (exp) claim</span>}
           </div>
 
           {times.length > 0 && (
-            <div className="rounded-lg border border-white/10 divide-y divide-white/5">
+            <div className="rounded-lg border border-border divide-y divide-border">
               {times.map(({ k, ms }) => (
                 <div key={k} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-3 py-2 text-sm">
-                  <span className="text-gray-400">{TIME_CLAIMS[k]} <code className="text-xs text-gray-500">({k})</code></span>
-                  <span className="text-gray-200 text-right">
-                    {isFinite(ms) && Math.abs(ms) < 8.64e15 ? <>{new Date(ms).toLocaleString()} <span className="text-gray-500 text-xs">· {relative(ms)}</span></> : 'invalid date'}
+                  <span className="text-muted-foreground">{TIME_CLAIMS[k]} <code className="text-xs text-muted-foreground">({k})</code></span>
+                  <span className="text-foreground/80 text-right">
+                    {isFinite(ms) && Math.abs(ms) < 8.64e15 ? <>{new Date(ms).toLocaleString()} <span className="text-muted-foreground text-xs">· {relative(ms)}</span></> : 'invalid date'}
                   </span>
                 </div>
               ))}
@@ -161,9 +161,9 @@ export function JwtDecoder() {
           </div>
 
           {!result.jwe && (
-            <div className="rounded-lg border border-white/10 bg-black/20 p-3">
-              <p className="text-xs text-gray-400 mb-1">Signature (not checked)</p>
-              <p className="text-xs text-gray-500 font-mono break-all">{result.sig || '(empty)'}</p>
+            <div className="rounded-lg border border-border bg-muted p-3">
+              <p className="text-xs text-muted-foreground mb-1">Signature (not checked)</p>
+              <p className="text-xs text-muted-foreground font-mono break-all">{result.sig || '(empty)'}</p>
             </div>
           )}
         </div>

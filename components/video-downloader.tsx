@@ -22,13 +22,13 @@ function LoadingSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
       <div className="flex gap-3 items-start">
-        <div className="w-[132px] h-[132px] rounded-lg bg-white/10 shrink-0" />
+        <div className="w-[132px] h-[132px] rounded-lg bg-muted shrink-0" />
         <div className="flex-1 space-y-2 pt-1">
-          <div className="h-4 bg-white/10 rounded w-3/4" />
-          <div className="h-4 bg-white/10 rounded w-1/2" />
+          <div className="h-4 bg-muted rounded w-3/4" />
+          <div className="h-4 bg-muted rounded w-1/2" />
         </div>
       </div>
-      <div className="rounded-lg bg-white/10 aspect-video w-full" />
+      <div className="rounded-lg bg-muted aspect-video w-full" />
     </div>
   );
 }
@@ -111,7 +111,7 @@ export function VideoDownloader() {
             key={id}
             onClick={() => switchPlatform(id)}
             className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm border transition-colors ${
-              platform === id ? 'border-white/30 bg-white/10 text-white' : 'border-white/10 text-gray-400 hover:text-white'
+              platform === id ? 'border-input bg-muted text-foreground' : 'border-border text-muted-foreground hover:text-foreground'
             }`}
           >
             <Icon className="h-4 w-4" style={{ color }} />
@@ -120,7 +120,7 @@ export function VideoDownloader() {
         ))}
         <button
           onClick={() => setHistoryOpen(true)}
-          className="ml-auto flex items-center gap-1.5 text-sm text-gray-400 hover:text-white"
+          className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <History className="h-4 w-4" /> History
         </button>

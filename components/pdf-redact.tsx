@@ -171,14 +171,14 @@ export function PdfRedact() {
   };
 
   const pageBoxes = boxes.filter((b) => b.page === pageNo);
-  const navBtn = 'p-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 disabled:opacity-30';
+  const navBtn = 'p-2 rounded-lg border border-border text-foreground/80 hover:bg-muted/50 disabled:opacity-30';
   const pagesWithBoxes = Array.from(new Set(boxes.map((b) => b.page))).sort((x, y) => x - y);
 
   return (
     <div className="space-y-5">
       <ToolHeader icon={EyeOff} color={ACCENT} title="Redact PDF" sub="Black out names, numbers and other private details — for real, not just covered up." />
-      <div className="flex gap-2 text-xs text-gray-400 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-        <Info className="h-4 w-4 shrink-0 text-gray-500" />
+      <div className="flex gap-2 text-xs text-muted-foreground rounded-lg border border-border bg-muted/50 p-3">
+        <Info className="h-4 w-4 shrink-0 text-muted-foreground" />
         <p>
           True redaction: every page that has a black box is turned into an image (at the quality you choose) with the boxes burned in,
           so the hidden text, links and form data on that page are really gone and can’t be copied or searched. Pages without boxes stay exactly as they were.
@@ -190,17 +190,17 @@ export function PdfRedact() {
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose a PDF to redact" />
       ) : (
         <>
-          <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-            <span className="text-sm text-gray-300 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
-            <button onClick={() => setPdf(null)} className="text-gray-400 hover:text-white" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+            <span className="text-sm text-foreground/80 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
+            <button onClick={() => setPdf(null)} className="text-muted-foreground hover:text-foreground" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
           </div>
 
           <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); find(); }}>
-            <label className="flex-1 min-w-[180px] text-xs text-gray-400 space-y-1">
+            <label className="flex-1 min-w-[180px] text-xs text-muted-foreground space-y-1">
               <span>Find text to black out (whole document)</span>
               <input className={inputCls} dir="auto" placeholder="e.g. a name, CNIC or account number" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-gray-400 pb-2.5"><input type="checkbox" className="accent-red-600" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} />Match case</label>
+            <label className="flex items-center gap-1.5 text-xs text-muted-foreground pb-2.5"><input type="checkbox" className="accent-red-600" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} />Match case</label>
             <button type="submit" disabled={finding || !query.trim()} className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-50" style={{ backgroundColor: ACCENT }}>
               <Search className="h-4 w-4" />{finding ? 'Searching…' : 'Find & mark'}
             </button>
@@ -208,12 +208,12 @@ export function PdfRedact() {
 
           <div className="flex flex-wrap items-center gap-2">
             <button className={navBtn} disabled={pageNo <= 1} onClick={() => setPageNo((p) => p - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
-            <span className="text-sm text-gray-300">Page {pageNo} of {pdf.pages.length}</span>
+            <span className="text-sm text-foreground/80">Page {pageNo} of {pdf.pages.length}</span>
             <button className={navBtn} disabled={pageNo >= pdf.pages.length} onClick={() => setPageNo((p) => p + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
-            <span className="text-xs text-gray-500">{boxes.length} box{boxes.length !== 1 ? 'es' : ''}{pagesWithBoxes.length ? ` on page${pagesWithBoxes.length > 1 ? 's' : ''} ${pagesWithBoxes.join(', ')}` : ''}</span>
+            <span className="text-xs text-muted-foreground">{boxes.length} box{boxes.length !== 1 ? 'es' : ''}{pagesWithBoxes.length ? ` on page${pagesWithBoxes.length > 1 ? 's' : ''} ${pagesWithBoxes.join(', ')}` : ''}</span>
             <div className="ml-auto flex gap-2">
-              <button onClick={undo} disabled={!undoStack.length} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-gray-300 border border-white/10 disabled:opacity-40"><Undo2 className="h-3.5 w-3.5" />Undo</button>
-              <button onClick={() => change((bs) => bs.filter((b) => b.page !== pageNo))} disabled={!pageBoxes.length} className="px-2.5 py-1.5 rounded-lg text-xs text-gray-300 border border-white/10 disabled:opacity-40">Clear page</button>
+              <button onClick={undo} disabled={!undoStack.length} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-foreground/80 border border-border disabled:opacity-40"><Undo2 className="h-3.5 w-3.5" />Undo</button>
+              <button onClick={() => change((bs) => bs.filter((b) => b.page !== pageNo))} disabled={!pageBoxes.length} className="px-2.5 py-1.5 rounded-lg text-xs text-foreground/80 border border-border disabled:opacity-40">Clear page</button>
             </div>
           </div>
 
@@ -240,10 +240,10 @@ export function PdfRedact() {
               </div>
             )}
           </div>
-          <p className="text-xs text-gray-500 text-center">Drag on the page to draw a box. Click a box to select it, then Delete or the red button removes it.</p>
+          <p className="text-xs text-muted-foreground text-center">Drag on the page to draw a box. Click a box to select it, then Delete or the red button removes it.</p>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs text-gray-400">Quality of redacted pages</span>
+            <span className="text-xs text-muted-foreground">Quality of redacted pages</span>
             <Chips value={dpi} onChange={setDpi} color={ACCENT} options={[{ v: '150', label: '150 dpi (small)' }, { v: '200', label: '200 dpi' }, { v: '300', label: '300 dpi (sharp)' }]} />
           </div>
           <ActionButton onClick={apply} busy={!!busy} busyText={busy} disabled={!boxes.length} color={ACCENT}><Download className="h-4 w-4" />Redact & download</ActionButton>

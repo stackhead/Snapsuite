@@ -6,11 +6,11 @@ import { Upload, Loader2 } from 'lucide-react';
 export function ToolHeader({ icon: Icon, color, title, sub }: { icon: any; color: string; title: string; sub: string }) {
   return (
     <div>
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
         <Icon className="h-5 w-5" style={{ color }} />
         {title}
       </h2>
-      <p className="text-sm text-gray-400 mt-1">{sub}</p>
+      <p className="text-sm text-muted-foreground mt-1">{sub}</p>
     </div>
   );
 }
@@ -23,7 +23,7 @@ export function DropZone({
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div
-      className="border-2 border-dashed border-white/10 rounded-xl p-6 text-center cursor-pointer hover:bg-white/[0.03] transition-colors"
+      className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:bg-primary/5 transition-colors"
       style={{ borderColor: undefined }}
       onDrop={(e) => { e.preventDefault(); const f = Array.from(e.dataTransfer.files); if (f.length) onFiles(f); }}
       onDragOver={(e) => e.preventDefault()}
@@ -32,8 +32,8 @@ export function DropZone({
       {children || (
         <div className="flex flex-col items-center gap-2 py-3">
           <Upload className="h-8 w-8" style={{ color }} />
-          <p className="text-gray-300 text-sm">{label}</p>
-          <p className="text-gray-600 text-xs">Drop here or click to choose</p>
+          <p className="text-foreground/80 text-sm">{label}</p>
+          <p className="text-muted-foreground/80 text-xs">Drop here or click to choose</p>
         </div>
       )}
       <input
@@ -51,7 +51,7 @@ export function ActionButton({
     <button
       onClick={onClick}
       disabled={busy || disabled}
-      className="w-full flex items-center justify-center gap-2 text-white font-medium rounded-lg py-2.5 text-sm transition-opacity disabled:opacity-50 hover:opacity-90"
+      className="w-full flex items-center justify-center gap-2 text-white font-medium rounded-lg py-2.5 shadow-sm text-sm transition-opacity disabled:opacity-50 hover:opacity-90"
       style={{ backgroundColor: color }}
     >
       {busy ? (<><Loader2 className="h-4 w-4 animate-spin" />{busyText || 'Working…'}</>) : children}
@@ -60,7 +60,7 @@ export function ActionButton({
 }
 
 export const inputCls =
-  'w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors';
+  'w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors';
 
 export function Chips<T extends string>({ value, options, onChange, color }: {
   value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; color: string;
@@ -74,7 +74,7 @@ export function Chips<T extends string>({ value, options, onChange, color }: {
           className="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
           style={value === o.v
             ? { backgroundColor: color, borderColor: color, color: '#fff' }
-            : { backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', color: '#9CA3AF' }}
+            : { backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}
         >
           {o.label}
         </button>

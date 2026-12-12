@@ -89,40 +89,40 @@ export function HtmlToPdf() {
 
       {source === 'paste' && (
         <div className="space-y-1">
-          <label className="text-xs text-gray-400 flex items-center gap-1.5" htmlFor="h2p-html"><Code className="h-3.5 w-3.5" />HTML code</label>
+          <label className="text-xs text-muted-foreground flex items-center gap-1.5" htmlFor="h2p-html"><Code className="h-3.5 w-3.5" />HTML code</label>
           <textarea
             id="h2p-html" value={html} onChange={(e) => setHtml(e.target.value)} spellCheck={false} rows={12}
             className={inputCls + ' font-mono text-xs leading-relaxed resize-y min-h-[10rem]'}
           />
-          <p className="text-xs text-gray-500">{formatBytes(new Blob([html]).size)}. Scripts run; relative links and local files don&apos;t load.</p>
+          <p className="text-xs text-muted-foreground">{formatBytes(new Blob([html]).size)}. Scripts run; relative links and local files don&apos;t load.</p>
         </div>
       )}
 
       {source === 'upload' && (
         <DropZone accept=".html,.htm,text/html" label="Upload an .html file" color={ACCENT} onFiles={pick}>
           {file ? (
-            <p className="text-sm text-gray-300 py-2 flex items-center justify-center gap-2 truncate"><Upload className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />{file.name} · {formatBytes(file.size)}</p>
+            <p className="text-sm text-foreground/80 py-2 flex items-center justify-center gap-2 truncate"><Upload className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />{file.name} · {formatBytes(file.size)}</p>
           ) : undefined}
         </DropZone>
       )}
 
       {source === 'url' && (
         <div className="space-y-1">
-          <label className="text-xs text-gray-400 flex items-center gap-1.5" htmlFor="h2p-url"><Link className="h-3.5 w-3.5" />Web page address</label>
+          <label className="text-xs text-muted-foreground flex items-center gap-1.5" htmlFor="h2p-url"><Link className="h-3.5 w-3.5" />Web page address</label>
           <input
             id="h2p-url" type="url" inputMode="url" className={inputCls} value={url} placeholder="https://example.com/article"
             onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') run(); }}
           />
-          <p className="text-xs text-gray-500">Public pages only. Pages behind a login, local or private network addresses can&apos;t be loaded.</p>
+          <p className="text-xs text-muted-foreground">Public pages only. Pages behind a login, local or private network addresses can&apos;t be loaded.</p>
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="space-y-1">
-          <p className="text-xs text-gray-400">Page size</p>
+          <p className="text-xs text-muted-foreground">Page size</p>
           <Chips value={paper} onChange={setPaper} color={ACCENT} options={[{ v: 'A4', label: 'A4' }, { v: 'Letter', label: 'US Letter' }]} />
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer sm:mt-5">
+        <label className="flex items-center gap-2 text-sm text-foreground/80 cursor-pointer sm:mt-5">
           <input type="checkbox" checked={landscape} onChange={(e) => setLandscape(e.target.checked)} className="h-4 w-4" style={{ accentColor: ACCENT }} />
           Landscape
         </label>
@@ -133,12 +133,12 @@ export function HtmlToPdf() {
       </ActionButton>
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           <iframe src={result.href} title="PDF preview" className="w-full h-80 rounded bg-white hidden sm:block" />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm text-white truncate">{result.name}</p>
-              <p className="text-xs text-gray-400">{formatBytes(result.blob.size)} · {paper}{landscape ? ' landscape' : ''}</p>
+              <p className="text-sm text-foreground truncate">{result.name}</p>
+              <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)} · {paper}{landscape ? ' landscape' : ''}</p>
             </div>
             <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}>
               <Download className="h-4 w-4" />Download PDF

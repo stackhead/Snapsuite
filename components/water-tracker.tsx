@@ -24,7 +24,7 @@ export function WaterTracker() {
   const [amountInput, setAmountInput] = useState('');
 
   const inputCls =
-    'w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[rgb(59,130,246)]/40 transition-colors';
+    'w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[rgb(59,130,246)]/40 transition-colors';
 
   useEffect(() => {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -80,11 +80,11 @@ export function WaterTracker() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <Droplets className="h-5 w-5" style={{ color: accent }} />
           Water Intake Tracker
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Stay hydrated throughout the day</p>
+        <p className="text-sm text-muted-foreground mt-1">Stay hydrated throughout the day</p>
       </div>
 
       {/* Unit toggle */}
@@ -97,7 +97,7 @@ export function WaterTracker() {
             style={{
               backgroundColor: unit === u ? `${accent}25` : 'transparent',
               color: unit === u ? accent : 'rgb(156,163,175)',
-              border: `1px solid ${unit === u ? `${accent}50` : 'rgba(255,255,255,0.1)'}`,
+              border: `1px solid ${unit === u ? `${accent}50` : 'hsl(var(--border))'}`,
             }}
           >
             {u === 'glasses' ? 'Glasses' : 'Millilitres'}
@@ -107,7 +107,7 @@ export function WaterTracker() {
 
       {/* Goal input */}
       <div className="space-y-1.5">
-        <label className="text-sm text-gray-400 font-medium">
+        <label className="text-sm text-muted-foreground font-medium">
           Daily Goal ({unit === 'glasses' ? 'glasses' : 'ml'})
         </label>
         <input
@@ -125,22 +125,22 @@ export function WaterTracker() {
       </div>
 
       {/* Glass icons visual */}
-      <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+      <div className="bg-muted/50 rounded-xl p-4 border border-border">
         <div className="flex flex-wrap gap-2 mb-3">
           {Array.from({ length: Math.min(totalGlasses, 16) }).map((_, i) => (
             <Droplets
               key={i}
               className="h-6 w-6 transition-colors duration-300"
-              style={{ color: i < filledGlasses ? accent : 'rgba(255,255,255,0.1)' }}
+              style={{ color: i < filledGlasses ? accent : 'hsl(var(--border))' }}
             />
           ))}
           {totalGlasses > 16 && (
-            <span className="text-xs text-gray-500 self-center">+{totalGlasses - 16} more</span>
+            <span className="text-xs text-muted-foreground self-center">+{totalGlasses - 16} more</span>
           )}
         </div>
 
         {/* Segmented progress bar */}
-        <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div className="h-2.5 rounded-full bg-muted overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{ width: `${progress}%`, backgroundColor: accent }}
@@ -150,23 +150,23 @@ export function WaterTracker() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Consumed</p>
-          <p className="text-lg font-bold text-white">
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Consumed</p>
+          <p className="text-lg font-bold text-foreground">
             {unit === 'glasses' ? count : count}
-            <span className="text-xs text-gray-500 ml-1">{unit === 'glasses' ? 'gl' : 'ml'}</span>
+            <span className="text-xs text-muted-foreground ml-1">{unit === 'glasses' ? 'gl' : 'ml'}</span>
           </p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Remaining</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Remaining</p>
           <p className="text-lg font-bold" style={{ color: accent }}>
             {remaining}
-            <span className="text-xs text-gray-500 ml-1">{unit === 'glasses' ? 'gl' : 'ml'}</span>
+            <span className="text-xs text-muted-foreground ml-1">{unit === 'glasses' ? 'gl' : 'ml'}</span>
           </p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-          <p className="text-xs text-gray-500 mb-1">Progress</p>
-          <p className="text-lg font-bold text-white">{progress.toFixed(0)}%</p>
+        <div className="bg-muted/50 rounded-xl p-3 border border-border text-center">
+          <p className="text-xs text-muted-foreground mb-1">Progress</p>
+          <p className="text-lg font-bold text-foreground">{progress.toFixed(0)}%</p>
         </div>
       </div>
 
@@ -176,8 +176,8 @@ export function WaterTracker() {
           style={{ backgroundColor: `${accent}18`, borderColor: `${accent}40` }}
         >
           <Droplets className="h-8 w-8 mx-auto mb-2" style={{ color: accent }} />
-          <p className="text-white font-semibold text-lg">Goal reached!</p>
-          <p className="text-sm text-gray-400 mt-1">Great job staying hydrated today!</p>
+          <p className="text-foreground font-semibold text-lg">Goal reached!</p>
+          <p className="text-sm text-muted-foreground mt-1">Great job staying hydrated today!</p>
         </div>
       ) : (
         <div className="flex gap-2">
@@ -193,7 +193,7 @@ export function WaterTracker() {
           )}
           <button
             onClick={addAmount}
-            className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-white text-base transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-foreground text-base transition-colors"
             style={{ backgroundColor: accent }}
           >
             <span className="text-xl font-bold">+</span>
@@ -204,7 +204,7 @@ export function WaterTracker() {
 
       <button
         onClick={reset}
-        className="w-full py-2 rounded-lg text-sm text-gray-500 hover:text-gray-300 border border-white/10 hover:border-white/20 transition-colors"
+        className="w-full py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground/80 border border-border hover:border-primary/40 transition-colors"
       >
         Reset today
       </button>

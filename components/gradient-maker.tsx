@@ -137,22 +137,22 @@ export function GradientMaker() {
     <div className="space-y-5">
       <ToolHeader icon={Blend} color={ACCENT} title="Gradient Maker" sub="Design a CSS gradient, copy the code or save it as a PNG wallpaper." />
 
-      <div className="h-44 sm:h-56 rounded-xl border border-white/10" style={{ background: gradient }} role="img" aria-label="Gradient preview" />
+      <div className="h-44 sm:h-56 rounded-xl border border-border" style={{ background: gradient }} role="img" aria-label="Gradient preview" />
 
       <div className="flex flex-wrap gap-2">
         {PRESETS.map((p, i) => (
-          <button key={i} onClick={() => setStops(spread(p))} aria-label={`Preset ${i + 1}`} className="h-8 w-14 rounded-md border border-white/10" style={{ background: `linear-gradient(90deg, ${p.join(', ')})` }} />
+          <button key={i} onClick={() => setStops(spread(p))} aria-label={`Preset ${i + 1}`} className="h-8 w-14 rounded-md border border-border" style={{ background: `linear-gradient(90deg, ${p.join(', ')})` }} />
         ))}
-        <button onClick={() => setStops((s) => s.map((x) => ({ ...x, color: randHex() })))} className="flex items-center gap-1.5 px-3 h-8 rounded-md text-xs text-gray-200 bg-white/10 hover:bg-white/15"><Shuffle className="h-3.5 w-3.5" />Random</button>
+        <button onClick={() => setStops((s) => s.map((x) => ({ ...x, color: randHex() })))} className="flex items-center gap-1.5 px-3 h-8 rounded-md text-xs text-foreground/80 bg-muted hover:bg-muted"><Shuffle className="h-3.5 w-3.5" />Random</button>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
         <Chips<Kind> value={kind} onChange={setKind} color={ACCENT} options={[{ v: 'linear', label: 'Linear' }, { v: 'radial', label: 'Radial' }]} />
         {kind === 'linear' ? (
           <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-            <label htmlFor="gm-angle" className="text-xs text-gray-400 shrink-0">Angle</label>
+            <label htmlFor="gm-angle" className="text-xs text-muted-foreground shrink-0">Angle</label>
             <input id="gm-angle" type="range" min={0} max={360} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="flex-1" style={{ accentColor: ACCENT }} />
-            <span className="text-xs text-gray-300 w-10 text-right">{angle}°</span>
+            <span className="text-xs text-foreground/80 w-10 text-right">{angle}°</span>
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -169,38 +169,38 @@ export function GradientMaker() {
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs text-gray-400">Colour stops ({stops.length}/5)</p>
+        <p className="text-xs text-muted-foreground">Colour stops ({stops.length}/5)</p>
         {stops.map((s, i) => (
           <div key={s.id} className="flex items-center gap-2">
-            <input type="color" aria-label={`Stop ${i + 1} colour`} value={s.color} onChange={(e) => update(s.id, { color: e.target.value })} className="h-9 w-11 shrink-0 rounded-md border border-white/10 bg-transparent cursor-pointer" />
+            <input type="color" aria-label={`Stop ${i + 1} colour`} value={s.color} onChange={(e) => update(s.id, { color: e.target.value })} className="h-9 w-11 shrink-0 rounded-md border border-border bg-transparent cursor-pointer" />
             <HexInput label={`Stop ${i + 1} hex`} value={s.color} onChange={(v) => update(s.id, { color: v })} />
             <input type="range" aria-label={`Stop ${i + 1} position`} min={0} max={100} value={s.pos} onChange={(e) => update(s.id, { pos: Number(e.target.value) })} className="flex-1 min-w-0" style={{ accentColor: ACCENT }} />
-            <span className="text-xs text-gray-400 w-9 text-right">{s.pos}%</span>
-            <button onClick={() => setStops(stops.filter((x) => x.id !== s.id))} disabled={stops.length <= 2} aria-label={`Remove stop ${i + 1}`} className="p-1.5 rounded text-gray-500 hover:text-white hover:bg-white/10 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
+            <span className="text-xs text-muted-foreground w-9 text-right">{s.pos}%</span>
+            <button onClick={() => setStops(stops.filter((x) => x.id !== s.id))} disabled={stops.length <= 2} aria-label={`Remove stop ${i + 1}`} className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30"><Trash2 className="h-4 w-4" /></button>
           </div>
         ))}
-        <button onClick={addStop} disabled={stops.length >= 5} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-200 bg-white/10 hover:bg-white/15 disabled:opacity-30"><Plus className="h-3.5 w-3.5" />Add stop</button>
+        <button onClick={addStop} disabled={stops.length >= 5} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-foreground/80 bg-muted hover:bg-muted disabled:opacity-30"><Plus className="h-3.5 w-3.5" />Add stop</button>
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <p className="text-xs text-gray-400">CSS</p>
+          <p className="text-xs text-muted-foreground">CSS</p>
           <button onClick={async () => { await navigator.clipboard.writeText(css); toast.success('CSS copied'); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white" style={{ backgroundColor: ACCENT }}><Copy className="h-3.5 w-3.5" />Copy CSS</button>
         </div>
-        <pre className="rounded-lg border border-white/10 bg-black/30 p-3 text-xs text-gray-200 font-mono whitespace-pre-wrap break-all">{css}</pre>
+        <pre className="rounded-lg border border-border bg-muted p-3 text-xs text-foreground/80 font-mono whitespace-pre-wrap break-all">{css}</pre>
       </div>
 
-      <div className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-3">
-        <p className="text-sm text-gray-300">Download as PNG</p>
+      <div className="rounded-lg border border-border bg-muted/50 p-3 space-y-3">
+        <p className="text-sm text-foreground/80">Download as PNG</p>
         <div className="flex flex-wrap gap-2">
           {SIZES.map((s) => (
-            <button key={s.label} onClick={() => { setW(s.w); setH(s.h); }} className={`px-2.5 py-1 rounded-md text-xs border ${W === s.w && H === s.h ? 'text-white' : 'text-gray-400 border-white/10 bg-white/5'}`} style={W === s.w && H === s.h ? { backgroundColor: ACCENT, borderColor: ACCENT } : undefined}>{s.label}</button>
+            <button key={s.label} onClick={() => { setW(s.w); setH(s.h); }} className={`px-2.5 py-1 rounded-md text-xs border ${W === s.w && H === s.h ? 'text-white' : 'text-muted-foreground border-border bg-muted/50'}`} style={W === s.w && H === s.h ? { backgroundColor: ACCENT, borderColor: ACCENT } : undefined}>{s.label}</button>
           ))}
         </div>
         <div className="flex items-end gap-2">
-          <div className="flex-1"><label htmlFor="gm-w" className="block text-xs text-gray-400 mb-1">Width (px)</label><input id="gm-w" type="number" min={16} max={8000} className={inputCls} value={w} onChange={(e) => setW(Number(e.target.value))} /></div>
-          <span className="pb-2 text-gray-500">×</span>
-          <div className="flex-1"><label htmlFor="gm-h" className="block text-xs text-gray-400 mb-1">Height (px)</label><input id="gm-h" type="number" min={16} max={8000} className={inputCls} value={h} onChange={(e) => setH(Number(e.target.value))} /></div>
+          <div className="flex-1"><label htmlFor="gm-w" className="block text-xs text-muted-foreground mb-1">Width (px)</label><input id="gm-w" type="number" min={16} max={8000} className={inputCls} value={w} onChange={(e) => setW(Number(e.target.value))} /></div>
+          <span className="pb-2 text-muted-foreground">×</span>
+          <div className="flex-1"><label htmlFor="gm-h" className="block text-xs text-muted-foreground mb-1">Height (px)</label><input id="gm-h" type="number" min={16} max={8000} className={inputCls} value={h} onChange={(e) => setH(Number(e.target.value))} /></div>
         </div>
         <button onClick={downloadPng} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ACCENT }}><Download className="h-4 w-4" />Download {W}×{H} PNG</button>
       </div>

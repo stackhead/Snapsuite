@@ -48,7 +48,7 @@ function CopyButton({ value }: { value: string }) {
     <button
       onClick={copy}
       className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-colors"
-      style={{ backgroundColor: copied ? `${ACCENT}20` : 'rgba(255,255,255,0.05)', color: copied ? ACCENT : '#9ca3af' }}
+      style={{ backgroundColor: copied ? `${ACCENT}20` : 'hsl(var(--muted) / 0.5)', color: copied ? ACCENT : '#9ca3af' }}
     >
       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
       {copied ? 'Copied!' : 'Copy'}
@@ -126,11 +126,11 @@ export function ColorPicker() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <Palette className="h-5 w-5" style={{ color: ACCENT }} />
           Color Picker
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Pick a color and copy in any format</p>
+        <p className="text-sm text-muted-foreground mt-1">Pick a color and copy in any format</p>
       </div>
 
       {/* Image picker */}
@@ -139,7 +139,7 @@ export function ColorPicker() {
         {!imgSrc ? (
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg border border-dashed border-white/20 text-sm text-gray-400 hover:text-white hover:border-white/40 transition-colors justify-center"
+            className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg border border-dashed border-input text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors justify-center"
           >
             <ImagePlus className="h-4 w-4" />
             Pick color from image
@@ -147,15 +147,15 @@ export function ColorPicker() {
         ) : (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-gray-500">Click anywhere on image to pick color</p>
-              <button onClick={() => { setImgSrc(null); if (fileInputRef.current) fileInputRef.current.value = ''; }} className="text-gray-600 hover:text-red-400 transition-colors">
+              <p className="text-xs text-muted-foreground">Click anywhere on image to pick color</p>
+              <button onClick={() => { setImgSrc(null); if (fileInputRef.current) fileInputRef.current.value = ''; }} className="text-muted-foreground/80 hover:text-red-600 transition-colors">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <canvas
               ref={imgCanvasRef}
               onClick={pickFromCanvas}
-              className="rounded-xl border border-white/10 w-full cursor-crosshair"
+              className="rounded-xl border border-border w-full cursor-crosshair"
               style={{ maxHeight: 260, objectFit: 'contain' }}
             />
           </div>
@@ -168,15 +168,15 @@ export function ColorPicker() {
             type="color"
             value={color}
             onChange={e => handleChange(e.target.value)}
-            className="w-32 h-32 rounded-2xl border-4 border-white/10 cursor-pointer bg-transparent p-0"
+            className="w-32 h-32 rounded-2xl border-4 border-border cursor-pointer bg-transparent p-0"
             style={{ appearance: 'none' }}
           />
           <div
-            className="absolute inset-0 rounded-2xl pointer-events-none border-4 border-white/10"
+            className="absolute inset-0 rounded-2xl pointer-events-none border-4 border-border"
             style={{ backgroundColor: color }}
           />
         </div>
-        <p className="text-lg font-mono text-white">{color.toUpperCase()}</p>
+        <p className="text-lg font-mono text-foreground">{color.toUpperCase()}</p>
       </div>
 
       <div className="space-y-2">
@@ -185,9 +185,9 @@ export function ColorPicker() {
           { label: 'RGB', value: rgb.str },
           { label: 'HSL', value: hsl },
         ].map(({ label, value }) => (
-          <div key={label} className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center gap-3">
-            <span className="text-xs font-semibold text-gray-500 w-8">{label}</span>
-            <span className="flex-1 text-sm font-mono text-white">{value}</span>
+          <div key={label} className="bg-muted/50 rounded-xl p-3 border border-border flex items-center gap-3">
+            <span className="text-xs font-semibold text-muted-foreground w-8">{label}</span>
+            <span className="flex-1 text-sm font-mono text-foreground">{value}</span>
             <CopyButton value={value} />
           </div>
         ))}
@@ -195,7 +195,7 @@ export function ColorPicker() {
 
       {palette.length > 0 && (
         <div>
-          <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Recent colors</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Recent colors</p>
           <div className="flex flex-wrap gap-2">
             {palette.map(c => (
               <button

@@ -87,10 +87,10 @@ function relative(ms: number, now: number) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 px-3 py-2">
-      <span className="text-xs text-gray-400 shrink-0">{label}</span>
+      <span className="text-xs text-muted-foreground shrink-0">{label}</span>
       <span className="flex items-center gap-2 min-w-0">
-        <code className="text-xs sm:text-sm text-gray-100 font-mono break-all text-right">{value}</code>
-        <button onClick={async () => { await navigator.clipboard.writeText(value); toast.success('Copied'); }} aria-label={`Copy ${label}`} className="p-1 rounded text-gray-500 hover:text-white shrink-0"><Copy className="h-3.5 w-3.5" /></button>
+        <code className="text-xs sm:text-sm text-foreground/80 font-mono break-all text-right">{value}</code>
+        <button onClick={async () => { await navigator.clipboard.writeText(value); toast.success('Copied'); }} aria-label={`Copy ${label}`} className="p-1 rounded text-muted-foreground hover:text-foreground shrink-0"><Copy className="h-3.5 w-3.5" /></button>
       </span>
     </div>
   );
@@ -118,22 +118,22 @@ function UnixTab({ now }: { now: number }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-gray-400">Now</span>
-        <code className="text-sm font-mono text-white">{Math.floor(now / 1000)}</code>
-        <button onClick={() => setInput(String(Math.floor(Date.now() / 1000)))} className="text-xs text-gray-400 hover:text-white">Use now</button>
+      <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">Now</span>
+        <code className="text-sm font-mono text-foreground">{Math.floor(now / 1000)}</code>
+        <button onClick={() => setInput(String(Math.floor(Date.now() / 1000)))} className="text-xs text-muted-foreground hover:text-foreground">Use now</button>
       </div>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-gray-200">Timestamp → date</h3>
+        <h3 className="text-sm font-medium text-foreground/80">Timestamp → date</h3>
         <div className="flex flex-col sm:flex-row gap-2">
           <input aria-label="Unix timestamp" className={`${inputCls} font-mono`} value={input} onChange={(e) => setInput(e.target.value)} inputMode="numeric" placeholder="1700000000" />
           <Chips<'auto' | 's' | 'ms'> value={unit} onChange={setUnit} color={ACCENT} options={[{ v: 'auto', label: 'Auto' }, { v: 's', label: 'Seconds' }, { v: 'ms', label: 'Milliseconds' }]} />
         </div>
-        {parsed.error && <p className="text-xs text-red-400">{parsed.error}</p>}
+        {parsed.error && <p className="text-xs text-red-600">{parsed.error}</p>}
         {parsed.ms !== null && (
-          <div className="rounded-lg border border-white/10 divide-y divide-white/5">
-            {parsed.guessed && <p className="px-3 py-1.5 text-[11px] text-gray-500">Read as {parsed.guessed}</p>}
+          <div className="rounded-lg border border-border divide-y divide-border">
+            {parsed.guessed && <p className="px-3 py-1.5 text-[11px] text-muted-foreground">Read as {parsed.guessed}</p>}
             <Row label="Your time" value={fmtIn(parsed.ms, Intl.DateTimeFormat().resolvedOptions().timeZone)} />
             <Row label="UTC" value={new Date(parsed.ms).toUTCString()} />
             <Row label="ISO 8601" value={new Date(parsed.ms).toISOString()} />
@@ -143,10 +143,10 @@ function UnixTab({ now }: { now: number }) {
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-gray-200">Date → timestamp <span className="text-xs text-gray-500 font-normal">(your local time)</span></h3>
+        <h3 className="text-sm font-medium text-foreground/80">Date → timestamp <span className="text-xs text-muted-foreground font-normal">(your local time)</span></h3>
         <input aria-label="Date and time" type="datetime-local" step={1} className={inputCls} value={dateStr} onChange={(e) => setDateStr(e.target.value)} style={{ colorScheme: 'dark' }} />
         {fromDate !== null && (
-          <div className="rounded-lg border border-white/10 divide-y divide-white/5">
+          <div className="rounded-lg border border-border divide-y divide-border">
             <Row label="Seconds" value={String(Math.floor(fromDate / 1000))} />
             <Row label="Milliseconds" value={String(fromDate)} />
             <Row label="ISO 8601 (UTC)" value={new Date(fromDate).toISOString()} />
@@ -173,39 +173,39 @@ function ZonesTab({ now }: { now: number }) {
       <datalist id="tt-zones">{zones.map((z) => <option key={z} value={z} />)}</datalist>
       <div className="grid gap-2 sm:grid-cols-2">
         <div>
-          <label htmlFor="tt-when" className="block text-xs text-gray-400 mb-1">Date & time</label>
+          <label htmlFor="tt-when" className="block text-xs text-muted-foreground mb-1">Date & time</label>
           <input id="tt-when" type="datetime-local" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} style={{ colorScheme: 'dark' }} />
         </div>
         <div>
-          <label htmlFor="tt-from" className="block text-xs text-gray-400 mb-1">In time zone</label>
+          <label htmlFor="tt-from" className="block text-xs text-muted-foreground mb-1">In time zone</label>
           <select id="tt-from" className={inputCls} value={fromTz} onChange={(e) => setFromTz(e.target.value)}>
             {zones.indexOf(fromTz) < 0 && <option value={fromTz}>{fromTz}</option>}
             {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
           </select>
         </div>
       </div>
-      <button onClick={() => setWhen(toLocalInput(Date.now(), fromTz))} className="text-xs text-gray-400 hover:text-white">Set to now</button>
+      <button onClick={() => setWhen(toLocalInput(Date.now(), fromTz))} className="text-xs text-muted-foreground hover:text-foreground">Set to now</button>
 
       {instant === null ? (
-        <p className="text-xs text-gray-500">Pick a date and time.</p>
+        <p className="text-xs text-muted-foreground">Pick a date and time.</p>
       ) : (
-        <ul className="rounded-lg border border-white/10 divide-y divide-white/5">
+        <ul className="rounded-lg border border-border divide-y divide-border">
           {list.map((z, i) => {
             const p = zoneParts(instant, z);
             const off = offsetMinutes(instant, z);
             const src = zoneParts(instant, fromTz);
             const dayDiff = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - Date.UTC(src.y, src.mo - 1, src.d)) / 86400000);
             return (
-              <li key={z} className={`flex items-center justify-between gap-2 px-3 py-2 ${i === 0 ? 'bg-white/5' : ''}`}>
+              <li key={z} className={`flex items-center justify-between gap-2 px-3 py-2 ${i === 0 ? 'bg-muted/50' : ''}`}>
                 <div className="min-w-0">
-                  <p className="text-sm text-white truncate">{z.replace(/_/g, ' ')}{z === localTz && <span className="text-[10px] text-gray-500"> · you</span>}</p>
-                  <p className="text-[11px] text-gray-500">{fmtOffset(off)}</p>
+                  <p className="text-sm text-foreground truncate">{z.replace(/_/g, ' ')}{z === localTz && <span className="text-[10px] text-muted-foreground"> · you</span>}</p>
+                  <p className="text-[11px] text-muted-foreground">{fmtOffset(off)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-mono text-white">{pad(p.h)}:{pad(p.mi)}{dayDiff !== 0 && <span className="text-[11px] text-amber-300 ml-1">{dayDiff > 0 ? `+${dayDiff}` : dayDiff} day</span>}</p>
-                  <p className="text-[11px] text-gray-400">{new Intl.DateTimeFormat(undefined, { timeZone: z, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(instant))}</p>
+                  <p className="text-base font-mono text-foreground">{pad(p.h)}:{pad(p.mi)}{dayDiff !== 0 && <span className="text-[11px] text-amber-700 ml-1">{dayDiff > 0 ? `+${dayDiff}` : dayDiff} day</span>}</p>
+                  <p className="text-[11px] text-muted-foreground">{new Intl.DateTimeFormat(undefined, { timeZone: z, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(instant))}</p>
                 </div>
-                {i > 0 && <button onClick={() => setTargets(targets.filter((t) => t !== z))} aria-label={`Remove ${z}`} className="p-1 rounded text-gray-500 hover:text-white"><X className="h-4 w-4" /></button>}
+                {i > 0 && <button onClick={() => setTargets(targets.filter((t) => t !== z))} aria-label={`Remove ${z}`} className="p-1 rounded text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
               </li>
             );
           })}
@@ -224,7 +224,7 @@ function ZonesTab({ now }: { now: number }) {
           className="flex items-center gap-1.5 px-3 rounded-lg text-sm text-white shrink-0" style={{ backgroundColor: ACCENT }}
         ><Plus className="h-4 w-4" />Add</button>
       </div>
-      <p className="text-[11px] text-gray-500">Daylight saving is handled automatically by your browser’s time zone data. Now: {fmtIn(now, fromTz)}</p>
+      <p className="text-[11px] text-muted-foreground">Daylight saving is handled automatically by your browser’s time zone data. Now: {fmtIn(now, fromTz)}</p>
     </div>
   );
 }
@@ -289,34 +289,34 @@ function DiffTab() {
   return (
     <div className="space-y-6">
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-gray-200">Difference between two dates</h3>
+        <h3 className="text-sm font-medium text-foreground/80">Difference between two dates</h3>
         <div className="grid grid-cols-2 gap-2">
-          <div><label htmlFor="tt-a" className="block text-xs text-gray-400 mb-1">From</label><input id="tt-a" type="date" className={inputCls} value={a} onChange={(e) => setA(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
-          <div><label htmlFor="tt-b" className="block text-xs text-gray-400 mb-1">To</label><input id="tt-b" type="date" className={inputCls} value={b} onChange={(e) => setB(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
+          <div><label htmlFor="tt-a" className="block text-xs text-muted-foreground mb-1">From</label><input id="tt-a" type="date" className={inputCls} value={a} onChange={(e) => setA(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
+          <div><label htmlFor="tt-b" className="block text-xs text-muted-foreground mb-1">To</label><input id="tt-b" type="date" className={inputCls} value={b} onChange={(e) => setB(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
         </div>
         {diff && (
-          <div className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-1">
-            <p className="text-2xl font-semibold text-white">{diff.days.toLocaleString()} day{diff.days === 1 ? '' : 's'}{diff.sign < 0 && <span className="text-xs text-gray-500 font-normal"> (To is before From)</span>}</p>
-            <p className="text-sm text-gray-300">{[diff.years && `${diff.years} year${diff.years > 1 ? 's' : ''}`, diff.months && `${diff.months} month${diff.months > 1 ? 's' : ''}`, `${diff.d} day${diff.d === 1 ? '' : 's'}`].filter(Boolean).join(', ')}</p>
-            <p className="text-xs text-gray-400">{diff.weeks} weeks and {diff.remDays} days · {diff.weekdays.toLocaleString()} weekdays (Mon–Fri) · {(diff.days * 24).toLocaleString()} hours</p>
-            <p className="text-[11px] text-gray-500">The end date is not counted.</p>
+          <div className="rounded-lg border border-border bg-muted/50 p-3 space-y-1">
+            <p className="text-2xl font-semibold text-foreground">{diff.days.toLocaleString()} day{diff.days === 1 ? '' : 's'}{diff.sign < 0 && <span className="text-xs text-muted-foreground font-normal"> (To is before From)</span>}</p>
+            <p className="text-sm text-foreground/80">{[diff.years && `${diff.years} year${diff.years > 1 ? 's' : ''}`, diff.months && `${diff.months} month${diff.months > 1 ? 's' : ''}`, `${diff.d} day${diff.d === 1 ? '' : 's'}`].filter(Boolean).join(', ')}</p>
+            <p className="text-xs text-muted-foreground">{diff.weeks} weeks and {diff.remDays} days · {diff.weekdays.toLocaleString()} weekdays (Mon–Fri) · {(diff.days * 24).toLocaleString()} hours</p>
+            <p className="text-[11px] text-muted-foreground">The end date is not counted.</p>
           </div>
         )}
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-medium text-gray-200">Add or subtract time</h3>
+        <h3 className="text-sm font-medium text-foreground/80">Add or subtract time</h3>
         <div className="grid grid-cols-2 sm:grid-cols-[1fr_100px_120px] gap-2">
-          <div className="col-span-2 sm:col-span-1"><label htmlFor="tt-base" className="block text-xs text-gray-400 mb-1">Start date</label><input id="tt-base" type="date" className={inputCls} value={base} onChange={(e) => setBase(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
-          <div><label htmlFor="tt-amt" className="block text-xs text-gray-400 mb-1">Amount (− to subtract)</label><input id="tt-amt" type="number" className={inputCls} value={amount} onChange={(e) => setAmount(Number(e.target.value))} /></div>
-          <div><label htmlFor="tt-unit" className="block text-xs text-gray-400 mb-1">Unit</label>
+          <div className="col-span-2 sm:col-span-1"><label htmlFor="tt-base" className="block text-xs text-muted-foreground mb-1">Start date</label><input id="tt-base" type="date" className={inputCls} value={base} onChange={(e) => setBase(e.target.value)} style={{ colorScheme: 'dark' }} /></div>
+          <div><label htmlFor="tt-amt" className="block text-xs text-muted-foreground mb-1">Amount (− to subtract)</label><input id="tt-amt" type="number" className={inputCls} value={amount} onChange={(e) => setAmount(Number(e.target.value))} /></div>
+          <div><label htmlFor="tt-unit" className="block text-xs text-muted-foreground mb-1">Unit</label>
             <select id="tt-unit" className={inputCls} value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)}>
               <option value="days">Days</option><option value="weeks">Weeks</option><option value="months">Months</option><option value="years">Years</option>
             </select>
           </div>
         </div>
-        {unit === 'days' && <label className="flex items-center gap-2 text-xs text-gray-400"><input type="checkbox" checked={businessOnly} onChange={(e) => setBusinessOnly(e.target.checked)} />Count business days only (skip Sat & Sun)</label>}
-        {added && <p className="rounded-lg border border-white/10 bg-white/5 p-3 text-lg text-white">{fmtDay(added)}</p>}
+        {unit === 'days' && <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={businessOnly} onChange={(e) => setBusinessOnly(e.target.checked)} />Count business days only (skip Sat & Sun)</label>}
+        {added && <p className="rounded-lg border border-border bg-muted/50 p-3 text-lg text-foreground">{fmtDay(added)}</p>}
       </section>
     </div>
   );

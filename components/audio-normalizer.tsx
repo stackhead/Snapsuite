@@ -53,22 +53,22 @@ export function AudioNormalizer() {
       <ToolHeader icon={Gauge} color={ACCENT} title="Audio Normalizer" sub="Make audio the right loudness for social, podcasts or broadcast. Videos keep their picture untouched." />
 
       <DropZone accept="audio/*,video/*" label="Upload audio or video" color={ACCENT} onFiles={(f) => { setFile(f[0]); setResult(null); }}>
-        {file ? <p className="text-sm text-gray-300 break-all">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
+        {file ? <p className="text-sm text-foreground/80 break-all">{file.name} · {formatBytes(file.size)} — click to change</p> : undefined}
       </DropZone>
 
       {file && (
         <div className="space-y-4">
           <div className="space-y-1">
-            <p className="text-xs text-gray-400">Loudness target</p>
+            <p className="text-xs text-muted-foreground">Loudness target</p>
             <Chips value={target} onChange={setTarget} color={ACCENT} options={TARGETS.map(({ v, label }) => ({ v, label }))} />
-            <p className="text-xs text-gray-500">{TARGETS.find((t) => t.v === target)?.hint}</p>
+            <p className="text-xs text-muted-foreground">{TARGETS.find((t) => t.v === target)?.hint}</p>
           </div>
 
           {isVideo ? (
-            <p className="text-xs text-gray-400">Video detected: the picture is copied as-is, only the sound is adjusted.</p>
+            <p className="text-xs text-muted-foreground">Video detected: the picture is copied as-is, only the sound is adjusted.</p>
           ) : (
             <div className="space-y-1">
-              <p className="text-xs text-gray-400">Output format</p>
+              <p className="text-xs text-muted-foreground">Output format</p>
               <Chips value={format} onChange={setFormat} color={ACCENT} options={[
                 { v: 'mp3', label: 'MP3' }, { v: 'wav', label: 'WAV' },
               ]} />
@@ -82,12 +82,12 @@ export function AudioNormalizer() {
       )}
 
       {result && (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-3">
           {isVideoResult
             ? <video src={result.url} controls className="w-full max-h-80 rounded bg-black" aria-label="Normalised video" />
             : <audio src={result.url} controls className="w-full" aria-label="Normalised audio" />}
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-gray-400">{formatBytes(result.blob.size)} · {target} LUFS, peaks under -1.5 dBTP</p>
+            <p className="text-xs text-muted-foreground">{formatBytes(result.blob.size)} · {target} LUFS, peaks under -1.5 dBTP</p>
             <button onClick={() => downloadBlob(result.blob, result.name)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white shrink-0" style={{ backgroundColor: ACCENT }}>
               <Download className="h-4 w-4" />Download
             </button>

@@ -70,11 +70,11 @@ export function RegexTester() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
           <SearchCode className="h-5 w-5" style={{ color: ACCENT }} />
           Regex Tester
         </h2>
-        <p className="text-sm text-gray-400 mt-1">Test regular expressions with live match highlighting.</p>
+        <p className="text-sm text-muted-foreground mt-1">Test regular expressions with live match highlighting.</p>
       </div>
 
       {/* Pattern + Flags */}
@@ -84,7 +84,7 @@ export function RegexTester() {
             value={pattern}
             onChange={e => setPattern(e.target.value)}
             placeholder="Enter regex pattern…"
-            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors font-mono"
+            className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors font-mono"
             onFocus={e => (e.currentTarget.style.borderColor = `${ACCENT}40`)}
             onBlur={e => (e.currentTarget.style.borderColor = '')}
           />
@@ -98,7 +98,7 @@ export function RegexTester() {
               style={
                 activeFlags.has(f)
                   ? { backgroundColor: `${ACCENT}20`, color: ACCENT, borderColor: `${ACCENT}50` }
-                  : { backgroundColor: 'transparent', color: '#6b7280', borderColor: 'rgba(255,255,255,0.1)' }
+                  : { backgroundColor: 'transparent', color: '#6b7280', borderColor: 'hsl(var(--border))' }
               }
             >
               {f}
@@ -108,18 +108,18 @@ export function RegexTester() {
       </div>
 
       {regexError && (
-        <p className="text-xs text-red-400 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">{regexError}</p>
+        <p className="text-xs text-red-600 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2">{regexError}</p>
       )}
 
       {/* Test string */}
       <div>
-        <label className="text-xs text-gray-400 uppercase tracking-wider mb-1.5 block">Test String</label>
+        <label className="text-xs text-muted-foreground uppercase tracking-wider mb-1.5 block">Test String</label>
         <textarea
           value={testString}
           onChange={e => setTestString(e.target.value)}
           rows={5}
           placeholder="Enter test string…"
-          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors resize-none"
+          className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors resize-none"
           onFocus={e => (e.currentTarget.style.borderColor = `${ACCENT}40`)}
           onBlur={e => (e.currentTarget.style.borderColor = '')}
         />
@@ -156,10 +156,10 @@ export function RegexTester() {
 
           {/* Highlighted preview */}
           {testString && (
-            <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-              <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Preview</p>
+            <div className="bg-muted/50 rounded-xl p-3 border border-border">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Preview</p>
               <p
-                className="text-sm text-white font-mono whitespace-pre-wrap break-all"
+                className="text-sm text-foreground font-mono whitespace-pre-wrap break-all"
                 dangerouslySetInnerHTML={{ __html: highlighted }}
               />
             </div>

@@ -84,17 +84,17 @@ export function ImageSplitter() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label htmlFor="is-rows" className="text-xs text-gray-400">Rows: {rows}</label>
+              <label htmlFor="is-rows" className="text-xs text-muted-foreground">Rows: {rows}</label>
               <input id="is-rows" type="range" min={1} max={10} value={rows} onChange={(e) => setRows(+e.target.value)} className="w-full" />
             </div>
             <div className="space-y-1">
-              <label htmlFor="is-cols" className="text-xs text-gray-400">Columns: {cols}</label>
+              <label htmlFor="is-cols" className="text-xs text-muted-foreground">Columns: {cols}</label>
               <input id="is-cols" type="range" min={1} max={10} value={cols} onChange={(e) => setCols(+e.target.value)} className="w-full" />
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Chips value={fmt} onChange={setFmt} color={ACCENT} options={[{ v: 'png', label: 'PNG' }, { v: 'jpg', label: 'JPG' }]} />
-            {dims && <span className="text-xs text-gray-400">{rows * cols} tiles, about {tw}×{th}px each</span>}
+            {dims && <span className="text-xs text-muted-foreground">{rows * cols} tiles, about {tw}×{th}px each</span>}
           </div>
           <ActionButton onClick={split} busy={busy} disabled={rows * cols < 2} busyText="Cutting…" color={ACCENT}><Scissors className="h-4 w-4" />Split into {rows * cols} tiles</ActionButton>
 
@@ -102,19 +102,19 @@ export function ImageSplitter() {
             <div className="space-y-3">
               <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                 {tiles.map((t) => (
-                  <button key={t.url} onClick={() => downloadBlob(t.blob, nameOf(t))} className="group relative rounded overflow-hidden border border-white/10" aria-label={`Download tile row ${t.r + 1} column ${t.c + 1}`}>
+                  <button key={t.url} onClick={() => downloadBlob(t.blob, nameOf(t))} className="group relative rounded overflow-hidden border border-border" aria-label={`Download tile row ${t.r + 1} column ${t.c + 1}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={t.url} alt="" className="w-full h-auto block" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity">
-                      <Download className="h-4 w-4 text-white" />
+                      <Download className="h-4 w-4 text-foreground" />
                     </span>
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-gray-500">Tap a tile to download it. For an Instagram grid, post the last tile first.</p>
+              <p className="text-xs text-muted-foreground">Tap a tile to download it. For an Instagram grid, post the last tile first.</p>
               <button
                 onClick={() => tiles.forEach((t, i) => setTimeout(() => downloadBlob(t.blob, nameOf(t)), i * 300))}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-200 bg-white/10 hover:bg-white/15"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-foreground/80 bg-muted hover:bg-muted"
               >
                 <Download className="h-4 w-4" />Download all {tiles.length}
               </button>

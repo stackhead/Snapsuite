@@ -139,9 +139,9 @@ export function PdfOcr() {
       {!pdf ? (
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose a scanned PDF" />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-          <span className="text-sm text-gray-300 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
-          <button onClick={() => { if (!busy) { setPdf(null); setStatus([]); setTexts([]); } }} disabled={busy} className="text-gray-400 hover:text-white disabled:opacity-30" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+          <span className="text-sm text-foreground/80 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages</span>
+          <button onClick={() => { if (!busy) { setPdf(null); setStatus([]); setTexts([]); } }} disabled={busy} className="text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -149,19 +149,19 @@ export function PdfOcr() {
         <>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">Language</p>
+              <p className="text-xs text-muted-foreground">Language</p>
               <Chips value={lang} onChange={setLang} color={ACCENT} options={[{ v: 'eng', label: 'English' }, { v: 'urd', label: 'Urdu' }, { v: 'eng+urd', label: 'Both' }]} />
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400">Scan resolution</p>
+              <p className="text-xs text-muted-foreground">Scan resolution</p>
               <Chips value={dpi} onChange={setDpi} color={ACCENT} options={[{ v: '200', label: '200 dpi (faster)' }, { v: '300', label: '300 dpi (small text)' }]} />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-300">
+          <label className="flex items-center gap-2 text-sm text-foreground/80">
             <input type="checkbox" className="h-4 w-4 accent-lime-500" checked={skipText} onChange={(e) => setSkipText(e.target.checked)} />
             Skip pages that already have text
           </label>
-          <p className="text-xs text-gray-500">Pages keep their original look; an invisible text layer is added on top. The first run downloads the language data (a few MB).</p>
+          <p className="text-xs text-muted-foreground">Pages keep their original look; an invisible text layer is added on top. The first run downloads the language data (a few MB).</p>
 
           <div className="flex gap-2">
             <div className="flex-1">
@@ -169,36 +169,36 @@ export function PdfOcr() {
                 <ScanSearch className="h-4 w-4" />Make searchable PDF
               </ActionButton>
             </div>
-            {busy && <button onClick={() => (cancel.current = true)} className="px-4 rounded-lg text-sm text-gray-300 border border-white/15">Stop</button>}
+            {busy && <button onClick={() => (cancel.current = true)} className="px-4 rounded-lg text-sm text-foreground/80 border border-input">Stop</button>}
           </div>
 
           {status.some((s) => s.state !== 'waiting') && (
             <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Progress per page">
               {status.map((s, i) => (
-                <li key={i} className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-xs">
-                  <div className="flex items-center gap-1.5 text-gray-200">
-                    {s.state === 'done' ? <Check className="h-3.5 w-3.5 text-lime-400" /> : s.state === 'reading' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-lime-400" /> : s.state === 'skipped' ? <FileText className="h-3.5 w-3.5 text-gray-400" /> : <Minus className="h-3.5 w-3.5 text-gray-600" />}
+                <li key={i} className="rounded-lg border border-border bg-muted/50 px-2.5 py-2 text-xs">
+                  <div className="flex items-center gap-1.5 text-foreground/80">
+                    {s.state === 'done' ? <Check className="h-3.5 w-3.5 text-lime-600" /> : s.state === 'reading' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-lime-600" /> : s.state === 'skipped' ? <FileText className="h-3.5 w-3.5 text-muted-foreground" /> : <Minus className="h-3.5 w-3.5 text-muted-foreground/80" />}
                     Page {i + 1}
-                    {s.state === 'reading' && <span className="ml-auto text-gray-400">{s.pct}%</span>}
+                    {s.state === 'reading' && <span className="ml-auto text-muted-foreground">{s.pct}%</span>}
                   </div>
-                  <div className="mt-1.5 h-1 rounded bg-white/10 overflow-hidden" role="progressbar" aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Page ${i + 1} progress`}>
+                  <div className="mt-1.5 h-1 rounded bg-muted overflow-hidden" role="progressbar" aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Page ${i + 1} progress`}>
                     <div className="h-full bg-lime-500 transition-all" style={{ width: `${s.pct}%` }} />
                   </div>
-                  {s.note && <p className="mt-1 text-gray-500 truncate">{s.note}</p>}
+                  {s.note && <p className="mt-1 text-muted-foreground truncate">{s.note}</p>}
                 </li>
               ))}
             </ol>
           )}
 
           {result && (
-            <button onClick={() => downloadBlob(result.blob, result.name)} className="w-full flex items-center justify-center gap-2 rounded-lg py-2 text-sm text-gray-200 border border-white/15 hover:bg-white/5">
+            <button onClick={() => downloadBlob(result.blob, result.name)} className="w-full flex items-center justify-center gap-2 rounded-lg py-2 text-sm text-foreground/80 border border-input hover:bg-muted/50">
               <Download className="h-4 w-4" />Download again
             </button>
           )}
 
           {texts.length > 0 && (
             <div className="space-y-2">
-              <label htmlFor="ocr-text" className="text-xs text-gray-400">All recognised text</label>
+              <label htmlFor="ocr-text" className="text-xs text-muted-foreground">All recognised text</label>
               <textarea id="ocr-text" dir="auto" readOnly className={`${inputCls} min-h-[200px] font-mono text-[13px]`} value={allText} />
               <div className="flex gap-2">
                 <button onClick={async () => { await navigator.clipboard.writeText(texts.join('\n\n')); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
@@ -206,7 +206,7 @@ export function PdfOcr() {
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? 'Copied' : 'Copy all text'}
                 </button>
                 <button onClick={() => downloadBlob(new Blob([allText], { type: 'text/plain;charset=utf-8' }), `${baseName(pdf.name)}.txt`)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-gray-200 border border-white/15"><Download className="h-4 w-4" />.txt</button>
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-foreground/80 border border-input"><Download className="h-4 w-4" />.txt</button>
               </div>
             </div>
           )}

@@ -138,32 +138,32 @@ export function FileEncrypt() {
       <Chips<Mode> value={mode} onChange={(m) => { setMode(m); setError(''); setDone(''); }} color={ACCENT} options={[{ v: 'encrypt', label: 'Encrypt' }, { v: 'decrypt', label: 'Decrypt' }]} />
 
       {file ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-          <div className="min-w-0"><p className="text-sm text-white truncate">{file.name}</p><p className="text-xs text-gray-500">{formatBytes(file.size)}</p></div>
-          <button onClick={() => { setFile(null); setDone(''); setError(''); }} aria-label="Remove file" className="p-1 rounded text-gray-400 hover:text-white hover:bg-white/10"><X className="h-4 w-4" /></button>
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
+          <div className="min-w-0"><p className="text-sm text-foreground truncate">{file.name}</p><p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p></div>
+          <button onClick={() => { setFile(null); setDone(''); setError(''); }} aria-label="Remove file" className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
       ) : (
         <DropZone accept={mode === 'decrypt' ? '.snapenc,application/octet-stream' : '*/*'} onFiles={(f) => pick(f[0])} label={mode === 'encrypt' ? 'Choose a file to encrypt' : 'Choose a .snapenc file to decrypt'} color={ACCENT} />
       )}
 
       <div className="space-y-2">
-        <label htmlFor="fe-pw" className="block text-xs text-gray-400">Password</label>
+        <label htmlFor="fe-pw" className="block text-xs text-muted-foreground">Password</label>
         <div className="relative">
           <input id="fe-pw" type={show ? 'text' : 'password'} className={`${inputCls} pr-10`} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'encrypt' ? 'new-password' : 'current-password'} onKeyDown={(e) => e.key === 'Enter' && run()} />
-          <button onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+          <button onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
         </div>
         {mode === 'encrypt' && (
           <>
             {pw && (
               <div className="flex items-center gap-2">
-                <div className="h-1.5 flex-1 rounded bg-white/10 overflow-hidden"><div className="h-full" style={{ width: `${st.pct}%`, backgroundColor: st.color }} /></div>
+                <div className="h-1.5 flex-1 rounded bg-muted overflow-hidden"><div className="h-full" style={{ width: `${st.pct}%`, backgroundColor: st.color }} /></div>
                 <span className="text-[11px]" style={{ color: st.color }}>{st.label}</span>
               </div>
             )}
-            {pw && pw.length < 8 && <p className="text-[11px] text-amber-400">Use at least 8 characters (a short sentence is best).</p>}
-            <label htmlFor="fe-pw2" className="block text-xs text-gray-400 pt-1">Repeat password</label>
+            {pw && pw.length < 8 && <p className="text-[11px] text-amber-600">Use at least 8 characters (a short sentence is best).</p>}
+            <label htmlFor="fe-pw2" className="block text-xs text-muted-foreground pt-1">Repeat password</label>
             <input id="fe-pw2" type={show ? 'text' : 'password'} className={`${inputCls} ${mismatch ? 'border-red-400/50' : ''}`} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" onKeyDown={(e) => e.key === 'Enter' && run()} />
-            {mismatch && <p className="text-[11px] text-red-400">Passwords don’t match.</p>}
+            {mismatch && <p className="text-[11px] text-red-600">Passwords don’t match.</p>}
           </>
         )}
       </div>
@@ -179,10 +179,10 @@ export function FileEncrypt() {
         {mode === 'encrypt' ? 'Encrypt & download' : 'Decrypt & download'}
       </ActionButton>
 
-      {error && <p className="text-xs text-red-400 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2" role="alert">{error}</p>}
-      {done && <p className="flex items-center gap-2 text-xs text-green-300 bg-green-400/10 border border-green-400/20 rounded-lg px-3 py-2"><ShieldCheck className="h-4 w-4" />{done}</p>}
+      {error && <p className="text-xs text-red-600 bg-red-400/10 border border-red-400/20 rounded-lg px-3 py-2" role="alert">{error}</p>}
+      {done && <p className="flex items-center gap-2 text-xs text-green-700 bg-green-400/10 border border-green-400/20 rounded-lg px-3 py-2"><ShieldCheck className="h-4 w-4" />{done}</p>}
 
-      <p className="text-[11px] text-gray-500">Key: PBKDF2-SHA256 with {ITERATIONS.toLocaleString()} rounds and a random salt → AES-256-GCM with a random IV. Encrypted files end in .snapenc and can only be opened here with the same password.</p>
+      <p className="text-[11px] text-muted-foreground">Key: PBKDF2-SHA256 with {ITERATIONS.toLocaleString()} rounds and a random salt → AES-256-GCM with a random IV. Encrypted files end in .snapenc and can only be opened here with the same password.</p>
     </div>
   );
 }

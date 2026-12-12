@@ -221,10 +221,10 @@ export function PdfToImages() {
       {!file ? (
         <DropZone accept="application/pdf,.pdf" onFiles={load} label="Choose a PDF" color={ACCENT} />
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <FileImage className="h-4 w-4 shrink-0" style={{ color: ACCENT }} />
-          <span className="text-sm text-gray-300 flex-1 truncate">{file.name} · {formatBytes(file.size)}{thumbs.length ? ` · ${thumbs.length} page${thumbs.length === 1 ? '' : 's'}` : ''}</span>
-          <button onClick={reset} aria-label="Remove PDF" className="text-gray-500 hover:text-red-400"><X className="h-4 w-4" /></button>
+          <span className="text-sm text-foreground/80 flex-1 truncate">{file.name} · {formatBytes(file.size)}{thumbs.length ? ` · ${thumbs.length} page${thumbs.length === 1 ? '' : 's'}` : ''}</span>
+          <button onClick={reset} aria-label="Remove PDF" className="text-muted-foreground hover:text-red-600"><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -232,21 +232,21 @@ export function PdfToImages() {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400" id="pti-fmt">Format</p>
+              <p className="text-xs text-muted-foreground" id="pti-fmt">Format</p>
               <div role="group" aria-labelledby="pti-fmt">
                 <Chips value={fmt} onChange={(v) => { setFmt(v); clearImages(); }} color={ACCENT} options={[{ v: 'png', label: 'PNG (sharp, larger)' }, { v: 'jpg', label: 'JPG (smaller)' }]} />
               </div>
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-400" id="pti-scale">Scale</p>
+              <p className="text-xs text-muted-foreground" id="pti-scale">Scale</p>
               <div role="group" aria-labelledby="pti-scale">
                 <Chips value={scale} onChange={(v) => { setScale(v); clearImages(); }} color={ACCENT} options={[{ v: '1', label: '1× (72 DPI)' }, { v: '2', label: '2× (144 DPI)' }, { v: '3', label: '3× (216 DPI)' }]} />
               </div>
             </div>
           </div>
           {fmt === 'jpg' && (
-            <label className="block space-y-1 text-xs text-gray-400">
-              JPG quality: <span className="text-white">{quality}%</span>
+            <label className="block space-y-1 text-xs text-muted-foreground">
+              JPG quality: <span className="text-foreground">{quality}%</span>
               <input type="range" min={40} max={100} step={5} value={quality} onChange={(e) => { setQuality(+e.target.value); clearImages(); }} className="w-full" style={{ accentColor: ACCENT }} />
             </label>
           )}
@@ -256,8 +256,8 @@ export function PdfToImages() {
           </ActionButton>
 
           {images.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-              <span className="text-sm text-gray-300 flex-1">{images.length} image{images.length === 1 ? '' : 's'} · {formatBytes(total)}</span>
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+              <span className="text-sm text-foreground/80 flex-1">{images.length} image{images.length === 1 ? '' : 's'} · {formatBytes(total)}</span>
               <button onClick={downloadAll} className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-white" style={{ backgroundColor: ACCENT }}>
                 {images.length > 1 ? <FileArchive className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
                 {images.length > 1 ? 'Download all (.zip)' : 'Download'}
@@ -265,23 +265,23 @@ export function PdfToImages() {
             </div>
           )}
 
-          {loading && !thumbs.length && <p className="text-sm text-gray-400">Reading PDF…</p>}
+          {loading && !thumbs.length && <p className="text-sm text-muted-foreground">Reading PDF…</p>}
 
           {shown.length > 0 && (
             <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {shown.map((src, i) => {
                 const im = images[i];
                 return (
-                  <li key={i} className="flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#0B0F19]">
-                    <div className="flex aspect-[1/1.3] items-center justify-center bg-white/[0.03] p-1.5">
+                  <li key={i} className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
+                    <div className="flex aspect-[1/1.3] items-center justify-center bg-muted/50 p-1.5">
                       <img src={src} alt={`Page ${i + 1}`} className="max-h-full max-w-full object-contain shadow" />
                     </div>
-                    <div className="flex items-center gap-1 border-t border-white/10 px-2 py-1.5">
-                      <span className="flex-1 truncate text-[11px] text-gray-400">
+                    <div className="flex items-center gap-1 border-t border-border px-2 py-1.5">
+                      <span className="flex-1 truncate text-[11px] text-muted-foreground">
                         {im ? `${im.w}×${im.h} · ${formatBytes(im.blob.size)}` : `Page ${i + 1}`}
                       </span>
                       {im && (
-                        <button onClick={() => downloadBlob(im.blob, nameFor(im.page))} aria-label={`Download page ${im.page}`} className="rounded p-1 text-gray-400 hover:bg-white/10 hover:text-white">
+                        <button onClick={() => downloadBlob(im.blob, nameFor(im.page))} aria-label={`Download page ${im.page}`} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
                           <Download className="h-3.5 w-3.5" />
                         </button>
                       )}
@@ -291,7 +291,7 @@ export function PdfToImages() {
               })}
             </ul>
           )}
-          {loading && thumbs.length > 0 && <p className="text-xs text-gray-500">Loading pages… {thumbs.length}</p>}
+          {loading && thumbs.length > 0 && <p className="text-xs text-muted-foreground">Loading pages… {thumbs.length}</p>}
         </>
       )}
     </div>

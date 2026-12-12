@@ -59,11 +59,11 @@ export function PomodoroTimer() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-          <Timer className="h-5 w-5 text-red-400" />
+        <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+          <Timer className="h-5 w-5 text-red-600" />
           Pomodoro Timer
         </h2>
-        <p className="text-sm text-gray-400 mt-1">25 min focus · 5 min break</p>
+        <p className="text-sm text-muted-foreground mt-1">25 min focus · 5 min break</p>
       </div>
 
       <div className="flex gap-2">
@@ -72,7 +72,7 @@ export function PomodoroTimer() {
             key={m}
             onClick={() => switchMode(m)}
             className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all border ${
-              mode === m ? 'text-white' : 'text-gray-400 border-white/10 bg-white/5 hover:bg-white/10'
+              mode === m ? 'text-foreground' : 'text-muted-foreground border-border bg-muted/50 hover:bg-muted'
             }`}
             style={mode === m ? { backgroundColor: `${color}25`, borderColor: `${color}60`, color } : {}}
           >
@@ -84,7 +84,7 @@ export function PomodoroTimer() {
       <div className="flex flex-col items-center gap-6">
         <div className="relative">
           <svg width="148" height="148" className="-rotate-90">
-            <circle cx="74" cy="74" r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="8" />
+            <circle cx="74" cy="74" r={r} fill="none" stroke="hsl(var(--muted) / 0.5)" strokeWidth="8" />
             <circle
               cx="74" cy="74" r={r}
               fill="none"
@@ -97,21 +97,21 @@ export function PomodoroTimer() {
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-4xl font-bold text-white tabular-nums">{mins}:{secs}</span>
-            <span className="text-xs text-gray-500 mt-1">{mode === 'work' ? 'Focus' : 'Break'}</span>
+            <span className="text-4xl font-bold text-foreground tabular-nums">{mins}:{secs}</span>
+            <span className="text-xs text-muted-foreground mt-1">{mode === 'work' ? 'Focus' : 'Break'}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={reset}
-            className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-3 rounded-full bg-muted/50 border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <RotateCcw className="h-5 w-5" />
           </button>
           <button
             onClick={() => setRunning(r => !r)}
-            className="px-8 py-3 rounded-full font-semibold text-white transition-all hover:opacity-90 flex items-center"
+            className="px-8 py-3 rounded-full font-semibold text-foreground transition-all hover:opacity-90 flex items-center"
             style={{ backgroundColor: color }}
           >
             {running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
@@ -120,7 +120,7 @@ export function PomodoroTimer() {
       </div>
 
       {sessions > 0 && (
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-muted-foreground">
           {sessions} session{sessions > 1 ? 's' : ''} completed 🎉
         </p>
       )}

@@ -80,8 +80,8 @@ export function ImageBgRemove() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-white font-semibold text-lg">Background Remove</h2>
-        <p className="text-gray-400 text-sm mt-0.5">AI-powered background removal — runs in your browser</p>
+        <h2 className="text-foreground font-semibold text-lg">Background Remove</h2>
+        <p className="text-muted-foreground text-sm mt-0.5">AI-powered background removal — runs in your browser</p>
       </div>
 
       {/* Mode toggle */}
@@ -92,8 +92,8 @@ export function ImageBgRemove() {
             onClick={() => { setMode(m); setResultUrl(''); }}
             className="flex-1 py-2 rounded-lg text-sm font-medium transition-colors border"
             style={{
-              backgroundColor: mode === m ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.04)',
-              borderColor: mode === m ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.1)',
+              backgroundColor: mode === m ? 'rgba(16,185,129,0.15)' : 'hsl(var(--muted) / 0.5)',
+              borderColor: mode === m ? 'rgba(16,185,129,0.4)' : 'hsl(var(--border))',
               color: mode === m ? 'rgb(52,211,153)' : '#9ca3af',
             }}
           >
@@ -104,7 +104,7 @@ export function ImageBgRemove() {
 
       {mode === 'white' && (
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs text-gray-500">
+          <div className="flex justify-between text-xs text-muted-foreground">
             <span>Threshold (how white counts as background)</span>
             <span>{threshold}</span>
           </div>
@@ -113,7 +113,7 @@ export function ImageBgRemove() {
             onChange={e => { setThreshold(Number(e.target.value)); setResultUrl(''); }}
             className="w-full accent-emerald-500"
           />
-          <div className="flex justify-between text-xs text-gray-600">
+          <div className="flex justify-between text-xs text-muted-foreground/80">
             <span>Strict (only pure white)</span>
             <span>Loose (light grays too)</span>
           </div>
@@ -121,7 +121,7 @@ export function ImageBgRemove() {
       )}
 
       <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-colors"
+        className="border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-colors"
         onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) handleFile(f); }}
         onDragOver={e => e.preventDefault()}
         onClick={() => !isProcessing && inputRef.current?.click()}
@@ -130,13 +130,13 @@ export function ImageBgRemove() {
           <div className="flex flex-col items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={originalUrl} alt="Original" className="max-h-32 max-w-full object-contain rounded" />
-            <p className="text-gray-500 text-xs">{fileName} — click to change</p>
+            <p className="text-muted-foreground text-xs">{fileName} — click to change</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <Wand2 className="h-8 w-8 text-gray-500" />
-            <p className="text-gray-400 text-sm">Drop image or click to upload</p>
-            <p className="text-gray-600 text-xs">First run downloads AI model (~40 MB, cached)</p>
+            <Wand2 className="h-8 w-8 text-muted-foreground" />
+            <p className="text-muted-foreground text-sm">Drop image or click to upload</p>
+            <p className="text-muted-foreground/80 text-xs">First run downloads AI model (~40 MB, cached)</p>
           </div>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }} />
@@ -151,8 +151,8 @@ export function ImageBgRemove() {
 
       {resultUrl && (
         <div className="space-y-3">
-          <p className="text-xs text-gray-400 font-medium uppercase tracking-widest">Result</p>
-          <div className="rounded-xl overflow-hidden border border-white/10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjNDA0MDQwIi8+PHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiM0MDQwNDAiLz48cmVjdCB4PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMmEyYTJhIi8+PHJlY3QgeT0iMTAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzJhMmEyYSIvPjwvc3ZnPg==')] bg-repeat">
+          <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Result</p>
+          <div className="rounded-xl overflow-hidden border border-border bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjNDA0MDQwIi8+PHJlY3QgeD0iMTAiIHk9IjEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiM0MDQwNDAiLz48cmVjdCB4PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMmEyYTJhIi8+PHJlY3QgeT0iMTAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzJhMmEyYSIvPjwvc3ZnPg==')] bg-repeat">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={resultUrl} alt="Result" className="w-full object-contain max-h-64" />
           </div>

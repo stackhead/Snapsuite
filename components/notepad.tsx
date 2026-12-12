@@ -52,25 +52,25 @@ export function Notepad() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-            <StickyNote className="h-5 w-5 text-yellow-400" />
+          <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+            <StickyNote className="h-5 w-5 text-yellow-600" />
             Quick Notes
           </h2>
-          <p className="text-sm text-gray-400 mt-1">Saved locally in your browser</p>
+          <p className="text-sm text-muted-foreground mt-1">Saved locally in your browser</p>
         </div>
         <button
           onClick={newNote}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-yellow-300 bg-yellow-500/15 border border-yellow-500/25 hover:bg-yellow-500/25 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-yellow-700 bg-yellow-500/15 border border-yellow-500/25 hover:bg-yellow-500/25 transition-colors"
         >
           <Plus className="h-4 w-4" /> New
         </button>
       </div>
 
       {notes.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-12 text-muted-foreground">
           <StickyNote className="h-10 w-10 mx-auto mb-2 opacity-30" />
           <p className="text-sm">No notes yet</p>
-          <button onClick={newNote} className="mt-3 text-yellow-400 text-sm hover:underline">
+          <button onClick={newNote} className="mt-3 text-yellow-600 text-sm hover:underline">
             Create your first note
           </button>
         </div>
@@ -84,12 +84,12 @@ export function Notepad() {
                 onClick={() => setActiveId(n.id)}
                 className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors ${
                   activeId === n.id
-                    ? 'bg-yellow-500/15 text-yellow-300 border border-yellow-500/25'
-                    : 'text-gray-400 hover:bg-white/5 border border-transparent'
+                    ? 'bg-yellow-500/15 text-yellow-700 border border-yellow-500/25'
+                    : 'text-muted-foreground hover:bg-muted/50 border border-transparent'
                 }`}
               >
                 <p className="font-medium truncate">{n.title || 'Untitled'}</p>
-                <p className="text-gray-600 truncate mt-0.5">{n.body.substring(0, 28) || '…'}</p>
+                <p className="text-muted-foreground/80 truncate mt-0.5">{n.body.substring(0, 28) || '…'}</p>
               </button>
             ))}
           </div>
@@ -99,25 +99,25 @@ export function Notepad() {
             <div className="flex-1 flex flex-col gap-2 min-w-0">
               <div className="flex gap-2 items-center">
                 <input
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-yellow-500/40 transition-colors"
+                  className="flex-1 bg-muted/50 border border-border rounded-lg px-3 py-1.5 text-sm text-foreground focus:outline-none focus:border-yellow-500/40 transition-colors"
                   value={active.title}
                   onChange={e => updateNote(active.id, 'title', e.target.value)}
                   placeholder="Title"
                 />
                 <button
                   onClick={() => deleteNote(active.id)}
-                  className="text-gray-600 hover:text-red-400 transition-colors p-1"
+                  className="text-muted-foreground/80 hover:text-red-600 transition-colors p-1"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
               <textarea
-                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500/40 resize-none transition-colors"
+                className="flex-1 bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-yellow-500/40 resize-none transition-colors"
                 value={active.body}
                 onChange={e => updateNote(active.id, 'body', e.target.value)}
                 placeholder="Start typing…"
               />
-              <p className="text-xs text-gray-600 text-right">
+              <p className="text-xs text-muted-foreground/80 text-right">
                 {active.body.split(/\s+/).filter(Boolean).length} words · {active.body.length} chars
               </p>
             </div>

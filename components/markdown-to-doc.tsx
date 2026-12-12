@@ -357,12 +357,12 @@ export function MarkdownToDoc() {
         <div className="md:hidden" role="group" aria-label="Show">
           <Chips value={pane} onChange={setPane} color={ACCENT} options={[{ v: 'write', label: 'Write' }, { v: 'preview', label: 'Preview' }]} />
         </div>
-        <span className="text-xs text-gray-500">{words} word{words === 1 ? '' : 's'}</span>
-        <label className="ml-auto flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/10">
+        <span className="text-xs text-muted-foreground">{words} word{words === 1 ? '' : 's'}</span>
+        <label className="ml-auto flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted">
           <Upload className="h-3.5 w-3.5" />Open .md
           <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" className="hidden" onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
-        <button onClick={() => setMd('')} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/10">Clear</button>
+        <button onClick={() => setMd('')} className="rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted">Clear</button>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -382,7 +382,7 @@ export function MarkdownToDoc() {
             title="Document preview"
             sandbox="allow-popups allow-popups-to-escape-sandbox"
             srcDoc={previewDoc}
-            className="h-[420px] w-full rounded-lg border border-white/10 bg-white"
+            className="h-[420px] w-full rounded-lg border border-border bg-white"
           />
         </div>
       </div>
@@ -394,12 +394,12 @@ export function MarkdownToDoc() {
         <button
           onClick={exportHtml}
           disabled={!md.trim()}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-input bg-muted/50 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50"
         >
           <FileCode2 className="h-4 w-4" />Download .html
         </button>
       </div>
-      <p className="text-xs text-gray-500">Word export supports headings, bold/italic/strike, links, bullet & numbered lists, quotes, code and tables. Images appear as their alt text.</p>
+      <p className="text-xs text-muted-foreground">Word export supports headings, bold/italic/strike, links, bullet & numbered lists, quotes, code and tables. Images appear as their alt text.</p>
     </div>
   );
 }

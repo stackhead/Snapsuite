@@ -245,14 +245,14 @@ export function PdfEdit() {
   };
 
   const pageObjs = objs.filter((o) => o.page === pageNo);
-  const navBtn = 'p-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 disabled:opacity-30';
+  const navBtn = 'p-2 rounded-lg border border-border text-foreground/80 hover:bg-muted/50 disabled:opacity-30';
   const hs = info ? info.w / 90 : 4; // handle radius in points
 
   return (
     <div className="space-y-5">
       <ToolHeader icon={FilePenLine} color={ACCENT} title="Edit PDF" sub="Add text, images, shapes, highlights and white-out boxes on top of your PDF pages." />
-      <p className="flex gap-2 text-xs text-gray-400 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-        <Info className="h-4 w-4 shrink-0 text-gray-500" />
+      <p className="flex gap-2 text-xs text-muted-foreground rounded-lg border border-border bg-muted/50 p-3">
+        <Info className="h-4 w-4 shrink-0 text-muted-foreground" />
         This adds new things on top of the page; it can’t change the PDF’s original text. To replace a word, cover it with White-out and type the new text over it
         (the old text is still inside the file — use Redact PDF to remove it for real).
       </p>
@@ -261,26 +261,26 @@ export function PdfEdit() {
         <DropZone accept=".pdf,application/pdf" onFiles={(f) => open(f[0])} color={ACCENT} label="Choose a PDF to edit" />
       ) : (
         <>
-          <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-            <span className="text-sm text-gray-300 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages · {objs.length} added</span>
-            <button onClick={() => setPdf(null)} className="text-gray-400 hover:text-white" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
+          <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+            <span className="text-sm text-foreground/80 flex-1 truncate">{pdf.name} · {pdf.pages.length} pages · {objs.length} added</span>
+            <button onClick={() => setPdf(null)} className="text-muted-foreground hover:text-foreground" aria-label="Remove PDF"><X className="h-4 w-4" /></button>
           </div>
 
-          <div className="sticky top-0 z-10 -mx-1 px-1 py-2 bg-[#111827]/95 backdrop-blur space-y-2">
+          <div className="sticky top-0 z-10 -mx-1 px-1 py-2 bg-card/95 backdrop-blur space-y-2">
             <div className="flex flex-wrap gap-1.5" role="toolbar" aria-label="Tools">
               {TOOLS.map((t) => {
                 const I = t.icon;
                 return (
                   <button key={t.v} onClick={() => { setTool(t.v); if (t.v === 'image') imgInput.current?.click(); }} aria-pressed={tool === t.v} title={t.label}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border transition-colors"
-                    style={tool === t.v ? { backgroundColor: ACCENT, borderColor: ACCENT, color: '#fff' } : { borderColor: 'rgba(255,255,255,0.1)', color: '#9CA3AF' }}>
+                    style={tool === t.v ? { backgroundColor: ACCENT, borderColor: ACCENT, color: '#fff' } : { borderColor: 'hsl(var(--border))', color: '#9CA3AF' }}>
                     <I className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t.label}</span><span className="sr-only sm:hidden">{t.label}</span>
                   </button>
                 );
               })}
               <input ref={imgInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onImage(f); e.target.value = ''; }} />
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
               <label className="flex items-center gap-1.5">Colour
                 <input type="color" value={selected?.color ?? color} onChange={(e) => setProp('color', e.target.value)} className="h-7 w-9 rounded bg-transparent" />
               </label>
@@ -290,10 +290,10 @@ export function PdfEdit() {
               <label className="flex items-center gap-1.5">Text size
                 <input type="number" min={4} max={144} value={Math.round(selected?.type === 'text' ? selected.size || fontSize : fontSize)} onChange={(e) => setProp('size', Math.max(4, +e.target.value || 12))} className={`${inputCls} !w-16 !py-1`} />
               </label>
-              {selected && <button onClick={() => remove(selected.id)} className="ml-auto flex items-center gap-1 text-red-400 hover:text-red-300"><Trash2 className="h-3.5 w-3.5" />Delete selected</button>}
+              {selected && <button onClick={() => remove(selected.id)} className="ml-auto flex items-center gap-1 text-red-600 hover:text-red-700"><Trash2 className="h-3.5 w-3.5" />Delete selected</button>}
             </div>
             {selected?.type === 'text' && (
-              <label className="block text-xs text-gray-400 space-y-1">
+              <label className="block text-xs text-muted-foreground space-y-1">
                 <span>Text</span>
                 <textarea ref={textArea} rows={2} className={inputCls} value={selected.text} onChange={(e) => { const b = textBox(e.target.value, selected.size || 14); update(selected.id, { text: e.target.value, w: b.w, h: b.h }); }} />
               </label>
@@ -302,7 +302,7 @@ export function PdfEdit() {
 
           <div className="flex items-center gap-2">
             <button className={navBtn} disabled={pageNo <= 1} onClick={() => { setPageNo((p) => p - 1); setSel(null); }} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
-            <span className="text-sm text-gray-300">Page {pageNo} of {pdf.pages.length}</span>
+            <span className="text-sm text-foreground/80">Page {pageNo} of {pdf.pages.length}</span>
             <button className={navBtn} disabled={pageNo >= pdf.pages.length} onClick={() => { setPageNo((p) => p + 1); setSel(null); }} aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
           </div>
 
@@ -357,7 +357,7 @@ export function PdfEdit() {
               </div>
             )}
           </div>
-          <p className="text-xs text-gray-500 text-center">Pick a tool, then click or drag on the page. Use Select to move things; drag the round handle to resize.</p>
+          <p className="text-xs text-muted-foreground text-center">Pick a tool, then click or drag on the page. Use Select to move things; drag the round handle to resize.</p>
 
           <ActionButton onClick={save} busy={busy} busyText="Saving…" disabled={!objs.length} color={ACCENT}><Download className="h-4 w-4" />Download edited PDF</ActionButton>
         </>

@@ -68,13 +68,13 @@ export function ImageResizer() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-white font-semibold text-lg">Image Resizer</h2>
-        <p className="text-gray-400 text-sm mt-0.5">Resize images client-side — nothing uploaded to any server</p>
+        <h2 className="text-foreground font-semibold text-lg">Image Resizer</h2>
+        <p className="text-muted-foreground text-sm mt-0.5">Resize images client-side — nothing uploaded to any server</p>
       </div>
 
       {/* Drop zone */}
       <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-blue-500/50 hover:bg-blue-500/5 transition-colors"
+        className="border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-blue-500/50 hover:bg-blue-500/5 transition-colors"
         onDrop={handleDrop}
         onDragOver={e => e.preventDefault()}
         onClick={() => inputRef.current?.click()}
@@ -83,13 +83,13 @@ export function ImageResizer() {
           <div className="flex flex-col items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={previewUrl} alt="Preview" className="max-h-36 max-w-full object-contain rounded" />
-            <p className="text-gray-500 text-xs">{origW} × {origH}px — click to change</p>
+            <p className="text-muted-foreground text-xs">{origW} × {origH}px — click to change</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2">
-            <Upload className="h-8 w-8 text-gray-500" />
-            <p className="text-gray-400 text-sm">Drop image here or click to upload</p>
-            <p className="text-gray-600 text-xs">JPG, PNG, WebP, GIF</p>
+            <Upload className="h-8 w-8 text-muted-foreground" />
+            <p className="text-muted-foreground text-sm">Drop image here or click to upload</p>
+            <p className="text-muted-foreground/80 text-xs">JPG, PNG, WebP, GIF</p>
           </div>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files?.[0]) loadImage(e.target.files[0]); }} />
@@ -100,26 +100,26 @@ export function ImageResizer() {
           {/* Dimensions */}
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <label className="text-xs text-gray-400 mb-1 block">Width (px)</label>
+              <label className="text-xs text-muted-foreground mb-1 block">Width (px)</label>
               <input type="number" value={width} min={1} onChange={e => handleWidthChange(Number(e.target.value))}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25" />
+                className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-foreground text-sm focus:outline-none focus:border-primary" />
             </div>
-            <button onClick={() => setLocked(v => !v)} className="mt-5 p-2 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white transition-colors">
+            <button onClick={() => setLocked(v => !v)} className="mt-5 p-2 rounded-lg bg-muted/50 border border-border text-muted-foreground hover:text-foreground transition-colors">
               {locked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
             </button>
             <div className="flex-1">
-              <label className="text-xs text-gray-400 mb-1 block">Height (px)</label>
+              <label className="text-xs text-muted-foreground mb-1 block">Height (px)</label>
               <input type="number" value={height} min={1} onChange={e => handleHeightChange(Number(e.target.value))}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25" />
+                className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 text-foreground text-sm focus:outline-none focus:border-primary" />
             </div>
           </div>
 
           {/* Format + Quality */}
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="text-xs text-gray-400 mb-1 block">Format</label>
+              <label className="text-xs text-muted-foreground mb-1 block">Format</label>
               <select value={format} onChange={e => setFormat(e.target.value as typeof format)}
-                className="w-full bg-[#111827] border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25">
+                className="w-full bg-card border border-border rounded-lg px-3 py-2 text-foreground text-sm focus:outline-none focus:border-primary">
                 <option value="image/jpeg">JPEG</option>
                 <option value="image/png">PNG</option>
                 <option value="image/webp">WebP</option>
@@ -127,7 +127,7 @@ export function ImageResizer() {
             </div>
             {format !== 'image/png' && (
               <div className="flex-1">
-                <label className="text-xs text-gray-400 mb-1 block">Quality: {quality}%</label>
+                <label className="text-xs text-muted-foreground mb-1 block">Quality: {quality}%</label>
                 <input type="range" min={10} max={100} value={quality} onChange={e => setQuality(Number(e.target.value))}
                   className="w-full accent-blue-500 mt-2" />
               </div>

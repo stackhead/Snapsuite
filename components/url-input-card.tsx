@@ -60,7 +60,7 @@ export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, 
             if (detected && detected !== platform) onPlatformDetect?.(detected, val);
           }}
           placeholder={placeholders[platform]}
-          className="flex-1 bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-white/20"
+          className="flex-1 bg-muted/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
           disabled={isLoading}
         />
         <Button
@@ -80,8 +80,8 @@ export function UrlInputCard({ platform, onVerify, isLoading, validationStatus, 
       {validationStatus && !isLoading && (
         <div className={`flex items-start gap-2 p-3 rounded-lg border text-sm ${
           validationStatus.valid
-            ? 'bg-green-500/10 border-green-500/20 text-green-400'
-            : 'bg-red-500/10 border-red-500/20 text-red-400'
+            ? 'bg-green-500/10 border-green-500/20 text-green-600'
+            : 'bg-red-500/10 border-red-500/20 text-red-600'
         }`}>
           {validationStatus.valid
             ? <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />

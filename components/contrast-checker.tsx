@@ -86,12 +86,12 @@ function ColorField({ id, label, value, onChange }: { id: string; label: string;
   const parsed = parseColor(value);
   return (
     <div>
-      <label htmlFor={id} className="block text-xs text-gray-400 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-xs text-muted-foreground mb-1">{label}</label>
       <div className="flex gap-2">
-        <input type="color" aria-label={`${label} picker`} value={parsed ? toHex(parsed) : '#000000'} onChange={(e) => onChange(e.target.value)} className="h-10 w-12 shrink-0 rounded-lg border border-white/10 bg-transparent cursor-pointer" />
+        <input type="color" aria-label={`${label} picker`} value={parsed ? toHex(parsed) : '#000000'} onChange={(e) => onChange(e.target.value)} className="h-10 w-12 shrink-0 rounded-lg border border-border bg-transparent cursor-pointer" />
         <input id={id} className={`${inputCls} font-mono ${parsed ? '' : 'border-red-400/50'}`} value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} />
       </div>
-      {!parsed && <p className="text-[11px] text-red-400 mt-1">Use #RGB, #RRGGBB or rgb(r, g, b)</p>}
+      {!parsed && <p className="text-[11px] text-red-600 mt-1">Use #RGB, #RRGGBB or rgb(r, g, b)</p>}
     </div>
   );
 }
@@ -100,10 +100,10 @@ function Badge({ ok, label, need }: { ok: boolean; label: string; need: number }
   return (
     <div className={`rounded-lg border p-3 ${ok ? 'border-green-500/30 bg-green-500/10' : 'border-red-500/30 bg-red-500/10'}`}>
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-300">{label}</span>
-        {ok ? <Check className="h-4 w-4 text-green-400" aria-label="pass" /> : <X className="h-4 w-4 text-red-400" aria-label="fail" />}
+        <span className="text-xs text-foreground/80">{label}</span>
+        {ok ? <Check className="h-4 w-4 text-green-600" aria-label="pass" /> : <X className="h-4 w-4 text-red-600" aria-label="fail" />}
       </div>
-      <p className={`text-sm font-semibold ${ok ? 'text-green-300' : 'text-red-300'}`}>{ok ? 'Pass' : 'Fail'} <span className="text-[11px] font-normal text-gray-500">needs {need}:1</span></p>
+      <p className={`text-sm font-semibold ${ok ? 'text-green-700' : 'text-red-700'}`}>{ok ? 'Pass' : 'Fail'} <span className="text-[11px] font-normal text-muted-foreground">needs {need}:1</span></p>
     </div>
   );
 }
@@ -131,13 +131,13 @@ export function ContrastChecker() {
 
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] items-end">
         <ColorField id="cc-fg" label="Text colour" value={fg} onChange={setFg} />
-        <button onClick={() => { setFg(bg); setBg(fg); }} aria-label="Swap colours" className="justify-self-center flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-gray-200 bg-white/10 hover:bg-white/15"><ArrowLeftRight className="h-4 w-4" />Swap</button>
+        <button onClick={() => { setFg(bg); setBg(fg); }} aria-label="Swap colours" className="justify-self-center flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-foreground/80 bg-muted hover:bg-muted"><ArrowLeftRight className="h-4 w-4" />Swap</button>
         <ColorField id="cc-bg" label="Background colour" value={bg} onChange={setBg} />
       </div>
 
       {f && b && r !== null && (
         <>
-          <div className="rounded-xl border border-white/10 p-5 space-y-2" style={{ backgroundColor: toHex(b), color: toHex(f) }}>
+          <div className="rounded-xl border border-border p-5 space-y-2" style={{ backgroundColor: toHex(b), color: toHex(f) }}>
             <p className="text-2xl font-bold">Large text sample (24px bold)</p>
             <p className="text-base">Normal body text sample. The quick brown fox jumps over the lazy dog. 0123456789</p>
             <p className="text-xs">Small print looks like this.</p>
@@ -145,8 +145,8 @@ export function ContrastChecker() {
           </div>
 
           <div className="flex items-baseline gap-3">
-            <p className="text-4xl font-bold text-white">{shown}<span className="text-xl text-gray-400">:1</span></p>
-            <p className="text-sm text-gray-400">{r >= 7 ? 'Excellent' : r >= 4.5 ? 'Good' : r >= 3 ? 'Only for large text' : 'Too low'}</p>
+            <p className="text-4xl font-bold text-foreground">{shown}<span className="text-xl text-muted-foreground">:1</span></p>
+            <p className="text-sm text-muted-foreground">{r >= 7 ? 'Excellent' : r >= 4.5 ? 'Good' : r >= 3 ? 'Only for large text' : 'Too low'}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -155,30 +155,30 @@ export function ContrastChecker() {
             <Badge ok={r >= 7} label="AAA normal text" need={7} />
             <Badge ok={r >= 4.5} label="AAA large text" need={4.5} />
           </div>
-          <p className="text-[11px] text-gray-500">Large text = 24px+ regular or 18.66px+ bold. Icons and input borders need at least 3:1.</p>
+          <p className="text-[11px] text-muted-foreground">Large text = 24px+ regular or 18.66px+ bold. Icons and input borders need at least 3:1.</p>
 
-          <div className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-3">
+          <div className="rounded-lg border border-border bg-muted/50 p-3 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-gray-300">Nearest passing shade</p>
+              <p className="text-sm text-foreground/80">Nearest passing shade</p>
               <Chips<Level> value={level} onChange={setLevel} color={ACCENT} options={[{ v: 'AA', label: 'AA (4.5:1)' }, { v: 'AAA', label: 'AAA (7:1)' }]} />
             </div>
             {!suggestions ? (
-              <p className="text-xs text-green-400">These colours already pass {level} for normal text.</p>
+              <p className="text-xs text-green-600">These colours already pass {level} for normal text.</p>
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
                 {([['fg', 'Change text to', suggestions.fg, setFg, b], ['bg', 'Change background to', suggestions.bg, setBg, f]] as const).map(([k, label, hex, set, other]) => (
-                  <div key={k} className="flex items-center gap-2 rounded-lg border border-white/10 p-2">
+                  <div key={k} className="flex items-center gap-2 rounded-lg border border-border p-2">
                     {hex ? (
                       <>
-                        <span className="h-8 w-8 rounded-md border border-white/20 shrink-0 flex items-center justify-center text-xs font-bold" style={k === 'fg' ? { backgroundColor: toHex(other), color: hex } : { backgroundColor: hex, color: toHex(other) }}>Aa</span>
+                        <span className="h-8 w-8 rounded-md border border-input shrink-0 flex items-center justify-center text-xs font-bold" style={k === 'fg' ? { backgroundColor: toHex(other), color: hex } : { backgroundColor: hex, color: toHex(other) }}>Aa</span>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] text-gray-500">{label}</p>
-                          <p className="text-sm font-mono text-white">{hex} <span className="text-xs text-gray-500">{(Math.floor(ratio(parseColor(hex)!, other) * 100) / 100).toFixed(2)}:1</span></p>
+                          <p className="text-[11px] text-muted-foreground">{label}</p>
+                          <p className="text-sm font-mono text-foreground">{hex} <span className="text-xs text-muted-foreground">{(Math.floor(ratio(parseColor(hex)!, other) * 100) / 100).toFixed(2)}:1</span></p>
                         </div>
                         <button onClick={() => set(hex)} className="px-2.5 py-1 rounded-md text-xs font-medium text-black" style={{ backgroundColor: ACCENT }}>Use</button>
                       </>
                     ) : (
-                      <p className="text-xs text-gray-500">{label}: no shade of this hue reaches {target}:1 — try black or white.</p>
+                      <p className="text-xs text-muted-foreground">{label}: no shade of this hue reaches {target}:1 — try black or white.</p>
                     )}
                   </div>
                 ))}

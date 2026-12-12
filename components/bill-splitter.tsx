@@ -100,18 +100,18 @@ export function BillSplitter() {
   const settlements = simplifyDebts(people, expenses);
   const total = expenses.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
 
-  const inputCls = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors';
+  const inputCls = 'bg-muted/50 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors';
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-white">Bill Splitter</h2>
-        <p className="text-sm text-gray-400 mt-1">Split expenses fairly among friends</p>
+        <h2 className="text-xl font-semibold text-foreground">Bill Splitter</h2>
+        <p className="text-sm text-muted-foreground mt-1">Split expenses fairly among friends</p>
       </div>
 
       {/* People */}
       <div className="space-y-2">
-        <p className="text-sm text-gray-400 font-medium">People</p>
+        <p className="text-sm text-muted-foreground font-medium">People</p>
         <div className="flex flex-wrap gap-2">
           {people.map(p => (
             <div
@@ -138,7 +138,7 @@ export function BillSplitter() {
           />
           <button
             onClick={addPerson}
-            className="px-3 py-2 rounded-lg text-sm font-medium text-white transition-all hover:opacity-90"
+            className="px-3 py-2 rounded-lg text-sm font-medium text-foreground transition-all hover:opacity-90"
             style={{ backgroundColor: accent }}
           >
             <Plus className="h-4 w-4" />
@@ -148,7 +148,7 @@ export function BillSplitter() {
 
       {/* Add expense */}
       <div className="space-y-2">
-        <p className="text-sm text-gray-400 font-medium">Add Expense</p>
+        <p className="text-sm text-muted-foreground font-medium">Add Expense</p>
         <div className="grid grid-cols-2 gap-2">
           <input
             className={`${inputCls} col-span-2`}
@@ -166,7 +166,7 @@ export function BillSplitter() {
             onChange={e => setNewAmount(e.target.value)}
           />
           <select
-            className={`${inputCls} bg-[#111827]`}
+            className={`${inputCls} bg-card`}
             style={{ colorScheme: 'dark' }}
             value={newPaidBy}
             onChange={e => setNewPaidBy(e.target.value)}
@@ -176,7 +176,7 @@ export function BillSplitter() {
         </div>
         <button
           onClick={addExpense}
-          className="w-full py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90"
+          className="w-full py-2.5 rounded-xl text-sm font-semibold text-foreground transition-all hover:opacity-90"
           style={{ backgroundColor: accent }}
         >
           Add Expense
@@ -187,18 +187,18 @@ export function BillSplitter() {
       {expenses.length > 0 && (
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <p className="text-gray-400 font-medium">Expenses</p>
-            <span className="text-white font-semibold">Total: ${total.toFixed(2)}</span>
+            <p className="text-muted-foreground font-medium">Expenses</p>
+            <span className="text-foreground font-semibold">Total: ${total.toFixed(2)}</span>
           </div>
           {expenses.map(exp => (
-            <div key={exp.id} className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2.5 border border-white/10">
+            <div key={exp.id} className="flex items-center justify-between bg-muted/50 rounded-lg px-3 py-2.5 border border-border">
               <div className="min-w-0">
-                <p className="text-sm text-white font-medium truncate">{exp.description}</p>
-                <p className="text-xs text-gray-500">{exp.paidBy} paid</p>
+                <p className="text-sm text-foreground font-medium truncate">{exp.description}</p>
+                <p className="text-xs text-muted-foreground">{exp.paidBy} paid</p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <span className="text-sm font-semibold text-white">${parseFloat(exp.amount).toFixed(2)}</span>
-                <button onClick={() => removeExpense(exp.id)} className="text-gray-500 hover:text-red-400 transition-colors">
+                <span className="text-sm font-semibold text-foreground">${parseFloat(exp.amount).toFixed(2)}</span>
+                <button onClick={() => removeExpense(exp.id)} className="text-muted-foreground hover:text-red-600 transition-colors">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -210,17 +210,17 @@ export function BillSplitter() {
       {/* Settlements */}
       {expenses.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm text-gray-400 font-medium">Settlements</p>
+          <p className="text-sm text-muted-foreground font-medium">Settlements</p>
           {settlements.length === 0 ? (
-            <div className="text-center py-4 text-sm text-gray-500 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-center py-4 text-sm text-muted-foreground bg-muted/50 rounded-xl border border-border">
               Everyone is even!
             </div>
           ) : (
             settlements.map((s, i) => (
-              <div key={i} className="flex items-center gap-3 bg-white/5 rounded-xl px-4 py-3 border border-white/10">
-                <span className="text-white font-medium text-sm">{s.from}</span>
+              <div key={i} className="flex items-center gap-3 bg-muted/50 rounded-xl px-4 py-3 border border-border">
+                <span className="text-foreground font-medium text-sm">{s.from}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" style={{ color: accent }} />
-                <span className="text-white font-medium text-sm flex-1">{s.to}</span>
+                <span className="text-foreground font-medium text-sm flex-1">{s.to}</span>
                 <span className="font-bold text-sm" style={{ color: accent }}>${s.amount.toFixed(2)}</span>
               </div>
             ))
