@@ -1,5 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import ytdl from '@distube/ytdl-core';
+import { spawn } from 'child_process';
+import { createReadStream, promises as fsp } from 'fs';
+import { tmpdir } from 'os';
+import path from 'path';
+import { YTDLP, baseArgs, formatSelector } from '@/lib/ytdlp';
+
+// Download with yt-dlp into a temp folder, then stream the file and clean up.
+async function ytdlpDownload(pageUrl: string, height: number, audio: boolean): Promise<{ file: string; dir: string }> {
+  const dir = await fsp.mkdtemp(path.join(tmpdir(), 'snapsuite-'));
+  const args = [...baseArgs(), ...formatSelector(height, audio), '-o', path.join(dir, 'media.%(ext)s'), pageUrl];
+  try {
+  await new Promise<void>((resolve, reject) => {
+    let err = '';
+    const p = spawn(YTDLP, args);
+    const timer = setTimeout(() => p.kill('SIGKILL'), 10 * 60 * 1000);
+    p.on('error', (e) => { clearTimeout(timer); reject(e); });
+    p.stderr.on('data', (d) => (err += d));
+    p.on('close', (code) => {
+      clearTimeout(timer);
+      code === 0 ? resolve() : reject(new Error((err.match(/ERROR: (.*)/)?.[1] || `yt-dlp exited with ${code}`).slice(0, 300)));
+    });
+  });
+  const files = (await fsp.readdir(dir)).filter((f) => !f.endsWith('.part'));
+  if (!files.length) throw new Error('yt-dlp produced no file');
+  return { file: path.join(dir, files[0]), dir };
+  } catch (e) {
+    await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
+    throw e;
+  }
+}
 
 // ytdl-core requires Node.js runtime (not Edge)
 export const runtime = 'nodejs';
@@ -20,6 +50,28 @@ export async function GET(request: NextRequest) {
   const filename = `${safeTitle || 'download'}.${isAudio ? 'mp3' : ext}`;
 
   try {
+    // ── YouTube / Instagram via yt-dlp ───────────────────────────────────────
+    if ((platform === 'yt' || platform === 'ig') && origUrl && (searchParams.has('h') || isAudio)) {
+      const { file, dir } = await ytdlpDownload(origUrl, parseInt(searchParams.get('h') || '0') || 0, isAudio);
+      const stat = await fsp.stat(file);
+      const realExt = path.extname(file).slice(1) || ext;
+      const cleanup = () => fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
+      const node = createReadStream(file);
+      const readable = new ReadableStream({
+        start(controller) {
+          node.on('data', (chunk) => controller.enqueue(chunk));
+          node.on('end', () => { controller.close(); cleanup(); });
+          node.on('error', (e) => { controller.error(e); cleanup(); });
+        },
+        cancel() { node.destroy(); cleanup(); },
+      });
+      const headers = new Headers();
+      headers.set('Content-Type', isAudio ? (realExt === 'mp3' ? 'audio/mpeg' : 'audio/mp4') : 'video/mp4');
+      headers.set('Content-Length', String(stat.size));
+      if (!isPreview) headers.set('Content-Disposition', `attachment; filename="${safeTitle || 'download'}.${realExt}"`);
+      return new NextResponse(readable, { status: 200, headers });
+    }
+
     // ── YouTube ──────────────────────────────────────────────────────────────
     if (platform === 'yt' && origUrl && itag) {
       const stream = ytdl(origUrl, { quality: parseInt(itag) });

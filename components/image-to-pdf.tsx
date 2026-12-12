@@ -1,492 +1,204 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
-import { Upload, Download, X, ArrowUp, ArrowDown, FileText } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { PDFDocument } from 'pdf-lib';
+import { FileText, ArrowUp, ArrowDown, X, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { ToolHeader, DropZone, ActionButton, Chips, inputCls, downloadBlob, formatBytes } from './tool-ui';
+import { loadImage, canvasToBytes, pdfBlob } from '@/lib/pdf-client';
 
-/* ─────────────────────────── shared types ─────────────────────────── */
+const ACCENT = '#eab308';
+const MM = 72 / 25.4; // points per mm
 
-type PdfSubTab = 'images' | 'merge' | 'split' | 'pdf2img';
+type Size = 'a4' | 'letter' | 'fit';
+type Orient = 'auto' | 'portrait' | 'landscape';
+type Fit = 'contain' | 'cover';
+type MaxRes = '0' | '2400' | '1600';
 
-/* ─────────────────────────── Images → PDF ─────────────────────────── */
+const SIZES: Record<'a4' | 'letter', [number, number]> = { a4: [595.28, 841.89], letter: [612, 792] };
 
-interface ImgItem { id: string; file: File; url: string; name: string; }
-
-function ImagesToPdf() {
-  const [images, setImages] = useState<ImgItem[]>([]);
-  const [pageSize, setPageSize] = useState<'a4' | 'letter' | 'fit'>('a4');
-  const [isConverting, setIsConverting] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
-    const items: ImgItem[] = arr.map(f => ({
-      id: Math.random().toString(36).slice(2),
-      file: f,
-      url: URL.createObjectURL(f),
-      name: f.name,
-    }));
-    setImages(prev => [...prev, ...items]);
-  }, []);
-
-  const remove = (id: string) => setImages(prev => prev.filter(i => i.id !== id));
-  const moveUp = (idx: number) => { if (idx === 0) return; setImages(prev => { const a = [...prev]; [a[idx-1], a[idx]] = [a[idx], a[idx-1]]; return a; }); };
-  const moveDown = (idx: number) => setImages(prev => { if (idx === prev.length-1) return prev; const a = [...prev]; [a[idx], a[idx+1]] = [a[idx+1], a[idx]]; return a; });
-
-  const handleConvert = async () => {
-    if (images.length === 0) return;
-    setIsConverting(true);
-    try {
-      const { jsPDF } = await import('jspdf');
-      const pageSizes: Record<string, [number, number]> = { a4: [210, 297], letter: [215.9, 279.4] };
-      const doc = new jsPDF({ unit: 'mm', format: pageSize === 'fit' ? 'a4' : pageSize });
-      let isFirst = true;
-      for (const item of images) {
-        const imgEl = await new Promise<HTMLImageElement>((res) => {
-          const img = new Image(); img.onload = () => res(img); img.src = item.url;
-        });
-        if (pageSize === 'fit') {
-          const mmW = imgEl.naturalWidth * 0.264583;
-          const mmH = imgEl.naturalHeight * 0.264583;
-          if (!isFirst) { doc.addPage([mmW, mmH]); } else {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (doc as any).internal.pageSize.width = mmW;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (doc as any).internal.pageSize.height = mmH;
-          }
-          doc.addImage(imgEl, 'JPEG', 0, 0, mmW, mmH);
-        } else {
-          const [pw, ph] = pageSizes[pageSize];
-          if (!isFirst) doc.addPage();
-          const ratio = Math.min(pw / imgEl.naturalWidth, ph / imgEl.naturalHeight);
-          const w = imgEl.naturalWidth * ratio; const h = imgEl.naturalHeight * ratio;
-          doc.addImage(imgEl, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
-        }
-        isFirst = false;
-      }
-      doc.save('images.pdf');
-      toast.success('PDF downloaded!');
-    } catch (e) { toast.error('Failed to create PDF'); console.error(e); }
-    finally { setIsConverting(false); }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-yellow-500/50 hover:bg-yellow-500/5 transition-colors"
-        onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
-        onDragOver={e => e.preventDefault()}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload className="h-8 w-8 text-gray-500 mx-auto mb-2" />
-        <p className="text-gray-400 text-sm">Drop images or click to add</p>
-        <p className="text-gray-600 text-xs mt-1">Add multiple images — reorder as needed</p>
-        <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={e => { if (e.target.files) addFiles(e.target.files); }} />
-      </div>
-      {images.length > 0 && (
-        <div className="space-y-4">
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            {images.map((img, idx) => (
-              <div key={img.id} className="flex items-center gap-3 p-2 rounded-lg bg-white/5 border border-white/10">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt="" className="w-10 h-10 object-cover rounded shrink-0" />
-                <span className="flex-1 text-sm text-white truncate">{img.name}</span>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => moveUp(idx)} disabled={idx===0} className="p-1 text-gray-500 hover:text-white disabled:opacity-30 transition-colors"><ArrowUp className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => moveDown(idx)} disabled={idx===images.length-1} className="p-1 text-gray-500 hover:text-white disabled:opacity-30 transition-colors"><ArrowDown className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => remove(img.id)} className="p-1 text-gray-500 hover:text-red-400 transition-colors"><X className="h-3.5 w-3.5" /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 mb-1 block">Page size</label>
-            <select value={pageSize} onChange={e => setPageSize(e.target.value as typeof pageSize)}
-              className="w-full bg-[#111827] border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-white/25">
-              <option value="a4">A4 (210 × 297 mm)</option>
-              <option value="letter">Letter (215.9 × 279.4 mm)</option>
-              <option value="fit">Fit to image size</option>
-            </select>
-          </div>
-          <button onClick={handleConvert} disabled={isConverting}
-            className="w-full flex items-center justify-center gap-2 bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors">
-            <FileText className="h-4 w-4" />
-            {isConverting ? 'Creating PDF…' : `Create PDF (${images.length} image${images.length > 1 ? 's' : ''})`}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ─────────────────────────── Merge PDFs ─────────────────────────── */
-
-interface PdfFile { id: string; file: File; }
-
-function MergePdfs() {
-  const [pdfFiles, setPdfFiles] = useState<PdfFile[]>([]);
-  const [isMerging, setIsMerging] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const addFiles = (files: FileList | File[]) => {
-    const arr = Array.from(files).filter(f => f.type === 'application/pdf' || f.name.endsWith('.pdf'));
-    setPdfFiles(prev => [...prev, ...arr.map(f => ({ id: Math.random().toString(36).slice(2), file: f }))]);
-  };
-
-  const remove = (id: string) => setPdfFiles(prev => prev.filter(f => f.id !== id));
-  const moveUp = (idx: number) => { if (idx === 0) return; setPdfFiles(prev => { const a = [...prev]; [a[idx-1], a[idx]] = [a[idx], a[idx-1]]; return a; }); };
-  const moveDown = (idx: number) => setPdfFiles(prev => { if (idx === prev.length-1) return prev; const a = [...prev]; [a[idx], a[idx+1]] = [a[idx+1], a[idx]]; return a; });
-
-  const handleMerge = async () => {
-    if (pdfFiles.length < 2) { toast.error('Add at least 2 PDF files'); return; }
-    setIsMerging(true);
-    try {
-      const { PDFDocument } = await import('pdf-lib');
-      const merged = await PDFDocument.create();
-      for (const pf of pdfFiles) {
-        const bytes = await pf.file.arrayBuffer();
-        const doc = await PDFDocument.load(bytes);
-        const pages = await merged.copyPages(doc, doc.getPageIndices());
-        pages.forEach(p => merged.addPage(p));
-      }
-      const mergedBytes = await merged.save();
-      const blob = new Blob([mergedBytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'merged.pdf'; a.click();
-      URL.revokeObjectURL(url);
-      toast.success('Merged PDF downloaded!');
-    } catch (e) { toast.error('Failed to merge PDFs'); console.error(e); }
-    finally { setIsMerging(false); }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-yellow-500/50 hover:bg-yellow-500/5 transition-colors"
-        onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
-        onDragOver={e => e.preventDefault()}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload className="h-8 w-8 text-gray-500 mx-auto mb-2" />
-        <p className="text-gray-400 text-sm">Drop PDF files or click to add</p>
-        <p className="text-gray-600 text-xs mt-1">Add multiple PDFs — reorder as needed</p>
-        <input ref={inputRef} type="file" accept="application/pdf" multiple className="hidden" onChange={e => { if (e.target.files) addFiles(e.target.files); }} />
-      </div>
-      {pdfFiles.length > 0 && (
-        <div className="space-y-4">
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            {pdfFiles.map((pf, idx) => (
-              <div key={pf.id} className="flex items-center gap-3 p-2 rounded-lg bg-white/5 border border-white/10">
-                <FileText className="h-5 w-5 text-yellow-500 shrink-0" />
-                <span className="flex-1 text-sm text-white truncate">{pf.file.name}</span>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => moveUp(idx)} disabled={idx===0} className="p-1 text-gray-500 hover:text-white disabled:opacity-30 transition-colors"><ArrowUp className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => moveDown(idx)} disabled={idx===pdfFiles.length-1} className="p-1 text-gray-500 hover:text-white disabled:opacity-30 transition-colors"><ArrowDown className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => remove(pf.id)} className="p-1 text-gray-500 hover:text-red-400 transition-colors"><X className="h-3.5 w-3.5" /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button onClick={handleMerge} disabled={isMerging}
-            className="w-full flex items-center justify-center gap-2 bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors">
-            <Download className="h-4 w-4" />
-            {isMerging ? 'Merging…' : `Merge ${pdfFiles.length} PDFs`}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ─────────────────────────── Split PDF ─────────────────────────── */
-
-type SplitMode = 'all' | 'range';
-
-function SplitPdf() {
-  const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState<number>(0);
-  const [splitMode, setSplitMode] = useState<SplitMode>('all');
-  const [rangeInput, setRangeInput] = useState('');
-  const [isSplitting, setIsSplitting] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const loadPdf = async (file: File) => {
-    setPdfFile(file);
-    try {
-      const { PDFDocument } = await import('pdf-lib');
-      const bytes = await file.arrayBuffer();
-      const doc = await PDFDocument.load(bytes);
-      setPageCount(doc.getPageCount());
-    } catch { toast.error('Failed to read PDF'); }
-  };
-
-  const parseRange = (input: string, total: number): number[] => {
-    const pages: number[] = [];
-    const parts = input.split(',').map(s => s.trim());
-    for (const part of parts) {
-      if (part.includes('-')) {
-        const [a, b] = part.split('-').map(Number);
-        for (let i = a; i <= Math.min(b, total); i++) if (i >= 1) pages.push(i);
-      } else {
-        const n = Number(part);
-        if (n >= 1 && n <= total) pages.push(n);
-      }
-    }
-    return Array.from(new Set(pages)).sort((a, b) => a - b);
-  };
-
-  const downloadBlob = (bytes: Uint8Array, filename: string) => {
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleSplit = async () => {
-    if (!pdfFile || pageCount === 0) return;
-    setIsSplitting(true);
-    try {
-      const { PDFDocument } = await import('pdf-lib');
-      const bytes = await pdfFile.arrayBuffer();
-      const srcDoc = await PDFDocument.load(bytes);
-
-      if (splitMode === 'all') {
-        for (let i = 0; i < pageCount; i++) {
-          const newDoc = await PDFDocument.create();
-          const [page] = await newDoc.copyPages(srcDoc, [i]);
-          newDoc.addPage(page);
-          const newBytes = await newDoc.save();
-          downloadBlob(newBytes, `page-${i + 1}.pdf`);
-        }
-        toast.success(`Downloaded ${pageCount} pages`);
-      } else {
-        const pages = parseRange(rangeInput, pageCount);
-        if (pages.length === 0) { toast.error('No valid pages in range'); setIsSplitting(false); return; }
-        const newDoc = await PDFDocument.create();
-        const copied = await newDoc.copyPages(srcDoc, pages.map(p => p - 1));
-        copied.forEach(p => newDoc.addPage(p));
-        const newBytes = await newDoc.save();
-        downloadBlob(newBytes, 'split.pdf');
-        toast.success(`Downloaded ${pages.length} pages`);
-      }
-    } catch (e) { toast.error('Failed to split PDF'); console.error(e); }
-    finally { setIsSplitting(false); }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-yellow-500/50 hover:bg-yellow-500/5 transition-colors"
-        onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadPdf(f); }}
-        onDragOver={e => e.preventDefault()}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload className="h-8 w-8 text-gray-500 mx-auto mb-2" />
-        <p className="text-gray-400 text-sm">Drop a PDF or click to select</p>
-        <input ref={inputRef} type="file" accept="application/pdf" className="hidden" onChange={e => { if (e.target.files?.[0]) loadPdf(e.target.files[0]); }} />
-      </div>
-
-      {pdfFile && (
-        <>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center gap-3">
-            <FileText className="h-5 w-5 text-yellow-500 shrink-0" />
-            <div>
-              <p className="text-sm text-white">{pdfFile.name}</p>
-              {pageCount > 0 && <p className="text-xs text-gray-400 mt-0.5">{pageCount} pages</p>}
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            {(['all', 'range'] as SplitMode[]).map(m => (
-              <button key={m} onClick={() => setSplitMode(m)}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-                style={splitMode === m ? { backgroundColor: 'rgb(234,179,8)', color: '#000' } : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#9ca3af' }}>
-                {m === 'all' ? 'All pages' : 'Custom range'}
-              </button>
-            ))}
-          </div>
-
-          {splitMode === 'range' && (
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Page range (e.g. 1-3, 5, 7-9)</label>
-              <input
-                type="text"
-                value={rangeInput}
-                onChange={e => setRangeInput(e.target.value)}
-                placeholder="1-3, 5, 7-9"
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white/25"
-              />
-            </div>
-          )}
-
-          <button onClick={handleSplit} disabled={isSplitting}
-            className="w-full flex items-center justify-center gap-2 bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors">
-            <Download className="h-4 w-4" />
-            {isSplitting ? 'Splitting…' : splitMode === 'all' ? `Split into ${pageCount} pages` : 'Download range as PDF'}
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
-
-/* ─────────────────────────── PDF → Images ─────────────────────────── */
-
-interface PageThumb { pageNum: number; dataUrl: string; }
-
-function PdfToImages() {
-  const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState(0);
-  const [scale, setScale] = useState(2);
-  const [isConverting, setIsConverting] = useState(false);
-  const [thumbs, setThumbs] = useState<PageThumb[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const loadPdf = async (file: File) => {
-    setPdfFile(file);
-    setThumbs([]);
-    try {
-      const pdfjsLib = await import('pdfjs-dist');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      setPageCount(pdf.numPages);
-    } catch { toast.error('Failed to read PDF'); }
-  };
-
-  const handleConvert = async () => {
-    if (!pdfFile) return;
-    setIsConverting(true);
-    setThumbs([]);
-    try {
-      const pdfjsLib = await import('pdfjs-dist');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
-      const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale });
-        const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) continue;
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        const dataUrl = canvas.toDataURL('image/png');
-        // download
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = `page-${i}.png`;
-        a.click();
-        // add thumbnail
-        setThumbs(prev => [...prev, { pageNum: i, dataUrl }]);
-      }
-      toast.success(`Downloaded ${pdf.numPages} PNG images`);
-    } catch (e) { toast.error('Failed to convert PDF'); console.error(e); }
-    finally { setIsConverting(false); }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div
-        className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center cursor-pointer hover:border-yellow-500/50 hover:bg-yellow-500/5 transition-colors"
-        onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadPdf(f); }}
-        onDragOver={e => e.preventDefault()}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload className="h-8 w-8 text-gray-500 mx-auto mb-2" />
-        <p className="text-gray-400 text-sm">Drop a PDF or click to select</p>
-        <input ref={inputRef} type="file" accept="application/pdf" className="hidden" onChange={e => { if (e.target.files?.[0]) loadPdf(e.target.files[0]); }} />
-      </div>
-
-      {pdfFile && (
-        <>
-          <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center gap-3">
-            <FileText className="h-5 w-5 text-yellow-500 shrink-0" />
-            <div>
-              <p className="text-sm text-white">{pdfFile.name}</p>
-              {pageCount > 0 && <p className="text-xs text-gray-400 mt-0.5">{pageCount} pages</p>}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs text-gray-400 mb-2 block">Scale</label>
-            <div className="flex gap-2">
-              {[1, 2, 3].map(s => (
-                <button key={s} onClick={() => setScale(s)}
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-                  style={scale === s ? { backgroundColor: 'rgb(234,179,8)', color: '#000' } : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#9ca3af' }}>
-                  {s}x
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button onClick={handleConvert} disabled={isConverting}
-            className="w-full flex items-center justify-center gap-2 bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50 text-white font-medium rounded-lg py-2.5 text-sm transition-colors">
-            <Download className="h-4 w-4" />
-            {isConverting ? 'Converting…' : `Convert All Pages to PNG`}
-          </button>
-
-          {thumbs.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 mt-2">
-              {thumbs.map(t => (
-                <div key={t.pageNum} className="bg-white/5 rounded-lg p-1 border border-white/10 text-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.dataUrl} alt={`Page ${t.pageNum}`} className="w-full rounded" />
-                  <p className="text-xs text-gray-500 mt-1">Page {t.pageNum}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
-/* ─────────────────────────── Main component ─────────────────────────── */
-
-const SUB_TABS: { id: PdfSubTab; label: string }[] = [
-  { id: 'images', label: 'Images → PDF' },
-  { id: 'merge',  label: 'Merge PDFs'   },
-  { id: 'split',  label: 'Split PDF'    },
-  { id: 'pdf2img',label: 'PDF → Images' },
-];
+interface Img { id: string; file: File; url: string; w: number; h: number }
 
 export function ImageToPdf() {
-  const [activeSubTab, setActiveSubTab] = useState<PdfSubTab>('images');
+  const [images, setImages] = useState<Img[]>([]);
+  const [size, setSize] = useState<Size>('a4');
+  const [orient, setOrient] = useState<Orient>('auto');
+  const [margin, setMargin] = useState('10');
+  const [fit, setFit] = useState<Fit>('contain');
+  const [quality, setQuality] = useState(80);
+  const [maxRes, setMaxRes] = useState<MaxRes>('2400');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState('');
+  const [dragId, setDragId] = useState<string | null>(null);
+  const urls = useRef<string[]>([]);
+
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+
+  const add = async (files: File[]) => {
+    const list = files.filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+    if (!list.length) { toast.error('Please choose image files'); return; }
+    const items: Img[] = [];
+    for (const f of list) {
+      const url = URL.createObjectURL(f);
+      try {
+        const img = await loadImage(url);
+        urls.current.push(url);
+        items.push({ id: Math.random().toString(36).slice(2), file: f, url, w: img.naturalWidth, h: img.naturalHeight });
+      } catch {
+        URL.revokeObjectURL(url);
+        toast.error(`${f.name}: can’t read this image (HEIC/RAW aren’t supported — convert to JPG first)`);
+      }
+    }
+    setImages((p) => [...p, ...items]);
+    setResult('');
+  };
+
+  const remove = (id: string) => setImages((p) => {
+    const it = p.find((i) => i.id === id);
+    if (it) { URL.revokeObjectURL(it.url); urls.current = urls.current.filter((u) => u !== it.url); }
+    return p.filter((i) => i.id !== id);
+  });
+  const move = (from: number, to: number) => setImages((p) => {
+    if (to < 0 || to >= p.length) return p;
+    const n = p.slice(); const [m] = n.splice(from, 1); n.splice(to, 0, m); return n;
+  });
+
+  /** Page size (points) for one image. */
+  const pageFor = (img: Img): [number, number] => {
+    const m = Math.max(0, parseFloat(margin) || 0) * MM;
+    if (size === 'fit') {
+      // 1 image pixel ≈ 1 point at 96 dpi → scale so the long side is at most ~A4-ish at 150 dpi
+      const s = 72 / 150;
+      return [img.w * s + 2 * m, img.h * s + 2 * m];
+    }
+    let [w, h] = SIZES[size];
+    const landscape = orient === 'landscape' || (orient === 'auto' && img.w > img.h);
+    if (landscape) [w, h] = [h, w];
+    return [w, h];
+  };
+
+  const build = async () => {
+    if (!images.length) return;
+    setBusy(true);
+    setResult('');
+    try {
+      const doc = await PDFDocument.create();
+      const q = quality / 100;
+      const cap = parseInt(maxRes, 10);
+      for (const it of images) {
+        const img = await loadImage(it.url);
+        const [pw, ph] = pageFor(it);
+        const m = Math.max(0, parseFloat(margin) || 0) * MM;
+        const bw = Math.max(10, pw - 2 * m), bh = Math.max(10, ph - 2 * m);
+
+        // source rectangle: whole image (contain) or centre crop to the box ratio (cover)
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (fit === 'cover' && size !== 'fit') {
+          const boxR = bw / bh, imgR = sw / sh;
+          if (imgR > boxR) { const nw = sh * boxR; sx = (sw - nw) / 2; sw = nw; } else { const nh = sw / boxR; sy = (sh - nh) / 2; sh = nh; }
+        }
+        // re-encode as JPEG (white background for transparency), optionally downscaled
+        let ow = sw, oh = sh;
+        if (cap && Math.max(ow, oh) > cap) { const r = cap / Math.max(ow, oh); ow *= r; oh *= r; }
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(ow)); c.height = Math.max(1, Math.round(oh));
+        const ctx = c.getContext('2d')!;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        const jpg = await doc.embedJpg(await canvasToBytes(c, 'image/jpeg', q));
+        c.width = c.height = 0;
+
+        const page = doc.addPage([pw, ph]);
+        let dw = bw, dh = bh;
+        if (fit === 'contain' || size === 'fit') {
+          const r = Math.min(bw / sw, bh / sh);
+          dw = sw * r; dh = sh * r;
+        }
+        page.drawImage(jpg, { x: m + (bw - dw) / 2, y: m + (bh - dh) / 2, width: dw, height: dh });
+      }
+      const bytes = await doc.save();
+      const name = images.length === 1 ? images[0].file.name.replace(/\.[^.]+$/, '') : 'images';
+      downloadBlob(pdfBlob(bytes), `${name}.pdf`);
+      setResult(`${images.length} page${images.length > 1 ? 's' : ''} · ${formatBytes(bytes.length)}`);
+      toast.success('PDF downloaded');
+    } catch (e: any) {
+      toast.error(e.message || 'Could not create the PDF');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const iconBtn = 'p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-        <FileText className="h-5 w-5" style={{ color: 'rgb(234,179,8)' }} />
-        PDF Tools
-      </h2>
+      <ToolHeader icon={FileText} color={ACCENT} title="Images → PDF" sub="Turn photos and screenshots into one PDF. Choose page size, margins and quality — all on your device." />
 
-      {/* Sub-tab nav */}
-      <div className="flex flex-wrap gap-2">
-        {SUB_TABS.map(t => (
-          <button
-            key={t.id}
-            onClick={() => setActiveSubTab(t.id)}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-            style={
-              activeSubTab === t.id
-                ? { backgroundColor: 'rgb(234,179,8)', color: '#000' }
-                : { backgroundColor: 'rgba(255,255,255,0.05)', color: '#9ca3af' }
-            }
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <DropZone accept="image/*" multiple onFiles={add} color={ACCENT} label={images.length ? 'Add more images' : 'Choose images (JPG, PNG, WebP…)'} />
 
-      {activeSubTab === 'images'  && <ImagesToPdf />}
-      {activeSubTab === 'merge'   && <MergePdfs />}
-      {activeSubTab === 'split'   && <SplitPdf />}
-      {activeSubTab === 'pdf2img' && <PdfToImages />}
+      {images.length > 0 && (
+        <>
+          <p className="text-xs text-gray-500">Drag to reorder or use the arrows. Each image becomes one page.</p>
+          <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2" aria-label="Images">
+            {images.map((img, i) => (
+              <li key={img.id} draggable
+                onDragStart={() => setDragId(img.id)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => { e.preventDefault(); if (dragId) { move(images.findIndex((x) => x.id === dragId), i); setDragId(null); } }}
+                onDragEnd={() => setDragId(null)}
+                className={`rounded-lg border border-white/10 bg-white/[0.03] overflow-hidden ${dragId === img.id ? 'opacity-40' : ''}`}>
+                <div className="relative aspect-square cursor-grab">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt={img.file.name} draggable={false} className="absolute inset-0 w-full h-full object-contain p-1" />
+                  <span className="absolute top-1 left-1 text-[10px] bg-black/60 text-white rounded px-1">{i + 1}</span>
+                </div>
+                <div className="flex justify-between border-t border-white/10 bg-[#111827]">
+                  <button className={iconBtn} disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move image ${i + 1} earlier`}><ArrowUp className="h-3.5 w-3.5 -rotate-90" /></button>
+                  <button className={iconBtn} disabled={i === images.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move image ${i + 1} later`}><ArrowDown className="h-3.5 w-3.5 -rotate-90" /></button>
+                  <button className={`${iconBtn} hover:!text-red-400`} onClick={() => remove(img.id)} aria-label={`Remove image ${i + 1}`}><X className="h-3.5 w-3.5" /></button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs text-gray-400">Page size</p>
+              <Chips value={size} onChange={setSize} color={ACCENT} options={[{ v: 'a4', label: 'A4' }, { v: 'letter', label: 'Letter' }, { v: 'fit', label: 'Fit image' }]} />
+            </div>
+            {size !== 'fit' && (
+              <div className="space-y-1.5">
+                <p className="text-xs text-gray-400">Orientation</p>
+                <Chips value={orient} onChange={setOrient} color={ACCENT} options={[{ v: 'auto', label: 'Auto' }, { v: 'portrait', label: 'Portrait' }, { v: 'landscape', label: 'Landscape' }]} />
+              </div>
+            )}
+            {size !== 'fit' && (
+              <div className="space-y-1.5">
+                <p className="text-xs text-gray-400">Image fit</p>
+                <Chips value={fit} onChange={setFit} color={ACCENT} options={[{ v: 'contain', label: 'Whole image' }, { v: 'cover', label: 'Fill page (crop)' }]} />
+              </div>
+            )}
+            <label className="space-y-1.5 text-xs text-gray-400 block">
+              <span>Margin (mm)</span>
+              <input type="number" min={0} max={50} inputMode="decimal" className={inputCls} value={margin} onChange={(e) => setMargin(e.target.value)} />
+            </label>
+            <label className="space-y-1.5 text-xs text-gray-400 block">
+              <span>JPEG quality: {quality}% {quality < 60 ? '(small file)' : quality > 88 ? '(best quality)' : ''}</span>
+              <input type="range" min={40} max={95} step={5} value={quality} onChange={(e) => setQuality(+e.target.value)} className="w-full accent-yellow-500" />
+            </label>
+            <div className="space-y-1.5">
+              <p className="text-xs text-gray-400">Max image size</p>
+              <Chips value={maxRes} onChange={setMaxRes} color={ACCENT} options={[{ v: '0', label: 'Original' }, { v: '2400', label: '2400 px' }, { v: '1600', label: '1600 px (smallest)' }]} />
+            </div>
+          </div>
+
+          <ActionButton onClick={build} busy={busy} busyText="Creating PDF…" color={ACCENT}>
+            <Download className="h-4 w-4" />Create PDF ({images.length} page{images.length > 1 ? 's' : ''})
+          </ActionButton>
+          {result && <p className="text-sm text-gray-400 text-center">Done: {result}</p>}
+        </>
+      )}
     </div>
   );
 }

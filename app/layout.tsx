@@ -6,8 +6,8 @@ import { Toaster } from 'sonner';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'SnapKit - Video Downloader',
-  description: 'Private video downloader for YouTube, TikTok, and Instagram',
+  title: 'Snapsuite',
+  description: 'Private toolbox for creators and teams',
 };
 
 export default function RootLayout({
@@ -16,8 +16,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" className="dark">
+      <body className={`${inter.className} bg-[#0B0F19]`}>
         {children}
         <Toaster theme="dark" position="bottom-right" />
       </body>

@@ -1,5 +1,6 @@
 import { instagramGetUrl } from 'instagram-url-direct';
 import { Extractor, ExtractorResult, VerifyResponse, VideoFormat } from '../types';
+import { ytdlpJson, toExtractorResult, YtdlpMissingError } from '../ytdlp';
 
 export const instagramExtractor: Extractor = {
   verifyUrl: (url: string): VerifyResponse => {
@@ -27,12 +28,24 @@ export const instagramExtractor: Extractor = {
   },
 
   fetchInfo: async (url: string): Promise<ExtractorResult> => {
+    // Try yt-dlp first (supports YTDLP_COOKIES for logged-in access)
+    let ytdlpError = '';
+    try {
+      return toExtractorResult('ig', url, await ytdlpJson(url));
+    } catch (e: any) {
+      ytdlpError = e instanceof YtdlpMissingError ? '' : e?.message || '';
+      console.error('[Instagram] yt-dlp failed:', e?.message);
+    }
+
     let result;
     try {
       result = await instagramGetUrl(url);
     } catch (err: any) {
       console.error('instagram-url-direct error:', err);
-      throw new Error(`Instagram fetch failed: ${err?.message || 'Unknown error'}. The post may be private or the URL invalid.`);
+      const hint = /login|rate-limit|cookies/i.test(ytdlpError)
+        ? ' Instagram wants a login: export your Instagram cookies to a cookies.txt file and set YTDLP_COOKIES in .env.local.'
+        : ' The post may be private or the URL invalid.';
+      throw new Error(`Instagram fetch failed: ${ytdlpError || err?.message || 'Unknown error'}.${hint}`);
     }
 
     if (!result || !result.url_list || result.url_list.length === 0) {

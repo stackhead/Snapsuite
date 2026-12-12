@@ -1,303 +1,291 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
-import { PDFDocument } from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
-import { Upload, Download, Trash2, ChevronUp, ChevronDown, FilePlus, FileText, Loader2 } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { PDFDocument, degrees } from 'pdf-lib';
+import {
+  FilePlus2, Download, Trash2, ChevronLeft, ChevronRight, RotateCw, Undo2, Scissors, FileOutput, Loader2, CheckSquare, Square,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { ToolHeader, DropZone, ActionButton, Chips, inputCls, downloadBlob, formatBytes } from './tool-ui';
+import {
+  isPdfFile, readBytes, openPdfjs, openPdfLib, renderThumb, pdfBlob, baseName, parseRangeGroups, chunkPages, makeZip, downloadMany,
+} from '@/lib/pdf-client';
 
-if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
-}
+const ACCENT = '#ef4444';
 
-interface PdfPage {
-  id: string;
-  fileName: string;
-  pageIndex: number;
-  totalPages: number;
-  thumbnail: string;
-  srcBytes: Uint8Array;
-}
+interface Src { id: string; name: string; bytes: Uint8Array; lib: PDFDocument }
+interface Pg { id: string; src: string; idx: number; baseRot: number; rot: number; name: string }
 
-async function renderThumbnail(srcBytes: Uint8Array, pageIndex: number): Promise<string> {
-  const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
-  const page = await pdf.getPage(pageIndex + 1);
-  const viewport = page.getViewport({ scale: 160 / page.getViewport({ scale: 1 }).width });
-  const canvas = document.createElement('canvas');
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  const ctx = canvas.getContext('2d')!;
-  await page.render({ canvasContext: ctx, viewport }).promise;
-  return canvas.toDataURL('image/jpeg', 0.7);
-}
-
-async function loadPdf(
-  file: File,
-  onProgress: (msg: string) => void
-): Promise<PdfPage[]> {
-  const arrayBuffer = await file.arrayBuffer();
-  const srcBytes = new Uint8Array(arrayBuffer);
-  const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
-  const numPages = pdf.numPages;
-  const pages: PdfPage[] = [];
-
-  for (let i = 0; i < numPages; i++) {
-    onProgress(`Loading ${file.name} (${i + 1}/${numPages} pages)...`);
-    const thumbnail = await renderThumbnail(srcBytes, i);
-    pages.push({
-      id: `${file.name}-${i}-${Date.now()}-${Math.random()}`,
-      fileName: file.name,
-      pageIndex: i,
-      totalPages: numPages,
-      thumbnail,
-      srcBytes,
-    });
-  }
-
-  return pages;
-}
+let uid = 0;
+const nextId = (p: string) => `${p}${Date.now().toString(36)}${(uid++).toString(36)}`;
 
 export function PdfOrganizer() {
-  const [pages, setPages] = useState<PdfPage[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMsg, setLoadingMsg] = useState('');
-  const [merging, setMerging] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const addMoreInputRef = useRef<HTMLInputElement>(null);
+  const srcs = useRef<Record<string, Src>>({});
+  const [pages, setPages] = useState<Pg[]>([]);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const history = useRef<Pg[][]>([]);
+  const [canUndo, setCanUndo] = useState(false);
+  const [loading, setLoading] = useState('');
+  const [busy, setBusy] = useState('');
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const [splitMode, setSplitMode] = useState<'every' | 'ranges'>('every');
+  const [everyN, setEveryN] = useState('1');
+  const [ranges, setRanges] = useState('');
+  const [splitOut, setSplitOut] = useState<'files' | 'zip'>('zip');
 
-  const processFiles = useCallback(async (files: File[], append = false) => {
-    const pdfs = Array.from(files).filter(f => f.type === 'application/pdf' || f.name.endsWith('.pdf'));
-    if (pdfs.length === 0) return;
+  const pagesRef = useRef<Pg[]>([]);
+  pagesRef.current = pages;
 
-    setLoading(true);
-    const newPages: PdfPage[] = [];
-
-    for (const file of pdfs) {
-      const loaded = await loadPdf(file, msg => setLoadingMsg(msg));
-      newPages.push(...loaded);
-    }
-
-    setPages(prev => append ? [...prev, ...newPages] : newPages);
-    setLoading(false);
-    setLoadingMsg('');
+  /** Apply a change and remember the previous arrangement for Undo. */
+  const commit = useCallback((fn: (prev: Pg[]) => Pg[]) => {
+    const prev = pagesRef.current;
+    const next = fn(prev);
+    if (next === prev) return;
+    history.current.push(prev);
+    if (history.current.length > 40) history.current.shift();
+    pagesRef.current = next;
+    setPages(next);
+    setCanUndo(true);
   }, []);
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setDragging(false);
-      processFiles(Array.from(e.dataTransfer.files));
-    },
-    [processFiles]
-  );
-
-  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      processFiles(Array.from(e.target.files));
-      e.target.value = '';
-    }
+  const undo = () => {
+    const prev = history.current.pop();
+    if (prev) { pagesRef.current = prev; setPages(prev); }
+    setCanUndo(history.current.length > 0);
   };
 
-  const handleAddMore = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      processFiles(Array.from(e.target.files), true);
-      e.target.value = '';
-    }
-  };
-
-  const movePage = (index: number, direction: 'up' | 'down') => {
-    setPages(prev => {
-      const next = [...prev];
-      const swapIdx = direction === 'up' ? index - 1 : index + 1;
-      if (swapIdx < 0 || swapIdx >= next.length) return prev;
-      [next[index], next[swapIdx]] = [next[swapIdx], next[index]];
-      return next;
-    });
-  };
-
-  const deletePage = (index: number) => {
-    setPages(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const handleDownload = async () => {
-    if (pages.length === 0) return;
-    setMerging(true);
-    try {
-      const mergedPdf = await PDFDocument.create();
-      for (const page of pages) {
-        const srcPdf = await PDFDocument.load(page.srcBytes);
-        const [copied] = await mergedPdf.copyPages(srcPdf, [page.pageIndex]);
-        mergedPdf.addPage(copied);
+  const addFiles = async (files: File[]) => {
+    const pdfs = files.filter(isPdfFile);
+    if (!pdfs.length) { toast.error('Please choose PDF files'); return; }
+    const added: Pg[] = [];
+    for (const f of pdfs) {
+      try {
+        setLoading(`Opening ${f.name}…`);
+        const bytes = await readBytes(f);
+        const lib = await openPdfLib(bytes);
+        const js = await openPdfjs(bytes);
+        const id = nextId('s');
+        srcs.current[id] = { id, name: f.name, bytes, lib };
+        const newPages: Pg[] = lib.getPages().map((p, i) => ({
+          id: nextId('p'), src: id, idx: i, baseRot: ((p.getRotation().angle % 360) + 360) % 360, rot: 0, name: f.name,
+        }));
+        added.push(...newPages);
+        // thumbnails load in the background
+        (async () => {
+          for (let i = 0; i < js.numPages; i++) {
+            try {
+              const url = await renderThumb(js, i + 1, 180, 0.7);
+              setThumbs((t) => ({ ...t, [`${id}:${i}`]: url }));
+            } catch { /* keep placeholder */ }
+          }
+          js.destroy();
+        })();
+      } catch (e: any) {
+        toast.error(`${f.name}: ${e.message}`);
       }
-      const bytes = await mergedPdf.save();
-      const blob = new Blob([bytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'merged.pdf';
-      a.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      setMerging(false);
     }
+    setLoading('');
+    if (added.length) commit((prev) => [...prev, ...added]);
   };
 
-  const uniqueFileCount = new Set(pages.map(p => p.fileName)).size;
+  const move = (from: number, to: number) => commit((prev) => {
+    if (to < 0 || to >= prev.length || from === to) return prev;
+    const next = prev.slice();
+    const [m] = next.splice(from, 1);
+    next.splice(to, 0, m);
+    return next;
+  });
 
-  if (pages.length === 0 && !loading) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 mb-2">
-          <FileText className="h-5 w-5 text-red-400" />
-          <h2 className="text-lg font-semibold text-white">PDF Organizer</h2>
-        </div>
+  const rotate = (ids: string[]) => commit((prev) => prev.map((p) => (ids.indexOf(p.id) >= 0 ? { ...p, rot: (p.rot + 90) % 360 } : p)));
+  const remove = (ids: string[]) => {
+    commit((prev) => prev.filter((p) => ids.indexOf(p.id) < 0));
+    setSelected((s) => { const n = { ...s }; ids.forEach((i) => delete n[i]); return n; });
+  };
 
-        <div
-          onDragOver={e => { e.preventDefault(); setDragging(true); }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
-          className={`relative flex flex-col items-center justify-center gap-4 border-2 border-dashed rounded-xl p-12 cursor-pointer transition-colors ${
-            dragging
-              ? 'border-red-400/60 bg-red-400/5'
-              : 'border-white/15 hover:border-white/30 hover:bg-white/5'
-          }`}
-        >
-          <div className="flex items-center justify-center w-14 h-14 rounded-full bg-white/5 border border-white/10">
-            <Upload className="h-6 w-6 text-gray-400" />
-          </div>
-          <div className="text-center">
-            <p className="text-white font-medium">Drop PDFs here or click to upload</p>
-            <p className="text-sm text-gray-500 mt-1">Supports multiple PDF files</p>
-          </div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,application/pdf"
-            multiple
-            className="hidden"
-            onChange={handleFileInput}
-          />
-        </div>
-      </div>
-    );
-  }
+  const selIds = pages.filter((p) => selected[p.id]).map((p) => p.id);
+  const allSelected = pages.length > 0 && selIds.length === pages.length;
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 mb-2">
-          <FileText className="h-5 w-5 text-red-400" />
-          <h2 className="text-lg font-semibold text-white">PDF Organizer</h2>
-        </div>
-        <div className="flex flex-col items-center justify-center gap-4 py-16">
-          <Loader2 className="h-8 w-8 text-red-400 animate-spin" />
-          <p className="text-sm text-gray-400 text-center max-w-xs">{loadingMsg || 'Processing PDFs...'}</p>
-        </div>
-      </div>
-    );
-  }
+  const onDrop = (targetId: string) => {
+    if (!dragId || dragId === targetId) return;
+    const from = pages.findIndex((p) => p.id === dragId);
+    const to = pages.findIndex((p) => p.id === targetId);
+    if (from >= 0 && to >= 0) move(from, to);
+    setDragId(null); setOverId(null);
+  };
+
+  const build = async (list: Pg[]): Promise<Uint8Array> => {
+    const out = await PDFDocument.create();
+    // copy each source's pages in one go so shared fonts/images are copied once
+    const bySrc: Record<string, number[]> = {};
+    list.forEach((p) => { (bySrc[p.src] = bySrc[p.src] || []).push(p.idx); });
+    const copied: Record<string, any> = {};
+    for (const sid of Object.keys(bySrc)) {
+      const idxs = bySrc[sid];
+      const cp = await out.copyPages(srcs.current[sid].lib, idxs);
+      idxs.forEach((ix, k) => { copied[`${sid}:${ix}`] = cp[k]; });
+    }
+    for (const p of list) {
+      const page = copied[`${p.src}:${p.idx}`];
+      page.setRotation(degrees((p.baseRot + p.rot) % 360));
+      out.addPage(page);
+    }
+    return out.save();
+  };
+
+  const outName = () => {
+    const names = Object.keys(srcs.current).map((k) => srcs.current[k].name);
+    return names.length === 1 ? baseName(names[0]) : 'merged';
+  };
+
+  const run = async (label: string, fn: () => Promise<void>) => {
+    setBusy(label);
+    try { await fn(); } catch (e: any) { toast.error(e.message || 'Something went wrong'); } finally { setBusy(''); }
+  };
+
+  const downloadAll = () => run('all', async () => {
+    const bytes = await build(pages);
+    downloadBlob(pdfBlob(bytes), `${outName()}-organized.pdf`);
+    toast.success(`${pages.length} pages · ${formatBytes(bytes.length)}`);
+  });
+
+  const extract = () => run('extract', async () => {
+    const list = pages.filter((p) => selected[p.id]);
+    if (!list.length) { toast.error('Select some pages first'); return; }
+    const bytes = await build(list);
+    downloadBlob(pdfBlob(bytes), `${outName()}-extract.pdf`);
+    toast.success(`Extracted ${list.length} page${list.length > 1 ? 's' : ''}`);
+  });
+
+  const split = () => run('split', async () => {
+    let groups: number[][] | null;
+    if (splitMode === 'every') {
+      const n = parseInt(everyN, 10);
+      if (!(n >= 1)) { toast.error('Enter how many pages per file'); return; }
+      groups = chunkPages(pages.length, n);
+    } else {
+      try { groups = parseRangeGroups(ranges, pages.length); } catch (e: any) { toast.error(e.message); return; }
+      if (!groups) { toast.error('Type the ranges, e.g. 1-3, 5, 8-10'); return; }
+    }
+    const files: { name: string; data: Uint8Array }[] = [];
+    for (const g of groups) {
+      const data = await build(g.map((n) => pages[n - 1]));
+      const label = g.length === 1 ? `p${g[0]}` : `p${g[0]}-${g[g.length - 1]}`;
+      files.push({ name: `${outName()}-${label}.pdf`, data });
+    }
+    if (splitOut === 'zip') downloadBlob(makeZip(files), `${outName()}-split.zip`);
+    else downloadMany(files.map((f) => ({ blob: pdfBlob(f.data), name: f.name })));
+    toast.success(`Split into ${files.length} file${files.length > 1 ? 's' : ''}`);
+  });
+
+  const clearAll = () => { commit(() => []); setSelected({}); };
+
+  const btn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 border border-white/10 hover:text-white hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+  const iconBtn = 'p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40';
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center gap-2">
-        <FileText className="h-5 w-5 text-red-400" />
-        <h2 className="text-lg font-semibold text-white">PDF Organizer</h2>
-      </div>
+    <div className="space-y-5">
+      <ToolHeader icon={FilePlus2} color={ACCENT} title="PDF Organizer" sub="Merge PDFs, reorder, rotate, delete, extract and split pages. Everything stays on your device." />
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm text-gray-400 flex-1">
-          {pages.length} page{pages.length !== 1 ? 's' : ''} from {uniqueFileCount} file{uniqueFileCount !== 1 ? 's' : ''}
-        </span>
+      <DropZone accept=".pdf,application/pdf" multiple onFiles={addFiles} color={ACCENT}
+        label={pages.length ? 'Add more PDFs (they go to the end)' : 'Choose one or more PDFs'} />
 
-        <button
-          onClick={() => addMoreInputRef.current?.click()}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-300 border border-white/15 hover:text-white hover:border-white/30 hover:bg-white/5 transition-colors"
-        >
-          <FilePlus className="h-3.5 w-3.5" />
-          Add More PDFs
-        </button>
-        <input
-          ref={addMoreInputRef}
-          type="file"
-          accept=".pdf,application/pdf"
-          multiple
-          className="hidden"
-          onChange={handleAddMore}
-        />
+      {loading && <p className="text-sm text-gray-400 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />{loading}</p>}
 
-        <button
-          onClick={handleDownload}
-          disabled={merging || pages.length === 0}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          {merging ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Download className="h-3.5 w-3.5" />
-          )}
-          {merging ? 'Merging...' : 'Download Merged PDF'}
-        </button>
-      </div>
-
-      {/* Page grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {pages.map((page, index) => (
-          <div
-            key={page.id}
-            className="flex flex-col rounded-xl border border-white/10 bg-[#0B0F19] overflow-hidden"
-          >
-            {/* Thumbnail */}
-            <div className="relative w-full" style={{ aspectRatio: '1 / 1.4' }}>
-              <img
-                src={page.thumbnail}
-                alt={`${page.fileName} page ${page.pageIndex + 1}`}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            </div>
-
-            {/* Bottom bar */}
-            <div className="flex items-center gap-1 px-2 py-1.5 bg-[#111827] border-t border-white/10">
-              <span className="text-xs font-medium text-gray-300 bg-white/10 rounded px-1.5 py-0.5 shrink-0">
-                {index + 1}
-              </span>
-              <span
-                className="text-xs text-gray-500 flex-1 truncate min-w-0"
-                title={page.fileName}
-              >
-                {page.fileName}
-              </span>
-              <div className="flex items-center gap-0.5 shrink-0">
-                <button
-                  onClick={() => movePage(index, 'up')}
-                  disabled={index === 0}
-                  className="p-1 rounded text-gray-500 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  title="Move up"
-                >
-                  <ChevronUp className="h-3 w-3" />
-                </button>
-                <button
-                  onClick={() => movePage(index, 'down')}
-                  disabled={index === pages.length - 1}
-                  className="p-1 rounded text-gray-500 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  title="Move down"
-                >
-                  <ChevronDown className="h-3 w-3" />
-                </button>
-                <button
-                  onClick={() => deletePage(index)}
-                  className="p-1 rounded text-gray-500 hover:text-red-400 hover:bg-red-400/10 transition-colors"
-                  title="Delete page"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </div>
-            </div>
+      {pages.length > 0 && (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-gray-400 mr-auto">
+              {pages.length} page{pages.length !== 1 ? 's' : ''}{selIds.length ? ` · ${selIds.length} selected` : ''}
+            </span>
+            <button className={btn} onClick={() => setSelected(allSelected ? {} : Object.fromEntries(pages.map((p) => [p.id, true])))}>
+              {allSelected ? <Square className="h-3.5 w-3.5" /> : <CheckSquare className="h-3.5 w-3.5" />}{allSelected ? 'Select none' : 'Select all'}
+            </button>
+            <button className={btn} disabled={!selIds.length} onClick={() => rotate(selIds)}><RotateCw className="h-3.5 w-3.5" />Rotate selected</button>
+            <button className={btn} disabled={!selIds.length} onClick={() => remove(selIds)}><Trash2 className="h-3.5 w-3.5" />Delete selected</button>
+            <button className={btn} disabled={!selIds.length || !!busy} onClick={extract}>
+              {busy === 'extract' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileOutput className="h-3.5 w-3.5" />}Extract selected
+            </button>
+            <button className={btn} disabled={!canUndo} onClick={undo}><Undo2 className="h-3.5 w-3.5" />Undo</button>
+            <button className={btn} onClick={clearAll}>Clear</button>
           </div>
-        ))}
-      </div>
+
+          <p className="text-xs text-gray-500">Drag pages to reorder, or use the ‹ › buttons. Tick pages to select them.</p>
+
+          <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3" aria-label="Pages">
+            {pages.map((p, i) => {
+              const t = thumbs[`${p.src}:${p.idx}`];
+              const sel = !!selected[p.id];
+              return (
+                <li
+                  key={p.id}
+                  draggable
+                  onDragStart={(e) => { setDragId(p.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.id); }}
+                  onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverId(p.id); } }}
+                  onDragLeave={() => setOverId((o) => (o === p.id ? null : o))}
+                  onDrop={(e) => { e.preventDefault(); onDrop(p.id); }}
+                  onDragEnd={() => { setDragId(null); setOverId(null); }}
+                  className={`flex flex-col rounded-xl border overflow-hidden bg-[#0B0F19] transition-colors ${
+                    overId === p.id && dragId !== p.id ? 'border-red-400' : sel ? 'border-red-400/70' : 'border-white/10'
+                  } ${dragId === p.id ? 'opacity-40' : ''}`}
+                >
+                  <label className="relative block aspect-[3/4] cursor-grab active:cursor-grabbing bg-white/[0.03]">
+                    <input type="checkbox" className="absolute top-2 left-2 z-10 h-4 w-4 accent-red-500" checked={sel}
+                      onChange={(e) => setSelected((s) => ({ ...s, [p.id]: e.target.checked }))}
+                      aria-label={`Select page ${i + 1}`} />
+                    {t ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={t} alt={`Page ${i + 1}`} draggable={false}
+                        className="absolute inset-0 m-auto max-w-[88%] max-h-[88%] object-contain shadow transition-transform"
+                        style={{ transform: `rotate(${p.rot}deg)` }} />
+                    ) : (
+                      <span className="absolute inset-0 flex items-center justify-center"><Loader2 className="h-5 w-5 text-gray-600 animate-spin" /></span>
+                    )}
+                  </label>
+                  <div className="flex items-center gap-0.5 px-1.5 py-1 bg-[#111827] border-t border-white/10">
+                    <span className="text-xs font-medium text-gray-300 bg-white/10 rounded px-1.5 py-0.5 shrink-0">{i + 1}</span>
+                    <span className="text-[11px] text-gray-500 flex-1 truncate min-w-0 px-1" title={`${p.name} · page ${p.idx + 1}`}>{p.idx + 1}·{p.name}</span>
+                    <button className={iconBtn} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move page ${i + 1} left`} title="Move left"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                    <button className={iconBtn} onClick={() => move(i, i + 1)} disabled={i === pages.length - 1} aria-label={`Move page ${i + 1} right`} title="Move right"><ChevronRight className="h-3.5 w-3.5" /></button>
+                    <button className={iconBtn} onClick={() => rotate([p.id])} aria-label={`Rotate page ${i + 1}`} title="Rotate 90°"><RotateCw className="h-3.5 w-3.5" /></button>
+                    <button className={`${iconBtn} hover:!text-red-400`} onClick={() => remove([p.id])} aria-label={`Delete page ${i + 1}`} title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <ActionButton onClick={downloadAll} busy={busy === 'all'} busyText="Building PDF…" disabled={!!busy} color={ACCENT}>
+            <Download className="h-4 w-4" />Download PDF ({pages.length} pages)
+          </ActionButton>
+
+          <section className="rounded-xl border border-white/10 p-4 space-y-3" aria-labelledby="split-h">
+            <h3 id="split-h" className="text-sm font-medium text-white flex items-center gap-2"><Scissors className="h-4 w-4" style={{ color: ACCENT }} />Split into several PDFs</h3>
+            <p className="text-xs text-gray-500">Uses the page order shown above (page numbers in the grey badges).</p>
+            <Chips value={splitMode} onChange={setSplitMode} color={ACCENT} options={[{ v: 'every', label: 'Every N pages' }, { v: 'ranges', label: 'By ranges' }]} />
+            {splitMode === 'every' ? (
+              <label className="block text-xs text-gray-400 space-y-1">
+                <span>Pages per file</span>
+                <input type="number" min={1} max={pages.length} inputMode="numeric" className={inputCls} value={everyN} onChange={(e) => setEveryN(e.target.value)} />
+              </label>
+            ) : (
+              <label className="block text-xs text-gray-400 space-y-1">
+                <span>Ranges — each becomes one file</span>
+                <input className={inputCls} placeholder="1-3, 5, 8-10" value={ranges} onChange={(e) => setRanges(e.target.value)} />
+              </label>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-gray-400">Download as</span>
+              <Chips value={splitOut} onChange={setSplitOut} color={ACCENT} options={[{ v: 'zip', label: 'One ZIP' }, { v: 'files', label: 'Separate files' }]} />
+            </div>
+            <button onClick={split} disabled={!!busy}
+              className="w-full flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-white border border-white/15 hover:bg-white/5 disabled:opacity-50">
+              {busy === 'split' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Scissors className="h-4 w-4" />}Split
+            </button>
+          </section>
+        </>
+      )}
     </div>
   );
 }

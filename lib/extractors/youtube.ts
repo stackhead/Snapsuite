@@ -1,17 +1,17 @@
 import ytdl from '@distube/ytdl-core';
 import { Innertube } from 'youtubei.js';
 import { Extractor, ExtractorResult, VerifyResponse, VideoFormat } from '../types';
+import { ytdlpJson, toExtractorResult } from '../ytdlp';
 
 // ── Method 1: @distube/ytdl-core with browser agent ────────────────────────
-const agent = ytdl.createAgent(undefined, {
-  headers: {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    'Accept-Language': 'en-US,en;q=0.9',
-  },
-});
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
+const agent = ytdl.createAgent();
 
 async function fetchViaYtdlCore(url: string): Promise<ExtractorResult> {
-  const info = await ytdl.getInfo(url, { agent });
+  const info = await ytdl.getInfo(url, { agent, requestOptions: { headers: BROWSER_HEADERS } });
   const title = info.videoDetails.title || 'YouTube Video';
   const thumbnail = info.videoDetails.thumbnails?.length
     ? info.videoDetails.thumbnails[info.videoDetails.thumbnails.length - 1].url
@@ -164,6 +164,14 @@ export const youtubeExtractor: Extractor = {
   },
 
   fetchInfo: async (url: string): Promise<ExtractorResult> => {
+    // Try 0: yt-dlp (most reliable; needs the yt-dlp binary installed)
+    try {
+      console.log('[YouTube] Trying yt-dlp...');
+      return toExtractorResult('yt', url, await ytdlpJson(url));
+    } catch (e0: any) {
+      console.error('[YouTube] yt-dlp failed:', e0?.message);
+    }
+
     // Try 1: @distube/ytdl-core
     try {
       console.log('[YouTube] Trying ytdl-core...');
