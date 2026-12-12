@@ -5,7 +5,7 @@ import {
 
 export type CategoryId = 'download' | 'creator' | 'av' | 'social' | 'image' | 'pdf' | 'text' | 'design' | 'utils' | 'daily' | 'fun';
 
-export const CATEGORIES: { id: CategoryId; name: string }[] = [
+const ALL_CATEGORIES: { id: CategoryId; name: string }[] = [
   { id: 'download', name: 'Download & Convert' },
   { id: 'creator', name: 'Creator & Video' },
   { id: 'av', name: 'Audio & Video' },
@@ -29,7 +29,7 @@ export interface ToolDef {
   keywords?: string;
 }
 
-export const TOOLS: ToolDef[] = [
+const ALL_TOOLS: ToolDef[] = [
   // Downloads
   { slug: 'downloader', name: 'Video Downloader', desc: 'Save YouTube, TikTok and Instagram videos', icon: Download, color: '#ef4444', category: 'download', keywords: 'youtube tiktok instagram reel save mp4 mp3' },
 
@@ -147,6 +147,18 @@ export const TOOLS: ToolDef[] = [
   { slug: 'pdf-to-ppt', name: 'PDF → PowerPoint', desc: 'Turn each PDF page into a slide', icon: Presentation, color: '#ea580c', category: 'pdf' },
   { slug: 'universal-converter', name: 'Universal Converter', desc: 'Any file to any format: docs, video, images…', icon: ArrowLeftRight, color: '#ef4444', category: 'download' },
 ];
+
+/** Tools that need ffmpeg, LibreOffice, yt-dlp, etc. on the server. Hidden when NEXT_PUBLIC_LITE=1 (e.g. Vercel). */
+const SERVER_ONLY = new Set([
+  'downloader', 'auto-captions', 'transcript', 'video-tools', 'audio-trimmer', 'audio-normalizer',
+  'video-to-gif', 'waveform-image', 'office-to-pdf', 'pdf-to-word', 'pdf-protect', 'pdf-unlock',
+  'pdf-repair', 'pdf-to-pdfa', 'html-to-pdf', 'pdf-compress-pro', 'universal-converter',
+]);
+
+export const LITE = process.env.NEXT_PUBLIC_LITE === '1';
+export const TOOLS: ToolDef[] = LITE ? ALL_TOOLS.filter(t => !SERVER_ONLY.has(t.slug)) : ALL_TOOLS;
+
+export const CATEGORIES = ALL_CATEGORIES.filter(c => TOOLS.some(t => t.category === c.id));
 
 export const TOOL_MAP: Record<string, ToolDef> = Object.fromEntries(TOOLS.map(t => [t.slug, t]));
 
